@@ -1,0 +1,65 @@
+export type Unit = 'g' | 'kg' | 'ml' | 'l' | 'un' | 'pct';
+
+export interface Ingredient {
+  id: string;
+  name: string;
+  unit: Unit;
+  packageSize: number;
+  packagePrice: number;
+  costPerUnit: number;
+  stock: number;
+  minStock: number;
+  updatedAt: string;
+}
+
+export interface RecipeIngredient {
+  ingredientId: string;
+  quantity: number;
+}
+
+export interface Recipe {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  ingredients: RecipeIngredient[];
+  packagingCost: number;
+  extraCost: number;
+  desiredMargin: number;
+  imageUrl?: string;
+  marketingPitch?: string;
+  suggestedPrice?: number;
+  totalCost?: number;
+  yield: number;
+  yieldUnit: string;
+  prepTime: number;
+  validity: number;
+}
+
+export interface Sale {
+  id: string;
+  recipeId: string;
+  quantity: number;
+  totalRevenue: number;
+  totalCost: number;
+  profit: number;
+  timestamp: string;
+}
+
+export interface ShoppingItem {
+  id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  unit: Unit;
+  checked: boolean;
+}
+
+export interface BusinessConfig {
+  name: string;
+  whatsapp: string;
+  monthlyGoal: number;
+  currency: 'BRL' | 'AOA' | 'MZN';
+}
+
+export type TabType = 'dashboard' | 'recipes' | 'inventory' | 'sales' | 'operations' | 'settings';
