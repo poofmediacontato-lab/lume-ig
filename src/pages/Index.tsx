@@ -1,13 +1,244 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import React from 'react';
+import Layout from '@/components/lume/Layout';
+import Dashboard from '@/components/lume/Dashboard';
+import Recipes from '@/components/lume/Recipes';
+import Inventory from '@/components/lume/Inventory';
+import SalesHistory from '@/components/lume/SalesHistory';
+import Operations from '@/components/lume/Operations';
+import Settings from '@/components/lume/Settings';
+import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
+import { Recipe, Ingredient, Sale, BusinessConfig, ShoppingItem, TabType } from '@/types';
+import { INITIAL_CONFIG, MOCK_INGREDIENTS, MOCK_RECIPES, MOCK_SALES } from '@/constants';
+import { useToast } from '@/hooks/use-toast';
 
-const Index = () => {
+const Index: React.FC = () => {
+  const { toast } = useToast();
+  const [activeTab, setActiveTab] = React.useState<TabType>('dashboard');
+  const [syncing, setSyncing] = React.useState(false);
+  const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
+
+  // State
+  const [config, setConfig] = React.useState<BusinessConfig>(() => {
+    const saved = localStorage.getItem('lume_config');
+    return saved ? JSON.parse(saved) : INITIAL_CONFIG;
+  });
+
+  const [ingredients, setIngredients] = React.useState<Ingredient[]>(() => {
+    const saved = localStorage.getItem('lume_ingredients');
+    return saved ? JSON.parse(saved) : MOCK_INGREDIENTS;
+  });
+
+  const [recipes, setRecipes] = React.useState<Recipe[]>(() => {
+    const saved = localStorage.getItem('lume_recipes');
+    return saved ? JSON.parse(saved) : MOCK_RECIPES;
+  });
+
+  const [sales, setSales] = React.useState<Sale[]>(() => {
+    const saved = localStorage.getItem('lume_sales');
+    return saved ? JSON.parse(saved) : MOCK_SALES;
+  });
+
+  const [shoppingList, setShoppingList] = React.useState<ShoppingItem[]>(() => {
+    const saved = localStorage.getItem('lume_shopping');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  // Persist to localStorage
+  React.useEffect(() => {
+    localStorage.setItem('lume_config', JSON.stringify(config));
+  }, [config]);
+
+  React.useEffect(() => {
+    localStorage.setItem('lume_ingredients', JSON.stringify(ingredients));
+  }, [ingredients]);
+
+  React.useEffect(() => {
+    localStorage.setItem('lume_recipes', JSON.stringify(recipes));
+  }, [recipes]);
+
+  React.useEffect(() => {
+    localStorage.setItem('lume_sales', JSON.stringify(sales));
+  }, [sales]);
+
+  React.useEffect(() => {
+    localStorage.setItem('lume_shopping', JSON.stringify(shoppingList));
+  }, [shoppingList]);
+
+  // Handlers
+  const saveRecipe = (recipe: Recipe) => {
+    setSyncing(true);
+    const exists = recipes.find(r => r.id === recipe.id);
+    if (exists) {
+      setRecipes(recipes.map(r => r.id === recipe.id ? recipe : r));
+    } else {
+      setRecipes([...recipes, recipe]);
+    }
+    toast({
+      title: "Ficha salva!",
+      description: `${recipe.name} foi ${exists ? 'atualizada' : 'criada'} com sucesso.`,
+    });
+    setTimeout(() => setSyncing(false), 500);
+  };
+
+  const deleteRecipe = (id: string) => {
+    setRecipes(recipes.filter(r => r.id !== id));
+    toast({
+      title: "Ficha removida",
+      description: "A ficha técnica foi excluída.",
+    });
+  };
+
+  const saveIngredient = (ingredient: Ingredient) => {
+    setSyncing(true);
+    const exists = ingredients.find(i => i.id === ingredient.id);
+    if (exists) {
+      setIngredients(ingredients.map(i => i.id === ingredient.id ? ingredient : i));
+    } else {
+      setIngredients([...ingredients, ingredient]);
+    }
+    toast({
+      title: "Insumo salvo!",
+      description: `${ingredient.name} foi ${exists ? 'atualizado' : 'adicionado'}.`,
+    });
+    setTimeout(() => setSyncing(false), 500);
+  };
+
+  const deleteIngredient = (id: string) => {
+    setIngredients(ingredients.filter(i => i.id !== id));
+    toast({
+      title: "Insumo removido",
+      description: "O insumo foi excluído do estoque.",
+    });
+  };
+
+  const handleConfirmSale = (recipeId: string, quantity: number) => {
+    const recipe = recipes.find(r => r.id === recipeId);
+    if (!recipe) return;
+
+    setSyncing(true);
+    const totalRevenue = (recipe.suggestedPrice || 0) * quantity;
+    const totalCost = (recipe.totalCost || 0) * quantity;
+
+    const newSale: Sale = {
+      id: 'sale-' + Date.now(),
+      recipeId,
+      quantity,
+      totalRevenue,
+      totalCost,
+      profit: totalRevenue - totalCost,
+      timestamp: new Date().toISOString(),
+    };
+
+    setSales([newSale, ...sales]);
+
+    // Deduzir estoque
+    recipe.ingredients.forEach(ri => {
+      const ing = ingredients.find(i => i.id === ri.ingredientId);
+      if (ing) {
+        const isMetric = ing.unit === 'kg' || ing.unit === 'l';
+        const divisor = isMetric ? 1000 : 1;
+        const deduction = (ri.quantity / divisor) * quantity;
+        setIngredients(prev => prev.map(i => 
+          i.id === ing.id 
+            ? { ...i, stock: Math.max(0, i.stock - deduction) }
+            : i
+        ));
+      }
+    });
+
+    toast({
+      title: "Venda registrada!",
+      description: `${quantity}x ${recipe.name} - Lucro: R$ ${(totalRevenue - totalCost).toFixed(2)}`,
+    });
+    setTimeout(() => setSyncing(false), 500);
+  };
+
+  const deleteSale = (id: string) => {
+    setSales(sales.filter(s => s.id !== id));
+    toast({
+      title: "Venda removida",
+      description: "O registro foi excluído do histórico.",
+    });
+  };
+
+  const saveConfig = (newConfig: BusinessConfig) => {
+    setConfig(newConfig);
+    toast({
+      title: "Configurações salvas!",
+      description: "Suas preferências foram atualizadas.",
+    });
+  };
+
+  const handleLogout = () => {
+    toast({
+      title: "Até logo!",
+      description: "Seus dados estão salvos localmente.",
+    });
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
-    </div>
+    <Layout 
+      activeTab={activeTab} 
+      setActiveTab={setActiveTab} 
+      syncing={syncing}
+      onLogout={handleLogout}
+    >
+      {activeTab === 'dashboard' && (
+        <Dashboard 
+          config={config} 
+          recipes={recipes} 
+          sales={sales} 
+          onQuickSale={() => setIsSaleModalOpen(true)}
+        />
+      )}
+      {activeTab === 'recipes' && (
+        <Recipes 
+          recipes={recipes} 
+          ingredients={ingredients}
+          currency={config.currency}
+          onSave={saveRecipe}
+          onDelete={deleteRecipe}
+        />
+      )}
+      {activeTab === 'inventory' && (
+        <Inventory 
+          ingredients={ingredients}
+          currency={config.currency}
+          onSave={saveIngredient}
+          onDelete={deleteIngredient}
+        />
+      )}
+      {activeTab === 'sales' && (
+        <SalesHistory 
+          sales={sales} 
+          recipes={recipes} 
+          currency={config.currency} 
+          onDelete={deleteSale} 
+        />
+      )}
+      {activeTab === 'operations' && (
+        <Operations 
+          shoppingList={shoppingList}
+          setShoppingList={setShoppingList}
+          config={config}
+          ingredients={ingredients}
+        />
+      )}
+      {activeTab === 'settings' && (
+        <Settings 
+          config={config} 
+          onSave={saveConfig} 
+        />
+      )}
+
+      <RegisterSaleModal 
+        isOpen={isSaleModalOpen}
+        onClose={() => setIsSaleModalOpen(false)}
+        recipes={recipes}
+        currency={config.currency}
+        onConfirm={handleConfirmSale}
+      />
+    </Layout>
   );
 };
 
