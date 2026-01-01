@@ -169,19 +169,12 @@ const Index: React.FC = () => {
     });
   };
 
-  const handleLogout = () => {
-    toast({
-      title: "Até logo!",
-      description: "Seus dados estão salvos localmente.",
-    });
-  };
 
   return (
     <Layout 
       activeTab={activeTab} 
       setActiveTab={setActiveTab} 
       syncing={syncing}
-      onLogout={handleLogout}
     >
       {activeTab === 'dashboard' && (
         <Dashboard 
