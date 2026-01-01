@@ -9,19 +9,24 @@ import {
   Cloud,
   LogOut,
   Menu,
+  Sparkles,
 } from 'lucide-react';
 import { TabType } from '@/types';
+import { useAuth } from '@/contexts/AuthContext';
+import AIChat from './AIChat';
 
 interface LayoutProps {
   children: React.ReactNode;
   activeTab: TabType;
   setActiveTab: (tab: TabType) => void;
   syncing: boolean;
-  onLogout: () => void;
+  onLogout?: () => void;
 }
 
-const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, syncing, onLogout }) => {
+const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, syncing }) => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
+  const [isAIChatOpen, setIsAIChatOpen] = React.useState(false);
+  const { signOut, user } = useAuth();
 
   const menuItems: { id: TabType; icon: React.ElementType; label: string }[] = [
     { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -61,9 +66,14 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
         ))}
       </nav>
 
-      <div className="pt-6 border-t border-border">
+      <div className="pt-6 border-t border-border space-y-2">
+        {user && (
+          <div className="px-4 py-2 text-xs text-muted-foreground truncate">
+            {user.email}
+          </div>
+        )}
         <button 
-          onClick={onLogout}
+          onClick={signOut}
           className="w-full flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-destructive transition-colors"
         >
           <LogOut size={20} />
@@ -109,13 +119,33 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
       {/* Main Content */}
       <main className="flex-1 md:ml-72 mb-20 md:mb-0 p-4 md:p-8 pt-20 md:pt-8 animate-fade-in">
         <div className="hidden md:flex justify-end mb-6">
-          <div className="flex items-center gap-2 bg-sidebar/50 px-3 py-1.5 rounded-full border border-border">
-            <Cloud size={14} className={syncing ? "text-primary animate-pulse" : "text-muted-foreground"} />
-            <span className="text-xs text-muted-foreground">{syncing ? "Sincronizando..." : "Dados locais"}</span>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setIsAIChatOpen(true)}
+              className="flex items-center gap-2 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white px-4 py-2 rounded-full shadow-lg shadow-violet-500/25 transition-all hover:scale-105"
+            >
+              <Sparkles size={16} />
+              <span className="text-sm font-medium">Lume AI</span>
+            </button>
+            <div className="flex items-center gap-2 bg-sidebar/50 px-3 py-1.5 rounded-full border border-border">
+              <Cloud size={14} className={syncing ? "text-primary animate-pulse" : "text-muted-foreground"} />
+              <span className="text-xs text-muted-foreground">{syncing ? "Sincronizando..." : "Na nuvem"}</span>
+            </div>
           </div>
         </div>
         {children}
       </main>
+
+      {/* Floating AI Button for Mobile */}
+      <button
+        onClick={() => setIsAIChatOpen(true)}
+        className="md:hidden fixed right-4 bottom-20 z-40 w-14 h-14 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full shadow-lg shadow-violet-500/30 flex items-center justify-center hover:scale-110 transition-transform"
+      >
+        <Sparkles className="text-white" size={24} />
+      </button>
+
+      {/* AI Chat Modal */}
+      <AIChat isOpen={isAIChatOpen} onClose={() => setIsAIChatOpen(false)} />
 
       {/* Mobile Bottom Navigation */}
       <nav className="md:hidden glass fixed bottom-0 inset-x-0 z-50 h-16 flex items-center justify-around border-t border-border px-2 rounded-t-3xl">
