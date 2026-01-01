@@ -5,18 +5,37 @@ import {
   Trash2,
   Check,
   AlertTriangle,
+  ClipboardList,
+  Tag,
 } from 'lucide-react';
-import { ShoppingItem, Ingredient, BusinessConfig, Unit } from '@/types';
+import { ShoppingItem, Ingredient, BusinessConfig, Unit, Recipe, WasteRecord } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
+import ProductionPlan from './ProductionPlan';
+import WasteTracker from './WasteTracker';
+import LabelCalculator from './LabelCalculator';
+
+type OperationsTab = 'shopping' | 'production' | 'waste' | 'labels';
 
 interface OperationsProps {
   shoppingList: ShoppingItem[];
   setShoppingList: React.Dispatch<React.SetStateAction<ShoppingItem[]>>;
   config: BusinessConfig;
   ingredients: Ingredient[];
+  recipes: Recipe[];
+  wasteRecords: WasteRecord[];
+  setWasteRecords: React.Dispatch<React.SetStateAction<WasteRecord[]>>;
 }
 
-const Operations: React.FC<OperationsProps> = ({ shoppingList, setShoppingList, config, ingredients }) => {
+const Operations: React.FC<OperationsProps> = ({ 
+  shoppingList, 
+  setShoppingList, 
+  config, 
+  ingredients,
+  recipes,
+  wasteRecords,
+  setWasteRecords,
+}) => {
+  const [activeTab, setActiveTab] = React.useState<OperationsTab>('shopping');
   const [newItem, setNewItem] = React.useState({ name: '', quantity: 1, price: 0, unit: 'un' as Unit });
   
   const symbol = CURRENCY_SYMBOLS[config.currency];
@@ -65,120 +84,175 @@ const Operations: React.FC<OperationsProps> = ({ shoppingList, setShoppingList, 
     }
   };
 
+  const tabs = [
+    { id: 'shopping' as const, label: 'Lista de Compras', icon: ShoppingCart },
+    { id: 'production' as const, label: 'Mise en Place', icon: ClipboardList },
+    { id: 'waste' as const, label: 'Desperdício', icon: Trash2 },
+    { id: 'labels' as const, label: 'Etiquetas', icon: Tag },
+  ];
+
   return (
     <div className="space-y-6 pb-10 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-3xl font-bold">Operações</h2>
-          <p className="text-muted-foreground mt-1">Lista de compras e gestão operacional.</p>
-        </div>
-        {lowStockItems.length > 0 && (
-          <button 
-            onClick={addFromLowStock}
-            className="bg-primary/10 hover:bg-primary/20 text-primary font-bold px-6 py-3 rounded-2xl flex items-center justify-center gap-2 transition-all border border-primary/20"
+      <div>
+        <h2 className="text-3xl font-bold">Operações</h2>
+        <p className="text-muted-foreground mt-1">Ferramentas para gestão operacional diária.</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {tabs.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all ${
+              activeTab === tab.id
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-secondary hover:bg-secondary/80'
+            }`}
           >
-            <AlertTriangle size={18} />
-            Adicionar Itens em Falta ({lowStockItems.length})
+            <tab.icon size={18} />
+            <span className="hidden sm:inline">{tab.label}</span>
           </button>
-        )}
+        ))}
       </div>
 
-      {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="glass p-6 rounded-2xl">
-          <p className="text-sm text-muted-foreground mb-1">Itens na Lista</p>
-          <p className="text-2xl font-bold">{shoppingList.length}</p>
-        </div>
-        <div className="glass p-6 rounded-2xl">
-          <p className="text-sm text-muted-foreground mb-1">Comprados</p>
-          <p className="text-2xl font-bold text-primary">{checkedItems} / {shoppingList.length}</p>
-        </div>
-        <div className="glass p-6 rounded-2xl">
-          <p className="text-sm text-muted-foreground mb-1">Total Estimado</p>
-          <p className="text-2xl font-bold">{symbol} {totalEstimated.toFixed(2)}</p>
-        </div>
-      </div>
-
-      {/* Add Item Form */}
-      <div className="glass rounded-2xl p-4">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input 
-            type="text"
-            placeholder="Nome do item..."
-            className="flex-1 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
-            value={newItem.name}
-            onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-            onKeyDown={(e) => e.key === 'Enter' && addItem()}
-          />
-          <input 
-            type="number"
-            placeholder="Qtd"
-            className="w-20 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
-            value={newItem.quantity}
-            onChange={(e) => setNewItem({ ...newItem, quantity: Number(e.target.value) })}
-          />
-          <input 
-            type="number"
-            step="0.01"
-            placeholder="Preço"
-            className="w-28 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
-            value={newItem.price || ''}
-            onChange={(e) => setNewItem({ ...newItem, price: Number(e.target.value) })}
-          />
-          <button 
-            onClick={addItem}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition-all"
-          >
-            <Plus size={18} />
-            Adicionar
-          </button>
-        </div>
-      </div>
-
-      {/* Shopping List */}
-      {shoppingList.length === 0 ? (
-        <div className="glass rounded-[2rem] p-12 text-center">
-          <ShoppingCart size={48} className="mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-xl font-bold mb-2">Lista de compras vazia</h3>
-          <p className="text-muted-foreground">Adicione itens manualmente ou importe os ingredientes em falta.</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {shoppingList.map((item) => (
-            <div 
-              key={item.id}
-              className={`glass rounded-2xl p-4 flex items-center gap-4 transition-all ${
-                item.checked ? 'opacity-60' : ''
-              }`}
+      {/* Shopping List Tab */}
+      {activeTab === 'shopping' && (
+        <div className="space-y-6">
+          {/* Low Stock Alert */}
+          {lowStockItems.length > 0 && (
+            <button 
+              onClick={addFromLowStock}
+              className="w-full bg-primary/10 hover:bg-primary/20 text-primary font-bold px-6 py-3 rounded-2xl flex items-center justify-center gap-2 transition-all border border-primary/20"
             >
+              <AlertTriangle size={18} />
+              Adicionar Itens em Falta ({lowStockItems.length})
+            </button>
+          )}
+
+          {/* Summary */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="glass p-6 rounded-2xl">
+              <p className="text-sm text-muted-foreground mb-1">Itens na Lista</p>
+              <p className="text-2xl font-bold">{shoppingList.length}</p>
+            </div>
+            <div className="glass p-6 rounded-2xl">
+              <p className="text-sm text-muted-foreground mb-1">Comprados</p>
+              <p className="text-2xl font-bold text-primary">{checkedItems} / {shoppingList.length}</p>
+            </div>
+            <div className="glass p-6 rounded-2xl">
+              <p className="text-sm text-muted-foreground mb-1">Total Estimado</p>
+              <p className="text-2xl font-bold">{symbol} {totalEstimated.toFixed(2)}</p>
+            </div>
+          </div>
+
+          {/* Add Item Form */}
+          <div className="glass rounded-2xl p-4">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input 
+                type="text"
+                placeholder="Nome do item..."
+                className="flex-1 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
+                value={newItem.name}
+                onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                onKeyDown={(e) => e.key === 'Enter' && addItem()}
+              />
+              <input 
+                type="number"
+                placeholder="Qtd"
+                className="w-20 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
+                value={newItem.quantity}
+                onChange={(e) => setNewItem({ ...newItem, quantity: Number(e.target.value) })}
+              />
+              <input 
+                type="number"
+                step="0.01"
+                placeholder="Preço"
+                className="w-28 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
+                value={newItem.price || ''}
+                onChange={(e) => setNewItem({ ...newItem, price: Number(e.target.value) })}
+              />
               <button 
-                onClick={() => toggleItem(item.id)}
-                className={`w-8 h-8 rounded-lg border-2 flex items-center justify-center transition-all ${
-                  item.checked 
-                    ? 'bg-primary border-primary text-primary-foreground' 
-                    : 'border-border hover:border-primary'
-                }`}
+                onClick={addItem}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition-all"
               >
-                {item.checked && <Check size={16} />}
-              </button>
-              
-              <div className="flex-1 min-w-0">
-                <p className={`font-medium ${item.checked ? 'line-through' : ''}`}>{item.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {item.quantity} {item.unit} • {symbol} {(item.price * item.quantity).toFixed(2)}
-                </p>
-              </div>
-              
-              <button 
-                onClick={() => removeItem(item.id)}
-                className="p-2 bg-destructive/10 text-destructive rounded-lg hover:bg-destructive/20 transition-all"
-              >
-                <Trash2 size={16} />
+                <Plus size={18} />
+                Adicionar
               </button>
             </div>
-          ))}
+          </div>
+
+          {/* Shopping List */}
+          {shoppingList.length === 0 ? (
+            <div className="glass rounded-[2rem] p-12 text-center">
+              <ShoppingCart size={48} className="mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-xl font-bold mb-2">Lista de compras vazia</h3>
+              <p className="text-muted-foreground">Adicione itens manualmente ou importe os ingredientes em falta.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {shoppingList.map((item) => (
+                <div 
+                  key={item.id}
+                  className={`glass rounded-2xl p-4 flex items-center gap-4 transition-all ${
+                    item.checked ? 'opacity-60' : ''
+                  }`}
+                >
+                  <button 
+                    onClick={() => toggleItem(item.id)}
+                    className={`w-8 h-8 rounded-lg border-2 flex items-center justify-center transition-all ${
+                      item.checked 
+                        ? 'bg-primary border-primary text-primary-foreground' 
+                        : 'border-border hover:border-primary'
+                    }`}
+                  >
+                    {item.checked && <Check size={16} />}
+                  </button>
+                  
+                  <div className="flex-1 min-w-0">
+                    <p className={`font-medium ${item.checked ? 'line-through' : ''}`}>{item.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {item.quantity} {item.unit} • {symbol} {(item.price * item.quantity).toFixed(2)}
+                    </p>
+                  </div>
+                  
+                  <button 
+                    onClick={() => removeItem(item.id)}
+                    className="p-2 bg-destructive/10 text-destructive rounded-lg hover:bg-destructive/20 transition-all"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+      )}
+
+      {/* Production Plan Tab */}
+      {activeTab === 'production' && (
+        <ProductionPlan 
+          recipes={recipes} 
+          ingredients={ingredients} 
+          config={config} 
+        />
+      )}
+
+      {/* Waste Tracker Tab */}
+      {activeTab === 'waste' && (
+        <WasteTracker 
+          wasteRecords={wasteRecords}
+          setWasteRecords={setWasteRecords}
+          ingredients={ingredients}
+          recipes={recipes}
+          config={config}
+        />
+      )}
+
+      {/* Label Calculator Tab */}
+      {activeTab === 'labels' && (
+        <LabelCalculator recipes={recipes} />
       )}
     </div>
   );
