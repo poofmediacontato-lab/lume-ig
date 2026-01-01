@@ -7,7 +7,8 @@ import SalesHistory from '@/components/lume/SalesHistory';
 import Operations from '@/components/lume/Operations';
 import Settings from '@/components/lume/Settings';
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
-import { Recipe, Ingredient, Sale, BusinessConfig, ShoppingItem, TabType } from '@/types';
+import { Recipe, Ingredient, Sale, BusinessConfig, ShoppingItem, TabType, WasteRecord } from '@/types';
+
 import { INITIAL_CONFIG, MOCK_INGREDIENTS, MOCK_RECIPES, MOCK_SALES } from '@/constants';
 import { useToast } from '@/hooks/use-toast';
 
@@ -43,6 +44,11 @@ const Index: React.FC = () => {
     return saved ? JSON.parse(saved) : [];
   });
 
+  const [wasteRecords, setWasteRecords] = React.useState<WasteRecord[]>(() => {
+    const saved = localStorage.getItem('lume_waste');
+    return saved ? JSON.parse(saved) : [];
+  });
+
   // Persist to localStorage
   React.useEffect(() => {
     localStorage.setItem('lume_config', JSON.stringify(config));
@@ -63,6 +69,10 @@ const Index: React.FC = () => {
   React.useEffect(() => {
     localStorage.setItem('lume_shopping', JSON.stringify(shoppingList));
   }, [shoppingList]);
+
+  React.useEffect(() => {
+    localStorage.setItem('lume_waste', JSON.stringify(wasteRecords));
+  }, [wasteRecords]);
 
   // Handlers
   const saveRecipe = (recipe: Recipe) => {
@@ -215,6 +225,9 @@ const Index: React.FC = () => {
           setShoppingList={setShoppingList}
           config={config}
           ingredients={ingredients}
+          recipes={recipes}
+          wasteRecords={wasteRecords}
+          setWasteRecords={setWasteRecords}
         />
       )}
       {activeTab === 'settings' && (

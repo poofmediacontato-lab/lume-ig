@@ -55,6 +55,24 @@ export interface ShoppingItem {
   checked: boolean;
 }
 
+export interface WasteRecord {
+  id: string;
+  ingredientId?: string;
+  recipeId?: string;
+  name: string;
+  quantity: number;
+  unit: Unit;
+  reason: 'expired' | 'prep_error' | 'dropped' | 'other';
+  cost: number;
+  timestamp: string;
+  notes?: string;
+}
+
+export interface ProductionPlanItem {
+  recipeId: string;
+  quantity: number;
+}
+
 export interface BusinessConfig {
   name: string;
   whatsapp: string;
