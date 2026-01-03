@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Mail, Lock, User, ArrowRight } from 'lucide-react';
 import lumeLogo from '@/assets/lume-logo.png';
-
 const Auth: React.FC = () => {
   const navigate = useNavigate();
   const { user, signIn, signUp, loading: authLoading } = useAuth();
@@ -122,13 +122,13 @@ const Auth: React.FC = () => {
       {/* Auth Card */}
       <div className="w-full max-w-md bg-[#12121a] border border-gray-800 rounded-2xl p-8 shadow-2xl">
         {/* Tab Toggle */}
-        <div className="flex bg-[#1a1a24] rounded-full p-1 mb-8">
+        <div className="flex bg-[#1a1a24] rounded-full p-1 mb-8 relative">
           <button
             type="button"
             onClick={() => setActiveTab('login')}
-            className={`flex-1 py-3 px-6 rounded-full text-sm font-medium transition-all duration-200 ${
+            className={`flex-1 py-3 px-6 rounded-full text-sm font-medium transition-colors duration-200 relative z-10 ${
               activeTab === 'login'
-                ? 'bg-[#2a2a36] text-white shadow-md'
+                ? 'text-white'
                 : 'text-gray-400 hover:text-gray-300'
             }`}
           >
@@ -137,149 +137,180 @@ const Auth: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('signup')}
-            className={`flex-1 py-3 px-6 rounded-full text-sm font-medium transition-all duration-200 ${
+            className={`flex-1 py-3 px-6 rounded-full text-sm font-medium transition-colors duration-200 relative z-10 ${
               activeTab === 'signup'
-                ? 'bg-[#2a2a36] text-white shadow-md'
+                ? 'text-white'
                 : 'text-gray-400 hover:text-gray-300'
             }`}
           >
             Criar Conta
           </button>
+          {/* Animated Tab Indicator */}
+          <motion.div
+            className="absolute top-1 bottom-1 rounded-full bg-[#2a2a36] shadow-md"
+            initial={false}
+            animate={{
+              left: activeTab === 'login' ? '4px' : '50%',
+              width: 'calc(50% - 4px)',
+            }}
+            transition={{
+              type: 'spring',
+              stiffness: 400,
+              damping: 30,
+            }}
+          />
         </div>
 
-        {/* Login Form */}
-        {activeTab === 'login' && (
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-xs text-gray-400 uppercase tracking-wider">
-                E-mail profissional
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                <Input
-                  type="email"
-                  placeholder="seu@email.com"
-                  className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs text-gray-400 uppercase tracking-wider">
-                Sua senha
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                <Input
-                  type="password"
-                  placeholder="••••••••"
-                  className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-
-            <Button 
-              type="submit" 
-              className="w-full h-14 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-xl text-base transition-all duration-200 shadow-lg shadow-amber-500/25"
-              disabled={isLoading}
+        {/* Animated Forms */}
+        <AnimatePresence mode="wait">
+          {activeTab === 'login' && (
+            <motion.form
+              key="login"
+              onSubmit={handleLogin}
+              className="space-y-6"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.25, ease: 'easeInOut' }}
             >
-              {isLoading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <>
-                  Entrar no Lume
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </>
-              )}
-            </Button>
+              <div className="space-y-2">
+                <label className="text-xs text-gray-400 uppercase tracking-wider">
+                  E-mail profissional
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                  <Input
+                    type="email"
+                    placeholder="seu@email.com"
+                    className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
 
-            <div className="text-center">
-              <button
-                type="button"
-                className="text-gray-500 text-sm uppercase tracking-wider hover:text-gray-400 transition-colors"
+              <div className="space-y-2">
+                <label className="text-xs text-gray-400 uppercase tracking-wider">
+                  Sua senha
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                  <Input
+                    type="password"
+                    placeholder="••••••••"
+                    className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <Button 
+                type="submit" 
+                className="w-full h-14 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-xl text-base transition-all duration-200 shadow-lg shadow-amber-500/25"
+                disabled={isLoading}
               >
-                Esqueceu sua senha?
-              </button>
-            </div>
-          </form>
-        )}
+                {isLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    Entrar no Lume
+                    <ArrowRight className="w-5 h-5 ml-2" />
+                  </>
+                )}
+              </Button>
 
-        {/* Signup Form */}
-        {activeTab === 'signup' && (
-          <form onSubmit={handleSignup} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-xs text-gray-400 uppercase tracking-wider">
-                Nome completo
-              </label>
-              <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                <Input
-                  type="text"
-                  placeholder="Seu nome"
-                  className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
-                  value={signupName}
-                  onChange={(e) => setSignupName(e.target.value)}
-                  disabled={isLoading}
-                />
+              <div className="text-center">
+                <button
+                  type="button"
+                  className="text-gray-500 text-sm uppercase tracking-wider hover:text-gray-400 transition-colors"
+                >
+                  Esqueceu sua senha?
+                </button>
               </div>
-            </div>
+            </motion.form>
+          )}
 
-            <div className="space-y-2">
-              <label className="text-xs text-gray-400 uppercase tracking-wider">
-                E-mail profissional
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                <Input
-                  type="email"
-                  placeholder="seu@email.com"
-                  className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
-                  value={signupEmail}
-                  onChange={(e) => setSignupEmail(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs text-gray-400 uppercase tracking-wider">
-                Sua senha
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                <Input
-                  type="password"
-                  placeholder="Mínimo 6 caracteres"
-                  className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
-                  value={signupPassword}
-                  onChange={(e) => setSignupPassword(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-
-            <Button 
-              type="submit" 
-              className="w-full h-14 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-xl text-base transition-all duration-200 shadow-lg shadow-amber-500/25"
-              disabled={isLoading}
+          {activeTab === 'signup' && (
+            <motion.form
+              key="signup"
+              onSubmit={handleSignup}
+              className="space-y-6"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.25, ease: 'easeInOut' }}
             >
-              {isLoading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <>
-                  Criar minha conta
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </>
-              )}
-            </Button>
-          </form>
-        )}
+              <div className="space-y-2">
+                <label className="text-xs text-gray-400 uppercase tracking-wider">
+                  Nome completo
+                </label>
+                <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                  <Input
+                    type="text"
+                    placeholder="Seu nome"
+                    className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
+                    value={signupName}
+                    onChange={(e) => setSignupName(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs text-gray-400 uppercase tracking-wider">
+                  E-mail profissional
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                  <Input
+                    type="email"
+                    placeholder="seu@email.com"
+                    className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
+                    value={signupEmail}
+                    onChange={(e) => setSignupEmail(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs text-gray-400 uppercase tracking-wider">
+                  Sua senha
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                  <Input
+                    type="password"
+                    placeholder="Mínimo 6 caracteres"
+                    className="pl-12 h-12 bg-[#1a1a24] border-gray-700 text-white placeholder:text-gray-500 rounded-xl focus:border-amber-500 focus:ring-amber-500/20"
+                    value={signupPassword}
+                    onChange={(e) => setSignupPassword(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+              </div>
+
+              <Button 
+                type="submit" 
+                className="w-full h-14 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-xl text-base transition-all duration-200 shadow-lg shadow-amber-500/25"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    Criar minha conta
+                    <ArrowRight className="w-5 h-5 ml-2" />
+                  </>
+                )}
+              </Button>
+            </motion.form>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Footer */}
