@@ -10,9 +10,12 @@ import {
   LogOut,
   Menu,
   Sparkles,
+  Download,
+  Check,
 } from 'lucide-react';
 import { TabType } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePWA } from '@/hooks/usePWA';
 import AIChat from './AIChat';
 
 interface LayoutProps {
@@ -27,6 +30,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [isAIChatOpen, setIsAIChatOpen] = React.useState(false);
   const { signOut, user } = useAuth();
+  const { isInstallable, isInstalled, installApp } = usePWA();
 
   const menuItems: { id: TabType; icon: React.ElementType; label: string }[] = [
     { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -70,6 +74,21 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
         {user && (
           <div className="px-4 py-2 text-xs text-muted-foreground truncate">
             {user.email}
+          </div>
+        )}
+        {isInstallable && !isInstalled && (
+          <button 
+            onClick={installApp}
+            className="w-full flex items-center gap-3 px-4 py-3 text-primary hover:bg-primary/10 transition-colors rounded-xl"
+          >
+            <Download size={20} />
+            <span>Instalar App</span>
+          </button>
+        )}
+        {isInstalled && (
+          <div className="flex items-center gap-3 px-4 py-3 text-muted-foreground">
+            <Check size={20} className="text-green-500" />
+            <span className="text-sm">App instalado</span>
           </div>
         )}
         <button 
