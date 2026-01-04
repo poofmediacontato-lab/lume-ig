@@ -7,12 +7,17 @@ import {
   AlertTriangle,
   ClipboardList,
   Tag,
+  Eye,
+  Share2,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { ShoppingItem, Ingredient, BusinessConfig, Unit, Recipe, WasteRecord } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
 import ProductionPlan from './ProductionPlan';
 import WasteTracker from './WasteTracker';
 import LabelCalculator from './LabelCalculator';
+import ClientMenuViewer from './ClientMenuViewer';
+import VisualShoppingList from './VisualShoppingList';
 
 type OperationsTab = 'shopping' | 'production' | 'waste' | 'labels';
 
@@ -38,9 +43,12 @@ const Operations: React.FC<OperationsProps> = ({
   const [activeTab, setActiveTab] = React.useState<OperationsTab>('shopping');
   const [newItem, setNewItem] = React.useState({ name: '', quantity: 1, price: 0, unit: 'un' as Unit });
   const [selectedIngredientId, setSelectedIngredientId] = React.useState<string>('');
+  const [isMenuViewerOpen, setIsMenuViewerOpen] = React.useState(false);
+  const [isShoppingListViewerOpen, setIsShoppingListViewerOpen] = React.useState(false);
   
   const symbol = CURRENCY_SYMBOLS[config.currency];
   const lowStockItems = ingredients.filter(i => i.stock <= i.minStock);
+  const pinnedRecipesCount = recipes.filter(r => r.isPinned).length;
 
   const totalEstimated = shoppingList.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   const checkedItems = shoppingList.filter(i => i.checked).length;
@@ -113,9 +121,36 @@ const Operations: React.FC<OperationsProps> = ({
   return (
     <div className="space-y-6 pb-10 animate-fade-in">
       {/* Header */}
-      <div>
-        <h2 className="text-3xl font-bold">Operações</h2>
-        <p className="text-muted-foreground mt-1">Ferramentas para gestão operacional diária.</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-3xl font-bold">Operações</h2>
+          <p className="text-muted-foreground mt-1">Ferramentas para gestão operacional diária.</p>
+        </div>
+        
+        {/* Share Actions */}
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setIsMenuViewerOpen(true)}
+            className="flex items-center gap-2 bg-gradient-to-r from-primary to-amber-600 hover:from-primary/90 hover:to-amber-600/90 text-primary-foreground px-4 py-2.5 rounded-xl font-medium transition-all shadow-lg shadow-primary/20 active:scale-95"
+          >
+            <UtensilsCrossed size={18} />
+            <span className="hidden sm:inline">Cardápio de Clientes</span>
+            <span className="sm:hidden">Cardápio</span>
+            {pinnedRecipesCount > 0 && (
+              <span className="bg-primary-foreground/20 px-2 py-0.5 rounded-full text-xs">
+                {pinnedRecipesCount}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setIsShoppingListViewerOpen(true)}
+            className="flex items-center gap-2 bg-secondary hover:bg-secondary/80 px-4 py-2.5 rounded-xl font-medium transition-all"
+          >
+            <Eye size={18} />
+            <span className="hidden sm:inline">Lista Visual</span>
+            <span className="sm:hidden">Lista</span>
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -301,6 +336,23 @@ const Operations: React.FC<OperationsProps> = ({
       {activeTab === 'labels' && (
         <LabelCalculator recipes={recipes} />
       )}
+
+      {/* Client Menu Viewer Modal */}
+      <ClientMenuViewer
+        isOpen={isMenuViewerOpen}
+        onClose={() => setIsMenuViewerOpen(false)}
+        recipes={recipes}
+        ingredients={ingredients}
+        config={config}
+      />
+
+      {/* Visual Shopping List Modal */}
+      <VisualShoppingList
+        isOpen={isShoppingListViewerOpen}
+        onClose={() => setIsShoppingListViewerOpen(false)}
+        shoppingList={shoppingList}
+        config={config}
+      />
     </div>
   );
 };

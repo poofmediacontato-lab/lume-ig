@@ -11,7 +11,9 @@ import {
   Calendar,
   Utensils,
   FileDown,
+  Star,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Recipe, Ingredient, RecipeIngredient, Unit } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
 
@@ -207,21 +209,48 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
           {filteredRecipes.map((recipe) => {
             const costs = calculateRecipeCosts(recipe);
             return viewMode === 'grid' ? (
-              <div key={recipe.id} className="glass rounded-[2rem] overflow-hidden group hover:border-primary/50 transition-all">
+              <motion.div 
+                key={recipe.id} 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`glass rounded-[2rem] overflow-hidden group transition-all ${
+                  recipe.isPinned 
+                    ? 'ring-2 ring-primary/50 shadow-lg shadow-primary/10' 
+                    : 'hover:border-primary/50'
+                }`}
+              >
                 {recipe.imageUrl && (
-                  <div className="h-48 overflow-hidden">
+                  <div className="h-48 overflow-hidden relative">
                     <img 
                       src={recipe.imageUrl} 
                       alt={recipe.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
+                    {recipe.isPinned && (
+                      <div className="absolute top-3 right-3 bg-primary text-primary-foreground p-2 rounded-full shadow-lg">
+                        <Star size={16} fill="currentColor" />
+                      </div>
+                    )}
                   </div>
                 )}
                 <div className="p-6 space-y-4">
-                  <div>
-                    <span className="text-xs font-bold text-primary uppercase tracking-wider">{recipe.category}</span>
-                    <h3 className="text-xl font-bold mt-1">{recipe.name}</h3>
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{recipe.description}</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1">
+                      <span className="text-xs font-bold text-primary uppercase tracking-wider">{recipe.category}</span>
+                      <h3 className="text-xl font-bold mt-1">{recipe.name}</h3>
+                      <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{recipe.description}</p>
+                    </div>
+                    <button
+                      onClick={() => onSave({ ...recipe, isPinned: !recipe.isPinned })}
+                      className={`p-2.5 rounded-xl transition-all shrink-0 ${
+                        recipe.isPinned 
+                          ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30' 
+                          : 'bg-secondary hover:bg-primary/20 text-muted-foreground hover:text-primary'
+                      }`}
+                      title={recipe.isPinned ? 'Remover do Cardápio' : 'Fixar no Cardápio'}
+                    >
+                      <Star size={18} fill={recipe.isPinned ? 'currentColor' : 'none'} />
+                    </button>
                   </div>
                   
                   <div className="flex gap-4 text-xs text-muted-foreground">
@@ -256,16 +285,42 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ) : (
-              <div key={recipe.id} className="glass rounded-2xl p-4 flex items-center gap-4 hover:border-primary/50 transition-all">
+              <motion.div 
+                key={recipe.id} 
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                className={`glass rounded-2xl p-4 flex items-center gap-4 transition-all ${
+                  recipe.isPinned 
+                    ? 'ring-2 ring-primary/50 shadow-lg shadow-primary/10' 
+                    : 'hover:border-primary/50'
+                }`}
+              >
                 {recipe.imageUrl && (
-                  <img src={recipe.imageUrl} alt={recipe.name} className="w-16 h-16 rounded-xl object-cover" />
+                  <div className="relative">
+                    <img src={recipe.imageUrl} alt={recipe.name} className="w-16 h-16 rounded-xl object-cover" />
+                    {recipe.isPinned && (
+                      <div className="absolute -top-1 -right-1 bg-primary text-primary-foreground p-1 rounded-full">
+                        <Star size={10} fill="currentColor" />
+                      </div>
+                    )}
+                  </div>
                 )}
                 <div className="flex-1 min-w-0">
                   <span className="text-xs font-bold text-primary uppercase">{recipe.category}</span>
                   <h3 className="font-bold truncate">{recipe.name}</h3>
                 </div>
+                <button
+                  onClick={() => onSave({ ...recipe, isPinned: !recipe.isPinned })}
+                  className={`p-2 rounded-lg transition-all ${
+                    recipe.isPinned 
+                      ? 'bg-primary text-primary-foreground' 
+                      : 'bg-secondary hover:bg-primary/20 text-muted-foreground'
+                  }`}
+                >
+                  <Star size={16} fill={recipe.isPinned ? 'currentColor' : 'none'} />
+                </button>
                 <div className="text-right hidden sm:block">
                   <p className="text-xs text-muted-foreground">Custo</p>
                   <p className="font-bold">{symbol} {costs.costPerUnit.toFixed(2)}</p>
@@ -282,7 +337,7 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                     <Trash2 size={16} />
                   </button>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

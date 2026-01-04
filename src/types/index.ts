@@ -34,6 +34,7 @@ export interface Recipe {
   yieldUnit: string;
   prepTime: number;
   validity: number;
+  isPinned?: boolean;
 }
 
 export interface Sale {
