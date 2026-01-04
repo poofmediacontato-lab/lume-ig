@@ -37,12 +37,30 @@ const Operations: React.FC<OperationsProps> = ({
 }) => {
   const [activeTab, setActiveTab] = React.useState<OperationsTab>('shopping');
   const [newItem, setNewItem] = React.useState({ name: '', quantity: 1, price: 0, unit: 'un' as Unit });
+  const [selectedIngredientId, setSelectedIngredientId] = React.useState<string>('');
   
   const symbol = CURRENCY_SYMBOLS[config.currency];
   const lowStockItems = ingredients.filter(i => i.stock <= i.minStock);
 
   const totalEstimated = shoppingList.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   const checkedItems = shoppingList.filter(i => i.checked).length;
+
+  const handleIngredientSelect = (ingredientId: string) => {
+    setSelectedIngredientId(ingredientId);
+    if (ingredientId) {
+      const ingredient = ingredients.find(i => i.id === ingredientId);
+      if (ingredient) {
+        setNewItem({
+          name: ingredient.name,
+          quantity: 1,
+          price: ingredient.packagePrice,
+          unit: ingredient.unit,
+        });
+      }
+    } else {
+      setNewItem({ name: '', quantity: 1, price: 0, unit: 'un' });
+    }
+  };
 
   const addItem = () => {
     if (!newItem.name) return;
@@ -55,6 +73,7 @@ const Operations: React.FC<OperationsProps> = ({
       }
     ]);
     setNewItem({ name: '', quantity: 1, price: 0, unit: 'un' });
+    setSelectedIngredientId('');
   };
 
   const toggleItem = (id: string) => {
@@ -149,37 +168,65 @@ const Operations: React.FC<OperationsProps> = ({
 
           {/* Add Item Form */}
           <div className="glass rounded-2xl p-4">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <input 
-                type="text"
-                placeholder="Nome do item..."
-                className="flex-1 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
-                value={newItem.name}
-                onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                onKeyDown={(e) => e.key === 'Enter' && addItem()}
-              />
-              <input 
-                type="number"
-                placeholder="Qtd"
-                className="w-20 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
-                value={newItem.quantity}
-                onChange={(e) => setNewItem({ ...newItem, quantity: Number(e.target.value) })}
-              />
-              <input 
-                type="number"
-                step="0.01"
-                placeholder="Preço"
-                className="w-28 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
-                value={newItem.price || ''}
-                onChange={(e) => setNewItem({ ...newItem, price: Number(e.target.value) })}
-              />
-              <button 
-                onClick={addItem}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition-all"
-              >
-                <Plus size={18} />
-                Adicionar
-              </button>
+            <div className="flex flex-col gap-3">
+              {/* Ingredient Selector */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1">
+                  <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Selecionar do Estoque</label>
+                  <select
+                    className="w-full bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
+                    value={selectedIngredientId}
+                    onChange={(e) => handleIngredientSelect(e.target.value)}
+                  >
+                    <option value="">-- Selecione um insumo ou digite --</option>
+                    {ingredients.map(ing => (
+                      <option key={ing.id} value={ing.id}>
+                        {ing.name} ({ing.unit}) - {symbol} {ing.packagePrice.toFixed(2)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Manual Input or Selected Item Details */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <input 
+                  type="text"
+                  placeholder="Nome do item..."
+                  className="flex-1 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
+                  value={newItem.name}
+                  onChange={(e) => {
+                    setNewItem({ ...newItem, name: e.target.value });
+                    setSelectedIngredientId('');
+                  }}
+                  onKeyDown={(e) => e.key === 'Enter' && addItem()}
+                />
+                <input 
+                  type="number"
+                  placeholder="Qtd"
+                  className="w-20 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
+                  value={newItem.quantity}
+                  onChange={(e) => setNewItem({ ...newItem, quantity: Number(e.target.value) })}
+                />
+                <div className="flex items-center gap-1 bg-secondary border border-border rounded-xl px-3">
+                  <span className="text-muted-foreground text-sm">{newItem.unit}</span>
+                </div>
+                <input 
+                  type="number"
+                  step="0.01"
+                  placeholder="Preço"
+                  className="w-28 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
+                  value={newItem.price || ''}
+                  onChange={(e) => setNewItem({ ...newItem, price: Number(e.target.value) })}
+                />
+                <button 
+                  onClick={addItem}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition-all"
+                >
+                  <Plus size={18} />
+                  Adicionar
+                </button>
+              </div>
             </div>
           </div>
 
