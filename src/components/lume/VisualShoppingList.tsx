@@ -70,7 +70,8 @@ const VisualShoppingList: React.FC<VisualShoppingListProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[200] overflow-y-auto print:static print:overflow-visible"
+        className="fixed inset-0 z-[200] overflow-y-auto"
+        data-print-content
       >
         {/* Backdrop - Hidden on print */}
         <div className="absolute inset-0 bg-white no-print" onClick={onClose} />
@@ -80,7 +81,7 @@ const VisualShoppingList: React.FC<VisualShoppingListProps> = ({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
-          className="relative min-h-screen bg-white print:min-h-0 print:bg-white"
+          className="relative min-h-screen bg-white"
         >
           {/* Header - Simplified for print */}
           <div className="sticky top-0 z-10 bg-white border-b border-gray-200 no-print">
@@ -223,8 +224,8 @@ const VisualShoppingList: React.FC<VisualShoppingListProps> = ({
           </div>
 
           {/* Print-only Footer with Lume Logo */}
-          <div className="hidden print:block print:fixed print:bottom-4 print:right-8">
-            <img src={lumeLogo} alt="Lume" className="h-6 opacity-30" />
+          <div className="hidden print:block print-footer-logo">
+            <img src={lumeLogo} alt="Lume" className="h-8 opacity-40" />
           </div>
         </motion.div>
       </motion.div>
