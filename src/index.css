@@ -156,16 +156,51 @@
 
 /* Print styles */
 @media print {
+  /* Reset body for clean printing */
   body {
     background: white !important;
     color: black !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
-  .no-print {
+
+  /* Hide all app chrome */
+  .no-print,
+  nav,
+  header:not([data-print]),
+  aside,
+  [data-sidebar],
+  .fixed:not(.print\\:static):not(.print\\:block):not(.print\\:flex) {
     display: none !important;
   }
+
+  /* Reset glass effects */
   .glass {
     background: none !important;
     backdrop-filter: none !important;
     border: none !important;
+  }
+
+  /* Ensure printable content takes full page */
+  .print\\:static {
+    position: static !important;
+  }
+
+  /* Page setup */
+  @page {
+    margin: 1cm;
+    size: A4;
+  }
+
+  /* Avoid page breaks in the middle of items */
+  .print\\:break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Ensure images print correctly */
+  img {
+    max-width: 100% !important;
+    page-break-inside: avoid;
   }
 }
