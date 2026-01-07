@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { 
   Search, 
   Grid, 
@@ -12,6 +12,8 @@ import {
   Utensils,
   FileDown,
   Star,
+  Upload,
+  Image,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Recipe, Ingredient, RecipeIngredient, Unit } from '@/types';
@@ -32,8 +34,32 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
     recipe: null
   });
   const [searchTerm, setSearchTerm] = React.useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const symbol = CURRENCY_SYMBOLS[currency];
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && modalState.recipe) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setModalState({
+          ...modalState,
+          recipe: { ...modalState.recipe, imageUrl: reader.result as string }
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    if (modalState.recipe) {
+      setModalState({
+        ...modalState,
+        recipe: { ...modalState.recipe, imageUrl: undefined }
+      });
+    }
+  };
 
   const filteredRecipes = recipes.filter(r => 
     r.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -357,6 +383,57 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
             </h3>
 
             <div className="space-y-6">
+              {/* Image Upload */}
+              <div className="space-y-3">
+                <label className="text-xs font-bold text-muted-foreground uppercase">Imagem do Produto</label>
+                <input 
+                  type="file" 
+                  ref={fileInputRef}
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                />
+                {modalState.recipe.imageUrl ? (
+                  <div className="relative rounded-2xl overflow-hidden group">
+                    <img 
+                      src={modalState.recipe.imageUrl} 
+                      alt="Preview" 
+                      className="w-full h-48 object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="p-3 bg-white/20 hover:bg-white/30 rounded-full transition-colors"
+                      >
+                        <Upload size={20} className="text-white" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={removeImage}
+                        className="p-3 bg-destructive/80 hover:bg-destructive rounded-full transition-colors"
+                      >
+                        <Trash2 size={20} className="text-white" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full h-40 border-2 border-dashed border-border hover:border-primary/50 rounded-2xl flex flex-col items-center justify-center gap-3 transition-colors bg-secondary/50 hover:bg-secondary"
+                  >
+                    <div className="p-4 rounded-full bg-primary/10">
+                      <Image size={24} className="text-primary" />
+                    </div>
+                    <div className="text-center">
+                      <p className="font-medium text-sm">Clique para adicionar imagem</p>
+                      <p className="text-xs text-muted-foreground">JPG, PNG ou WEBP</p>
+                    </div>
+                  </button>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2 space-y-1">
                   <label className="text-xs font-bold text-muted-foreground uppercase">Nome da Receita</label>
