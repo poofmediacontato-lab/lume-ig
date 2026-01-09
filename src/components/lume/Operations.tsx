@@ -204,38 +204,40 @@ const Operations: React.FC<OperationsProps> = ({
           {/* Add Item Form */}
           <div className="glass rounded-2xl p-4">
             <div className="flex flex-col gap-3">
-              {/* Ingredient Selector */}
+              {/* Combined Input with Dropdown */}
               <div className="flex flex-col sm:flex-row gap-3">
-                <div className="flex-1">
-                  <label className="text-xs font-bold text-muted-foreground uppercase mb-1 block">Selecionar do Estoque</label>
-                  <select
-                    className="w-full bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
-                    value={selectedIngredientId}
-                    onChange={(e) => handleIngredientSelect(e.target.value)}
-                  >
-                    <option value="">-- Selecione um insumo ou digite --</option>
-                    {ingredients.map(ing => (
-                      <option key={ing.id} value={ing.id}>
-                        {ing.name} ({ing.unit}) - {symbol} {ing.packagePrice.toFixed(2)}
-                      </option>
-                    ))}
-                  </select>
+                <div className="flex-1 relative">
+                  <div className="flex">
+                    <input 
+                      type="text"
+                      placeholder="Nome do item..."
+                      className="flex-1 bg-secondary border border-border border-r-0 rounded-l-xl p-3 outline-none focus:ring-2 focus:ring-primary/50 focus:z-10"
+                      value={newItem.name}
+                      onChange={(e) => {
+                        setNewItem({ ...newItem, name: e.target.value });
+                        setSelectedIngredientId('');
+                      }}
+                      onKeyDown={(e) => e.key === 'Enter' && addItem()}
+                    />
+                    <select
+                      className="w-12 bg-secondary border border-border rounded-r-xl p-3 outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer appearance-none text-center"
+                      value={selectedIngredientId}
+                      onChange={(e) => handleIngredientSelect(e.target.value)}
+                      style={{ 
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'center'
+                      }}
+                    >
+                      <option value=""></option>
+                      {ingredients.map(ing => (
+                        <option key={ing.id} value={ing.id}>
+                          {ing.name} ({ing.unit}) - {symbol} {ing.packagePrice.toFixed(2)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-              </div>
-
-              {/* Manual Input or Selected Item Details */}
-              <div className="flex flex-col sm:flex-row gap-3">
-                <input 
-                  type="text"
-                  placeholder="Nome do item..."
-                  className="flex-1 bg-secondary border border-border rounded-xl p-3 outline-none focus:ring-2 focus:ring-primary/50"
-                  value={newItem.name}
-                  onChange={(e) => {
-                    setNewItem({ ...newItem, name: e.target.value });
-                    setSelectedIngredientId('');
-                  }}
-                  onKeyDown={(e) => e.key === 'Enter' && addItem()}
-                />
                 <input 
                   type="number"
                   placeholder="Qtd"
