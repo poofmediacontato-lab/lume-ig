@@ -5,8 +5,7 @@ import {
   Target, 
   PieChart, 
   Zap, 
-  Sparkles,
-  ArrowUpRight
+  Sparkles
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -44,23 +43,11 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
 
   const symbol = CURRENCY_SYMBOLS[config.currency];
 
-  const insights = [
-    {
-      title: "Otimize seu Bolo de Cenoura",
-      description: "Aumentar o preço em 10% pode gerar R$ 150 extras mensais sem perder clientes.",
-      impact: "alto"
-    },
-    {
-      title: "Estoque de Farinha Baixo",
-      description: "Você tem apenas 2kg. Considere fazer uma reposição esta semana.",
-      impact: "médio"
-    },
-    {
-      title: "Brigadeiro é seu Campeão",
-      description: "Com margem de 70%, foque em promover este produto nas redes sociais.",
-      impact: "alto"
-    },
-  ];
+  // Single featured insight for cleaner UI
+  const featuredInsight = {
+    title: "Brigadeiro é seu Campeão",
+    description: "Com margem de 70%, foque em promover este produto.",
+  };
 
   return (
     <div className="space-y-8 pb-10">
@@ -157,31 +144,18 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
           )}
         </div>
 
-        {/* AI Insights Card */}
-        <div className="glass p-6 md:p-8 rounded-[2rem] flex flex-col">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-              <Sparkles size={20} />
+        {/* AI Insight Card - Compact */}
+        <div className="glass p-6 rounded-[2rem] flex flex-col justify-center">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+              <Sparkles size={18} />
             </div>
-            <div>
-              <h3 className="font-bold text-lg leading-tight">Lume Insights</h3>
-              <p className="text-xs text-muted-foreground">Baseado no seu histórico</p>
-            </div>
+            <h3 className="font-bold text-base">Lume Insight</h3>
           </div>
 
-          <div className="flex-1 space-y-4">
-            {insights.map((insight, idx) => (
-              <div key={idx} className="bg-secondary/40 border border-border/50 p-4 rounded-2xl hover:bg-secondary/60 transition-colors group cursor-default">
-                <div className="flex justify-between items-start mb-2">
-                  <span className={`text-xs font-semibold uppercase tracking-wider ${
-                    insight.impact === 'alto' ? 'text-primary' : 'text-muted-foreground'
-                  }`}>{insight.impact} impacto</span>
-                  <ArrowUpRight size={14} className="text-muted-foreground group-hover:text-primary transition-colors" />
-                </div>
-                <h4 className="font-semibold text-sm mb-1">{insight.title}</h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">{insight.description}</p>
-              </div>
-            ))}
+          <div className="bg-secondary/40 border border-border/50 p-4 rounded-xl">
+            <h4 className="font-semibold text-sm mb-1">{featuredInsight.title}</h4>
+            <p className="text-xs text-muted-foreground leading-relaxed">{featuredInsight.description}</p>
           </div>
         </div>
       </div>
