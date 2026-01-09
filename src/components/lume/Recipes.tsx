@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { 
   Search, 
   Grid, 
@@ -14,7 +14,9 @@ import {
   Star,
   Upload,
   Image,
+  Sparkles,
 } from 'lucide-react';
+import AIRecipeGenerator from './AIRecipeGenerator';
 import { motion } from 'framer-motion';
 import { Recipe, Ingredient, RecipeIngredient, Unit } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
@@ -34,6 +36,7 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
     recipe: null
   });
   const [searchTerm, setSearchTerm] = React.useState('');
+  const [aiGeneratorOpen, setAiGeneratorOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const symbol = CURRENCY_SYMBOLS[currency];
@@ -168,6 +171,10 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
     });
   };
 
+  const handleAIRecipeGenerated = (recipe: Partial<Recipe>) => {
+    openModal(recipe);
+  };
+
   return (
     <div className="space-y-6 pb-10 animate-fade-in">
       {/* Header */}
@@ -176,13 +183,22 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
           <h2 className="text-3xl font-bold">Fichas Técnicas</h2>
           <p className="text-muted-foreground mt-1">Gerencie suas receitas e precificação.</p>
         </div>
-        <button 
-          onClick={() => openModal()}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-primary/20 active:scale-95"
-        >
-          <Plus size={20} />
-          Nova Ficha
-        </button>
+        <div className="flex gap-2">
+          <button 
+            onClick={() => setAiGeneratorOpen(true)}
+            className="bg-secondary hover:bg-secondary/80 border border-primary/30 text-foreground font-bold px-5 py-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95"
+          >
+            <Sparkles size={18} className="text-primary" />
+            Criar com IA
+          </button>
+          <button 
+            onClick={() => openModal()}
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-primary/20 active:scale-95"
+          >
+            <Plus size={20} />
+            Nova Ficha
+          </button>
+        </div>
       </div>
 
       {/* Search and View Toggle */}
@@ -632,6 +648,14 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
           </div>
         </div>
       )}
+
+      {/* AI Recipe Generator Modal */}
+      <AIRecipeGenerator
+        isOpen={aiGeneratorOpen}
+        onClose={() => setAiGeneratorOpen(false)}
+        onRecipeGenerated={handleAIRecipeGenerated}
+        ingredients={ingredients}
+      />
     </div>
   );
 };
