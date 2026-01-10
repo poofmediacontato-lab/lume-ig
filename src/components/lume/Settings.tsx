@@ -5,7 +5,7 @@ import {
   Smartphone,
   Globe,
   Target,
-  Info,
+  
 } from 'lucide-react';
 import { BusinessConfig } from '@/types';
 
@@ -87,14 +87,7 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
           </div>
         </div>
 
-        <div className="bg-secondary/50 p-6 rounded-3xl border border-border flex gap-4 items-start">
-          <Info className="text-primary shrink-0 mt-1" size={20} />
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            As configurações de moeda afetam todos os cálculos de custo e preço sugerido. Certifique-se de que os preços dos seus insumos no estoque estejam na mesma moeda.
-          </p>
-        </div>
-
-        <button 
+        <button
           onClick={handleSave}
           className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-5 rounded-2xl font-black text-lg flex items-center justify-center gap-3 shadow-lg shadow-primary/20 active:scale-95 transition-all"
         >
