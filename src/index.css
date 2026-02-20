@@ -6,54 +6,53 @@
 
 @layer base {
   :root {
-    --background: 222 47% 4%;
-    --foreground: 210 40% 98%;
+    /* Palette: #FFFFFF, #E5E5E5, #FCA311, #14213D, #000000 */
+    --background: 0 0% 100%;
+    --foreground: 220 44% 16%;
 
-    --card: 222 47% 6%;
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 44% 16%;
 
-    --popover: 222 47% 6%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 44% 16%;
 
-    --primary: 38 92% 50%;
-    --primary-foreground: 222 47% 4%;
+    --primary: 37 97% 52%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 220 44% 16%;
 
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 55%;
+    --muted: 0 0% 90%;
+    --muted-foreground: 220 10% 40%;
 
-    --accent: 38 92% 50%;
-    --accent-foreground: 222 47% 4%;
+    --accent: 220 44% 16%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 38 92% 50%;
+    --border: 0 0% 85%;
+    --input: 0 0% 85%;
+    --ring: 37 97% 52%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
     /* Custom Lume tokens */
-    --lume-amber: 38 92% 50%;
-    --lume-amber-glow: 38 100% 65%;
-    --lume-slate-900: 222 47% 11%;
-    --lume-slate-800: 217 33% 17%;
-    --lume-slate-700: 215 25% 27%;
-    --lume-slate-600: 215 20% 40%;
-    --lume-slate-500: 215 16% 47%;
-    --lume-slate-400: 215 20% 65%;
+    --lume-amber: 37 97% 52%;
+    --lume-amber-glow: 37 100% 65%;
+    --lume-navy: 220 44% 16%;
+    --lume-navy-light: 220 30% 25%;
+    --lume-gray: 0 0% 90%;
+    --lume-gray-dark: 0 0% 70%;
 
-    --sidebar-background: 222 47% 6%;
-    --sidebar-foreground: 215 20% 65%;
-    --sidebar-primary: 38 92% 50%;
-    --sidebar-primary-foreground: 222 47% 4%;
-    --sidebar-accent: 217 33% 17%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 38 92% 50%;
+    --sidebar-background: 220 44% 16%;
+    --sidebar-foreground: 0 0% 80%;
+    --sidebar-primary: 37 97% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 30% 25%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 220 30% 25%;
+    --sidebar-ring: 37 97% 52%;
   }
 }
 
