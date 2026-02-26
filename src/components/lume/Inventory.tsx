@@ -171,7 +171,12 @@ const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, on
               <div className="flex items-center gap-6">
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Estoque</p>
-                  <p className="font-bold">{ing.stock} {ing.unit}</p>
+                  <p className="font-bold">
+                    {(ing.unit === 'kg' || ing.unit === 'l') 
+                      ? Number(ing.stock).toFixed(3) 
+                      : Number(ing.stock).toFixed(1)
+                    } {ing.unit}
+                  </p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Custo/un</p>
