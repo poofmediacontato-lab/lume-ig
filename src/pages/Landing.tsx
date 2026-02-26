@@ -67,7 +67,7 @@ const Landing: React.FC = () => {
     {
       name: 'Gratuito',
       price: '0',
-      features: ['Até 2 fichas técnicas', 'Controle básico de estoque', 'Relatório mensal'],
+      features: ['Até 10 fichas técnicas', 'Controle básico de estoque', 'Relatório mensal'],
       highlighted: false,
     },
     {

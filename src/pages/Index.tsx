@@ -141,32 +141,24 @@ const Index: React.FC = () => {
 
     setSales([newSale, ...sales]);
 
-    // Deduzir estoque (proporcionalmente ao rendimento)
-    const recipeYield = recipe.yield || 1;
-    const deductions: string[] = [];
+    // Deduzir estoque
     recipe.ingredients.forEach(ri => {
       const ing = ingredients.find(i => i.id === ri.ingredientId);
       if (ing) {
         const isMetric = ing.unit === 'kg' || ing.unit === 'l';
         const divisor = isMetric ? 1000 : 1;
-        // ri.quantity é para o lote inteiro, dividir pelo rendimento para obter por unidade
-        const deductionPerUnit = ri.quantity / divisor / recipeYield;
-        const deduction = deductionPerUnit * quantity;
-        const displayUnit = ing.unit;
-        const formatted = isMetric ? deduction.toFixed(3) : deduction.toFixed(1);
-        deductions.push(`${ing.name}: -${formatted} ${displayUnit}`);
+        const deduction = (ri.quantity / divisor) * quantity;
         setIngredients(prev => prev.map(i => 
           i.id === ing.id 
-            ? { ...i, stock: Math.max(0, Number(i.stock) - deduction) }
+            ? { ...i, stock: Math.max(0, i.stock - deduction) }
             : i
         ));
       }
     });
 
-    const symbol = config.currency === 'BRL' ? 'R$' : config.currency === 'AOA' ? 'Kz' : 'MT';
     toast({
       title: "Venda registrada!",
-      description: `${quantity}x ${recipe.name} - Lucro: ${symbol} ${(totalRevenue - totalCost).toFixed(2)}${deductions.length > 0 ? `\nEstoque deduzido: ${deductions.join(', ')}` : ''}`,
+      description: `${quantity}x ${recipe.name} - Lucro: R$ ${(totalRevenue - totalCost).toFixed(2)}`,
     });
     setTimeout(() => setSyncing(false), 500);
   };
