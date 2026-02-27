@@ -67,7 +67,7 @@ const Landing: React.FC = () => {
     {
       name: 'Gratuito',
       price: '0',
-      features: ['Até 10 fichas técnicas', 'Controle básico de estoque', 'Relatório mensal'],
+      features: ['Até 2 fichas técnicas', 'Controle básico de estoque', 'Relatório mensal'],
       highlighted: false,
     },
     {
@@ -125,8 +125,21 @@ const Landing: React.FC = () => {
       </nav>
 
       {/* Hero */}
-      <section className="pt-32 pb-20 px-6 bg-gradient-to-b from-white via-[#E5E5E5]/20 to-white">
-        <div className="max-w-5xl mx-auto text-center">
+      <section className="relative pt-32 pb-20 px-6 min-h-[90vh] flex items-center overflow-hidden">
+        {/* Video Background */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src="/videos/hero-bg.mp4" type="video/mp4" />
+        </video>
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-[#14213D]/75" />
+        
+        <div className="max-w-5xl mx-auto text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -139,7 +152,7 @@ const Landing: React.FC = () => {
           </motion.div>
 
           <motion.h1
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-[#14213D] leading-tight mb-6"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-6"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1 }}
@@ -150,7 +163,7 @@ const Landing: React.FC = () => {
           </motion.h1>
 
           <motion.p
-            className="text-lg md:text-xl text-[#14213D]/60 max-w-2xl mx-auto mb-10"
+            className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-10"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -174,7 +187,7 @@ const Landing: React.FC = () => {
             </Link>
             <a
               href="#features"
-              className="text-[#14213D] font-medium text-base px-8 py-4 rounded-full border-2 border-[#E5E5E5] hover:border-[#14213D] transition-all duration-200"
+              className="text-white font-medium text-base px-8 py-4 rounded-full border-2 border-white/30 hover:border-white transition-all duration-200"
             >
               Ver Funcionalidades
             </a>
@@ -182,7 +195,7 @@ const Landing: React.FC = () => {
 
           {/* Social proof */}
           <motion.div
-            className="mt-12 flex items-center justify-center gap-3 text-sm text-[#14213D]/50"
+            className="mt-12 flex items-center justify-center gap-3 text-sm text-white/60"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.5 }}
