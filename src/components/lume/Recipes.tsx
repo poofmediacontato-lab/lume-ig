@@ -125,12 +125,11 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
     const r = modalState.recipe;
     if (r && r.name) {
       const { totalCost, suggestedPrice, margin } = calculateRecipeCosts(r);
-      const yieldCount = Number(r.yield) || 1;
       onSave({
         ...r,
         id: r.id || 'rec-' + Date.now(),
-        totalCost: Number(totalCost) / yieldCount,
-        suggestedPrice: Number(suggestedPrice) / yieldCount,
+        totalCost: Number(totalCost),
+        suggestedPrice: Number(suggestedPrice),
         desiredMargin: Number(margin),
         ingredients: r.ingredients || [],
         yield: Number(r.yield) || 1,
@@ -578,45 +577,33 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                   </button>
                 </div>
                 
-                {modalState.recipe.ingredients?.map((ri, idx) => {
-                  const selectedIng = ingredients.find(i => i.id === ri.ingredientId);
-                  const isMetric = selectedIng && (selectedIng.unit === 'kg' || selectedIng.unit === 'l');
-                  const displayUnit = selectedIng 
-                    ? (isMetric ? (selectedIng.unit === 'kg' ? 'g' : 'ml') : selectedIng.unit) 
-                    : '';
-                  return (
-                    <div key={idx} className="flex gap-3 items-center">
-                      <select 
-                        className="flex-1 bg-secondary border border-border rounded-xl p-3 outline-none"
-                        value={ri.ingredientId}
-                        onChange={(e) => updateRecipeIngredient(idx, 'ingredientId', e.target.value)}
-                      >
-                        <option value="">Selecione...</option>
-                        {ingredients.map(ing => (
-                          <option key={ing.id} value={ing.id}>{ing.name}</option>
-                        ))}
-                      </select>
-                      <div className="flex items-center gap-1">
-                        <input 
-                          type="number"
-                          className="w-24 bg-secondary border border-border rounded-xl p-3 outline-none"
-                          placeholder="Qtd"
-                          value={ri.quantity || ''}
-                          onChange={(e) => updateRecipeIngredient(idx, 'quantity', Number(e.target.value))}
-                        />
-                        {displayUnit && (
-                          <span className="text-xs text-muted-foreground font-medium min-w-[24px]">{displayUnit}</span>
-                        )}
-                      </div>
-                      <button 
-                        onClick={() => removeRecipeIngredient(idx)}
-                        className="p-2 text-destructive hover:bg-destructive/10 rounded-lg"
-                      >
-                        <X size={18} />
-                      </button>
-                    </div>
-                  );
-                })}
+                {modalState.recipe.ingredients?.map((ri, idx) => (
+                  <div key={idx} className="flex gap-3 items-center">
+                    <select 
+                      className="flex-1 bg-secondary border border-border rounded-xl p-3 outline-none"
+                      value={ri.ingredientId}
+                      onChange={(e) => updateRecipeIngredient(idx, 'ingredientId', e.target.value)}
+                    >
+                      <option value="">Selecione...</option>
+                      {ingredients.map(ing => (
+                        <option key={ing.id} value={ing.id}>{ing.name}</option>
+                      ))}
+                    </select>
+                    <input 
+                      type="number"
+                      className="w-24 bg-secondary border border-border rounded-xl p-3 outline-none"
+                      placeholder="Qtd"
+                      value={ri.quantity || ''}
+                      onChange={(e) => updateRecipeIngredient(idx, 'quantity', Number(e.target.value))}
+                    />
+                    <button 
+                      onClick={() => removeRecipeIngredient(idx)}
+                      className="p-2 text-destructive hover:bg-destructive/10 rounded-lg"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                ))}
 
                 {(!modalState.recipe.ingredients || modalState.recipe.ingredients.length === 0) && (
                   <p className="text-sm text-muted-foreground text-center py-4 bg-secondary/50 rounded-xl">

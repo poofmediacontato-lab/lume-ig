@@ -141,16 +141,13 @@ const Index: React.FC = () => {
 
     setSales([newSale, ...sales]);
 
-    // Deduzir estoque (proporcionalmente ao rendimento)
-    const recipeYield = recipe.yield || 1;
+    // Deduzir estoque
     recipe.ingredients.forEach(ri => {
       const ing = ingredients.find(i => i.id === ri.ingredientId);
       if (ing) {
         const isMetric = ing.unit === 'kg' || ing.unit === 'l';
         const divisor = isMetric ? 1000 : 1;
-        // ri.quantity é para o lote inteiro, dividir pelo rendimento para obter por unidade
-        const deductionPerUnit = ri.quantity / divisor / recipeYield;
-        const deduction = deductionPerUnit * quantity;
+        const deduction = (ri.quantity / divisor) * quantity;
         setIngredients(prev => prev.map(i => 
           i.id === ing.id 
             ? { ...i, stock: Math.max(0, i.stock - deduction) }
