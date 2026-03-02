@@ -37,7 +37,7 @@ const Landing: React.FC = () => {
 
   const faqs = [
     {
-      q: 'Posso testar o Planilhando antes de assinar?',
+      q: 'Posso testar o Lume antes de assinar?',
       a: 'Sim! Oferecemos um plano gratuito que permite criar até 2 fichas técnicas, controlar estoque básico e acessar relatórios mensais. Você pode experimentar todas as funcionalidades essenciais sem compromisso e sem necessidade de cartão de crédito.',
     },
     {
