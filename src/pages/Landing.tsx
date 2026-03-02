@@ -1,14 +1,63 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   ChefHat, TrendingUp, Package, Calculator, 
   BarChart3, Sparkles, ArrowRight, CheckCircle2,
-  Star, Zap, Shield
+  Star, Zap, Shield, HelpCircle, MessageSquare, Send
 } from 'lucide-react';
 import lumeLogo from '@/assets/lume-logo.png';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { toast } from 'sonner';
 
 const Landing: React.FC = () => {
+  const [contactForm, setContactForm] = useState({ name: '', email: '', whatsapp: '', message: '' });
+  const [sending, setSending] = useState(false);
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactForm.name || !contactForm.email || !contactForm.message) {
+      toast.error('Preencha todos os campos obrigatórios.');
+      return;
+    }
+    setSending(true);
+    try {
+      const mailtoLink = `mailto:poofmediacontato@gmail.com?subject=Contato de ${encodeURIComponent(contactForm.name)}&body=${encodeURIComponent(
+        `Nome: ${contactForm.name}\nEmail: ${contactForm.email}\nWhatsApp: ${contactForm.whatsapp}\n\nMensagem:\n${contactForm.message}`
+      )}`;
+      window.open(mailtoLink, '_blank');
+      toast.success('Redirecionado para o seu cliente de e-mail!');
+      setContactForm({ name: '', email: '', whatsapp: '', message: '' });
+    } catch {
+      toast.error('Erro ao enviar. Tente novamente.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const faqs = [
+    {
+      q: 'Posso testar o Planilhando antes de assinar?',
+      a: 'Sim! Oferecemos um plano gratuito que permite criar até 2 fichas técnicas, controlar estoque básico e acessar relatórios mensais. Você pode experimentar todas as funcionalidades essenciais sem compromisso e sem necessidade de cartão de crédito.',
+    },
+    {
+      q: 'Como o Lume calcula o preço dos meus produtos?',
+      a: 'O Lume calcula o custo de produção somando o valor de cada ingrediente utilizado na ficha técnica, considerando as quantidades exatas. A partir do custo total, você define a margem de lucro desejada e o sistema sugere o preço de venda ideal, garantindo que você nunca venda abaixo do custo.',
+    },
+    {
+      q: 'O sistema funciona em dispositivos móveis?',
+      a: 'Sim! O Lume é totalmente responsivo e funciona como um aplicativo no seu celular ou tablet. Você pode acessar fichas técnicas, registrar vendas e controlar estoque diretamente do seu smartphone, esteja na cozinha ou em qualquer lugar.',
+    },
+    {
+      q: 'Posso cancelar minha assinatura a qualquer momento?',
+      a: 'Sim, você pode cancelar sua assinatura a qualquer momento, sem taxas ou multas. Ao cancelar, você mantém acesso até o fim do período já pago e pode voltar ao plano gratuito quando quiser.',
+    },
+    {
+      q: 'Há suporte disponível para me ajudar a começar?',
+      a: 'Com certeza! Oferecemos suporte via WhatsApp para todos os planos. Nosso time está pronto para ajudar com configuração inicial, dúvidas sobre funcionalidades e otimização do seu uso da plataforma. Clientes dos planos pagos têm acesso a suporte prioritário.',
+    },
+  ];
+
   const features = [
     {
       icon: <ChefHat className="w-7 h-7" />,
@@ -106,6 +155,8 @@ const Landing: React.FC = () => {
             <a href="#features" className="hover:text-[#FCA311] transition-colors">Funcionalidades</a>
             <a href="#testimonials" className="hover:text-[#FCA311] transition-colors">Depoimentos</a>
             <a href="#pricing" className="hover:text-[#FCA311] transition-colors">Planos</a>
+            <a href="#faq" className="hover:text-[#FCA311] transition-colors">FAQ</a>
+            <a href="#contact" className="hover:text-[#FCA311] transition-colors">Contato</a>
           </div>
           <div className="flex items-center gap-3">
             <Link
@@ -368,6 +419,129 @@ const Landing: React.FC = () => {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="py-20 px-6 bg-white">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="w-12 h-12 rounded-xl bg-[#FCA311]/15 flex items-center justify-center text-[#FCA311] mx-auto mb-4">
+              <HelpCircle className="w-7 h-7" />
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold text-[#14213D] mb-4">
+              Perguntas Frequentes
+            </h2>
+            <p className="text-[#14213D]/50 text-lg">
+              Tire suas dúvidas sobre o Lume.
+            </p>
+          </div>
+
+          <Accordion type="single" collapsible className="space-y-3">
+            {faqs.map((faq, i) => (
+              <motion.div
+                key={i}
+                custom={i}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                variants={fadeUp}
+              >
+                <AccordionItem value={`faq-${i}`} className="border border-[#E5E5E5] rounded-xl px-6 data-[state=open]:bg-[#FCA311]/5 transition-colors">
+                  <AccordionTrigger className="text-left text-[#14213D] font-semibold hover:no-underline">
+                    {faq.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-[#14213D]/70 leading-relaxed">
+                    {faq.a}
+                  </AccordionContent>
+                </AccordionItem>
+              </motion.div>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      {/* Fale Conosco */}
+      <section id="contact" className="py-20 px-6 bg-[#E5E5E5]/30">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="w-12 h-12 rounded-xl bg-[#FCA311]/15 flex items-center justify-center text-[#FCA311] mx-auto mb-4">
+              <MessageSquare className="w-7 h-7" />
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold text-[#14213D] mb-4">
+              Fale Conosco
+            </h2>
+            <p className="text-[#14213D]/50 text-lg">
+              Tem alguma dúvida ou sugestão? Envie sua mensagem.
+            </p>
+          </div>
+
+          <motion.form
+            onSubmit={handleContactSubmit}
+            className="bg-white rounded-2xl border border-[#E5E5E5] p-8 space-y-5 shadow-sm"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <div>
+              <label className="block text-sm font-semibold text-[#14213D] mb-1.5">Nome *</label>
+              <input
+                type="text"
+                value={contactForm.name}
+                onChange={(e) => setContactForm(p => ({ ...p, name: e.target.value }))}
+                placeholder="Seu nome completo"
+                className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-[#E5E5E5]/20 text-[#14213D] placeholder:text-[#14213D]/30 focus:outline-none focus:ring-2 focus:ring-[#FCA311]/50 focus:border-[#FCA311] transition-all"
+                maxLength={100}
+                required
+              />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label className="block text-sm font-semibold text-[#14213D] mb-1.5">Email *</label>
+                <input
+                  type="email"
+                  value={contactForm.email}
+                  onChange={(e) => setContactForm(p => ({ ...p, email: e.target.value }))}
+                  placeholder="seu@email.com"
+                  className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-[#E5E5E5]/20 text-[#14213D] placeholder:text-[#14213D]/30 focus:outline-none focus:ring-2 focus:ring-[#FCA311]/50 focus:border-[#FCA311] transition-all"
+                  maxLength={255}
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-[#14213D] mb-1.5">WhatsApp</label>
+                <input
+                  type="tel"
+                  value={contactForm.whatsapp}
+                  onChange={(e) => setContactForm(p => ({ ...p, whatsapp: e.target.value }))}
+                  placeholder="+244 9XX XXX XXX"
+                  className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-[#E5E5E5]/20 text-[#14213D] placeholder:text-[#14213D]/30 focus:outline-none focus:ring-2 focus:ring-[#FCA311]/50 focus:border-[#FCA311] transition-all"
+                  maxLength={20}
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-[#14213D] mb-1.5">Mensagem *</label>
+              <textarea
+                value={contactForm.message}
+                onChange={(e) => setContactForm(p => ({ ...p, message: e.target.value }))}
+                placeholder="Escreva sua mensagem aqui..."
+                rows={4}
+                className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-[#E5E5E5]/20 text-[#14213D] placeholder:text-[#14213D]/30 focus:outline-none focus:ring-2 focus:ring-[#FCA311]/50 focus:border-[#FCA311] transition-all resize-none"
+                maxLength={1000}
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={sending}
+              className="w-full bg-[#FCA311] hover:bg-[#e5940f] text-[#000000] font-bold py-3.5 rounded-full transition-all duration-200 shadow-lg shadow-[#FCA311]/25 flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <Send className="w-4 h-4" />
+              {sending ? 'Enviando...' : 'Enviar Mensagem'}
+            </button>
+          </motion.form>
         </div>
       </section>
 
