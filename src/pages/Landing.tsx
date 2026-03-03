@@ -9,6 +9,7 @@ import {
 import lumeLogo from '@/assets/lume-logo.png';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 const Landing: React.FC = () => {
   const [contactForm, setContactForm] = useState({ name: '', email: '', whatsapp: '', message: '' });
@@ -22,11 +23,16 @@ const Landing: React.FC = () => {
     }
     setSending(true);
     try {
-      const mailtoLink = `mailto:poofmediacontato@gmail.com?subject=Contato de ${encodeURIComponent(contactForm.name)}&body=${encodeURIComponent(
-        `Nome: ${contactForm.name}\nEmail: ${contactForm.email}\nWhatsApp: ${contactForm.whatsapp}\n\nMensagem:\n${contactForm.message}`
-      )}`;
-      window.open(mailtoLink, '_blank');
-      toast.success('Redirecionado para o seu cliente de e-mail!');
+      const { error } = await supabase.functions.invoke('send-contact', {
+        body: {
+          name: contactForm.name,
+          email: contactForm.email,
+          whatsapp: contactForm.whatsapp,
+          message: contactForm.message,
+        },
+      });
+      if (error) throw error;
+      toast.success('Mensagem enviada com sucesso! Entraremos em contato em breve.');
       setContactForm({ name: '', email: '', whatsapp: '', message: '' });
     } catch {
       toast.error('Erro ao enviar. Tente novamente.');
