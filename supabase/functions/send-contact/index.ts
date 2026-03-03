@@ -41,42 +41,63 @@ serve(async (req) => {
       );
     }
 
-    // Send notification email via Lovable AI proxy (Resend-compatible)
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    
-    if (LOVABLE_API_KEY) {
+    // Send notification email via Resend
+    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+
+    if (RESEND_API_KEY) {
       try {
-        const emailRes = await fetch('https://api.lovable.dev/v1/email/send', {
+        const emailRes = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+            'Authorization': `Bearer ${RESEND_API_KEY}`,
           },
           body: JSON.stringify({
-            to: 'poofmediacontato@gmail.com',
+            from: 'Lume <onboarding@resend.dev>',
+            to: ['poofmediacontato@gmail.com'],
             subject: `Novo contato de ${name} - Lume`,
             html: `
-              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-                <h2 style="color: #F97316;">Novo Contato - Lume</h2>
-                <hr style="border: 1px solid #eee;" />
-                <p><strong>Nome:</strong> ${name}</p>
-                <p><strong>Email:</strong> ${email}</p>
-                <p><strong>WhatsApp:</strong> ${whatsapp || 'Não informado'}</p>
-                <hr style="border: 1px solid #eee;" />
-                <p><strong>Mensagem:</strong></p>
-                <p style="background: #f9f9f9; padding: 15px; border-radius: 8px;">${message}</p>
+              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #ffffff;">
+                <div style="background: linear-gradient(135deg, #F97316, #EA580C); padding: 20px; border-radius: 12px 12px 0 0;">
+                  <h2 style="color: #ffffff; margin: 0;">🔥 Novo Contato - Lume</h2>
+                </div>
+                <div style="border: 1px solid #e5e7eb; border-top: none; padding: 24px; border-radius: 0 0 12px 12px;">
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                      <td style="padding: 8px 0; font-weight: bold; color: #374151; width: 120px;">Nome:</td>
+                      <td style="padding: 8px 0; color: #1f2937;">${name}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; font-weight: bold; color: #374151;">Email:</td>
+                      <td style="padding: 8px 0; color: #1f2937;"><a href="mailto:${email}" style="color: #F97316;">${email}</a></td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; font-weight: bold; color: #374151;">WhatsApp:</td>
+                      <td style="padding: 8px 0; color: #1f2937;">${whatsapp || 'Não informado'}</td>
+                    </tr>
+                  </table>
+                  <hr style="border: 1px solid #e5e7eb; margin: 16px 0;" />
+                  <p style="font-weight: bold; color: #374151; margin-bottom: 8px;">Mensagem:</p>
+                  <div style="background: #f9fafb; padding: 16px; border-radius: 8px; color: #1f2937; line-height: 1.6;">
+                    ${message}
+                  </div>
+                </div>
               </div>
             `,
           }),
         });
-        
+
         if (!emailRes.ok) {
-          console.error('Email send failed:', await emailRes.text());
+          const errText = await emailRes.text();
+          console.error('Resend error:', errText);
+        } else {
+          console.log('Email sent successfully via Resend');
         }
       } catch (emailErr) {
         console.error('Email error:', emailErr);
-        // Don't fail the request if email fails - contact is already saved
       }
+    } else {
+      console.warn('RESEND_API_KEY not configured');
     }
 
     return new Response(
