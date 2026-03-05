@@ -376,8 +376,8 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                   <p className="font-bold">{symbol} {costs.costPerUnit.toFixed(2)}</p>
                 </div>
                 <div className="text-right hidden sm:block">
-                  <p className="text-xs text-muted-foreground">Sugestão</p>
-                  <p className="font-bold text-primary">{symbol} {costs.suggestedPricePerUnit.toFixed(2)}</p>
+                  <p className="text-xs text-muted-foreground">Preço</p>
+                  <p className="font-bold text-primary">{symbol} {costs.sellingPrice.toFixed(2)}</p>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => openModal(recipe)} className="p-2 bg-secondary rounded-lg hover:bg-secondary/80">
