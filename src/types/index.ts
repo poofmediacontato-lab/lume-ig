@@ -29,6 +29,7 @@ export interface Recipe {
   imageUrl?: string;
   marketingPitch?: string;
   suggestedPrice?: number;
+  customPrice?: number;
   totalCost?: number;
   yield: number;
   yieldUnit: string;

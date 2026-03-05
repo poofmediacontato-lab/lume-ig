@@ -126,7 +126,8 @@ const Index: React.FC = () => {
     if (!recipe) return;
 
     setSyncing(true);
-    const totalRevenue = (recipe.suggestedPrice || 0) * quantity;
+    const sellingPrice = recipe.customPrice || recipe.suggestedPrice || 0;
+    const totalRevenue = sellingPrice * quantity;
     const totalCost = (recipe.totalCost || 0) * quantity;
 
     const newSale: Sale = {
