@@ -94,7 +94,9 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
       costPerUnit, 
       suggestedPrice,
       suggestedPricePerUnit,
-      margin
+      margin,
+      customPricePerUnit: recipe.customPrice ? Number(recipe.customPrice) : undefined,
+      sellingPrice: recipe.customPrice ? Number(recipe.customPrice) : suggestedPricePerUnit,
     };
   };
 
