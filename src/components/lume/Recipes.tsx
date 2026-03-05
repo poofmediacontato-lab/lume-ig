@@ -133,6 +133,7 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
         id: r.id || 'rec-' + Date.now(),
         totalCost: Number(totalCost) / yieldCount,
         suggestedPrice: Number(suggestedPrice) / yieldCount,
+        customPrice: r.customPrice ? Number(r.customPrice) : undefined,
         desiredMargin: Number(margin),
         ingredients: r.ingredients || [],
         yield: Number(r.yield) || 1,
