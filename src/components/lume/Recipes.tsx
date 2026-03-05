@@ -305,14 +305,18 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                     <span className="flex items-center gap-1"><Utensils size={14} /> {recipe.yield} {recipe.yieldUnit}</span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
+                  <div className="grid grid-cols-3 gap-3 pt-4 border-t border-border">
                     <div>
                       <p className="text-xs text-muted-foreground">Custo</p>
                       <p className="font-bold text-lg">{symbol} {costs.costPerUnit.toFixed(2)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Sugestão</p>
-                      <p className="font-bold text-lg text-primary">{symbol} {costs.suggestedPricePerUnit.toFixed(2)}</p>
+                      <p className={`font-bold text-lg ${costs.customPricePerUnit ? 'text-muted-foreground line-through text-base' : 'text-primary'}`}>{symbol} {costs.suggestedPricePerUnit.toFixed(2)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Preço Final</p>
+                      <p className="font-bold text-lg text-primary">{symbol} {costs.sellingPrice.toFixed(2)}</p>
                     </div>
                   </div>
 
