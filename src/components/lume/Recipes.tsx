@@ -632,20 +632,51 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                 )}
               </div>
 
+              {/* Custom Price */}
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-muted-foreground uppercase">Preço de Venda Personalizado ({symbol})</label>
+                <input 
+                  type="number"
+                  step="0.01"
+                  className="w-full bg-secondary border border-border rounded-xl p-4 outline-none focus:ring-2 focus:ring-primary/50"
+                  placeholder="Deixe vazio para usar o preço sugerido"
+                  value={modalState.recipe.customPrice || ''}
+                  onChange={(e) => setModalState({ ...modalState, recipe: { ...modalState.recipe, customPrice: e.target.value ? Number(e.target.value) : undefined }})}
+                />
+                <p className="text-xs text-muted-foreground">Se definido, este preço será usado ao invés do preço sugerido pela margem.</p>
+              </div>
+
               {/* Preview */}
               {modalState.recipe.ingredients && modalState.recipe.ingredients.length > 0 && (
                 <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4">
                   <p className="text-xs font-bold text-primary uppercase mb-3">Prévia de Custos</p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Custo Total</p>
-                      <p className="text-xl font-bold">{symbol} {calculateRecipeCosts(modalState.recipe).totalCost.toFixed(2)}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Preço Sugerido</p>
-                      <p className="text-xl font-bold text-primary">{symbol} {calculateRecipeCosts(modalState.recipe).suggestedPrice.toFixed(2)}</p>
-                    </div>
-                  </div>
+                  {(() => {
+                    const costs = calculateRecipeCosts(modalState.recipe);
+                    const profitMargin = costs.sellingPrice > 0 
+                      ? ((costs.sellingPrice - costs.costPerUnit) / costs.sellingPrice * 100) 
+                      : 0;
+                    return (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div>
+                          <p className="text-xs text-muted-foreground">Custo Total</p>
+                          <p className="text-xl font-bold">{symbol} {costs.totalCost.toFixed(2)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Custo/Unidade</p>
+                          <p className="text-xl font-bold">{symbol} {costs.costPerUnit.toFixed(2)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Preço Sugerido</p>
+                          <p className={`text-xl font-bold ${costs.customPricePerUnit ? 'text-muted-foreground line-through text-base' : 'text-primary'}`}>{symbol} {costs.suggestedPricePerUnit.toFixed(2)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Preço Final</p>
+                          <p className="text-xl font-bold text-primary">{symbol} {costs.sellingPrice.toFixed(2)}</p>
+                          <p className="text-xs text-muted-foreground">Margem: {profitMargin.toFixed(1)}%</p>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
