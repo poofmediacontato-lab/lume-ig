@@ -662,11 +662,6 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                           <p className="text-xl font-bold">{symbol} {costs.totalCost.toFixed(2)}</p>
                         </div>
                         <div>
-                          <p className="text-xs text-muted-foreground">
-</p>
-                          <p className="text-xl font-bold">{symbol} {costs.costPerUnit.toFixed(2)}</p>
-                        </div>
-                        <div>
                           <p className="text-xs text-muted-foreground">Preço Sugerido</p>
                           <p className={`text-xl font-bold ${costs.customPricePerUnit ? 'text-muted-foreground line-through text-base' : 'text-primary'}`}>{symbol} {costs.suggestedPricePerUnit.toFixed(2)}</p>
                         </div>
