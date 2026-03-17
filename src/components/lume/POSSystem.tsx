@@ -1,0 +1,397 @@
+import React from 'react';
+import { 
+  ShoppingCart, Plus, Minus, Trash2, Search, X, 
+  Receipt, Zap, Package, ChevronRight, Tag
+} from 'lucide-react';
+import { Recipe } from '@/types';
+import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
+
+interface CartItem {
+  recipeId: string;
+  name: string;
+  price: number;
+  cost: number;
+  quantity: number;
+  imageUrl?: string;
+}
+
+interface POSSystemProps {
+  recipes: Recipe[];
+  currency: string;
+  onConfirmSale: (recipeId: string, quantity: number) => void;
+}
+
+const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, onConfirmSale }) => {
+  const [cart, setCart] = React.useState<CartItem[]>([]);
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [activeCategory, setActiveCategory] = React.useState<string>('Todos');
+  const [showCheckout, setShowCheckout] = React.useState(false);
+
+  const symbol = CURRENCY_SYMBOLS[currency];
+
+  const categories = ['Todos', ...Array.from(new Set(recipes.map(r => r.category)))];
+
+  const filteredRecipes = recipes.filter(r => {
+    const matchesSearch = r.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = activeCategory === 'Todos' || r.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const addToCart = (recipe: Recipe) => {
+    const price = recipe.customPrice || recipe.suggestedPrice || 0;
+    const cost = recipe.totalCost || 0;
+    
+    setCart(prev => {
+      const existing = prev.find(item => item.recipeId === recipe.id);
+      if (existing) {
+        return prev.map(item => 
+          item.recipeId === recipe.id 
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prev, {
+        recipeId: recipe.id,
+        name: recipe.name,
+        price,
+        cost,
+        quantity: 1,
+        imageUrl: recipe.imageUrl,
+      }];
+    });
+  };
+
+  const updateQuantity = (recipeId: string, delta: number) => {
+    setCart(prev => prev
+      .map(item => item.recipeId === recipeId 
+        ? { ...item, quantity: Math.max(0, item.quantity + delta) } 
+        : item
+      )
+      .filter(item => item.quantity > 0)
+    );
+  };
+
+  const removeFromCart = (recipeId: string) => {
+    setCart(prev => prev.filter(item => item.recipeId !== recipeId));
+  };
+
+  const clearCart = () => setCart([]);
+
+  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const cartCost = cart.reduce((sum, item) => sum + item.cost * item.quantity, 0);
+  const cartProfit = cartTotal - cartCost;
+  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const handleCheckout = () => {
+    cart.forEach(item => {
+      onConfirmSale(item.recipeId, item.quantity);
+    });
+    setCart([]);
+    setShowCheckout(false);
+  };
+
+  return (
+    <div className="space-y-6 pb-10 animate-fade-in">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold">Ponto de Venda</h2>
+          <p className="text-muted-foreground mt-1">Registre vendas de forma rápida e intuitiva.</p>
+        </div>
+        {cart.length > 0 && (
+          <button 
+            onClick={() => setShowCheckout(true)}
+            className="lg:hidden relative bg-primary text-primary-foreground px-5 py-3 rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-primary/20 active:scale-95 transition-all"
+          >
+            <ShoppingCart size={20} />
+            <span>{symbol} {cartTotal.toFixed(2)}</span>
+            <span className="absolute -top-2 -right-2 w-6 h-6 bg-accent text-accent-foreground text-xs rounded-full flex items-center justify-center font-bold">
+              {cartItemCount}
+            </span>
+          </button>
+        )}
+      </div>
+
+      <div className="flex gap-6">
+        {/* Left: Product Grid */}
+        <div className="flex-1 min-w-0 space-y-4">
+          {/* Search */}
+          <div className="relative">
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input 
+              type="text"
+              placeholder="Pesquisar produto..."
+              className="w-full bg-card border border-border rounded-2xl pl-11 pr-4 py-3.5 outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button onClick={() => setSearchQuery('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                <X size={16} />
+              </button>
+            )}
+          </div>
+
+          {/* Category Chips */}
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+            {categories.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+                  activeCategory === cat 
+                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20' 
+                    : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* Product Grid */}
+          {filteredRecipes.length === 0 ? (
+            <div className="glass rounded-[2rem] p-12 text-center">
+              <Package size={48} className="mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-xl font-bold mb-2">Nenhum produto encontrado</h3>
+              <p className="text-muted-foreground">Crie fichas técnicas para começar a vender.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+              {filteredRecipes.map(recipe => {
+                const price = recipe.customPrice || recipe.suggestedPrice || 0;
+                const cartItem = cart.find(item => item.recipeId === recipe.id);
+                
+                return (
+                  <button
+                    key={recipe.id}
+                    onClick={() => addToCart(recipe)}
+                    className={`group relative glass rounded-2xl overflow-hidden text-left transition-all active:scale-[0.97] hover:shadow-lg ${
+                      cartItem ? 'ring-2 ring-primary shadow-md shadow-primary/10' : ''
+                    }`}
+                  >
+                    {/* Image */}
+                    <div className="aspect-square bg-secondary overflow-hidden">
+                      {recipe.imageUrl ? (
+                        <img 
+                          src={recipe.imageUrl} 
+                          alt={recipe.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                          <Package size={32} />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Info */}
+                    <div className="p-3">
+                      <p className="font-semibold text-sm truncate">{recipe.name}</p>
+                      <div className="flex items-center justify-between mt-1">
+                        <span className="text-primary font-bold">{symbol} {price.toFixed(2)}</span>
+                        <span className="text-[10px] bg-secondary px-2 py-0.5 rounded-full text-muted-foreground">{recipe.category}</span>
+                      </div>
+                    </div>
+
+                    {/* Cart Badge */}
+                    {cartItem && (
+                      <div className="absolute top-2 right-2 w-7 h-7 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs font-bold shadow-lg">
+                        {cartItem.quantity}
+                      </div>
+                    )}
+
+                    {/* Add overlay */}
+                    <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                      <div className="w-10 h-10 bg-primary/90 text-primary-foreground rounded-full flex items-center justify-center shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
+                        <Plus size={20} />
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Right: Cart Sidebar (Desktop) */}
+        <div className="hidden lg:flex flex-col w-[360px] glass rounded-[2rem] overflow-hidden">
+          {/* Cart Header */}
+          <div className="p-5 border-b border-border flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                <ShoppingCart size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold">Carrinho</h3>
+                <p className="text-xs text-muted-foreground">{cartItemCount} {cartItemCount === 1 ? 'item' : 'itens'}</p>
+              </div>
+            </div>
+            {cart.length > 0 && (
+              <button onClick={clearCart} className="text-xs text-destructive hover:text-destructive/80 font-semibold transition-colors">
+                Limpar
+              </button>
+            )}
+          </div>
+
+          {/* Cart Items */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            {cart.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-center py-12">
+                <ShoppingCart size={40} className="text-muted-foreground/30 mb-3" />
+                <p className="text-sm text-muted-foreground">Toque nos produtos para adicionar</p>
+              </div>
+            ) : (
+              cart.map(item => (
+                <div key={item.recipeId} className="bg-secondary/50 rounded-xl p-3 flex gap-3 animate-fade-in">
+                  {/* Thumbnail */}
+                  <div className="w-14 h-14 rounded-lg overflow-hidden bg-secondary flex-shrink-0">
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        <Package size={18} />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Details */}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-sm truncate">{item.name}</p>
+                    <p className="text-xs text-muted-foreground">{symbol} {item.price.toFixed(2)} /un</p>
+                    
+                    {/* Quantity Controls */}
+                    <div className="flex items-center gap-2 mt-1.5">
+                      <button 
+                        onClick={() => updateQuantity(item.recipeId, -1)}
+                        className="w-7 h-7 bg-secondary rounded-lg flex items-center justify-center hover:bg-secondary/80 transition-all"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="text-sm font-bold w-6 text-center">{item.quantity}</span>
+                      <button 
+                        onClick={() => updateQuantity(item.recipeId, 1)}
+                        className="w-7 h-7 bg-secondary rounded-lg flex items-center justify-center hover:bg-secondary/80 transition-all"
+                      >
+                        <Plus size={14} />
+                      </button>
+                      <button 
+                        onClick={() => removeFromCart(item.recipeId)}
+                        className="ml-auto w-7 h-7 bg-destructive/10 text-destructive rounded-lg flex items-center justify-center hover:bg-destructive/20 transition-all"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Line Total */}
+                  <div className="text-right flex-shrink-0">
+                    <p className="font-bold text-sm">{symbol} {(item.price * item.quantity).toFixed(2)}</p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Cart Footer */}
+          {cart.length > 0 && (
+            <div className="p-5 border-t border-border space-y-4">
+              {/* Summary */}
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-medium">{symbol} {cartTotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Custo</span>
+                  <span className="text-muted-foreground">- {symbol} {cartCost.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-border">
+                  <span className="font-bold">Lucro</span>
+                  <span className="font-bold text-primary text-lg">{symbol} {cartProfit.toFixed(2)}</span>
+                </div>
+              </div>
+
+              {/* Checkout Button */}
+              <button
+                onClick={handleCheckout}
+                className="w-full bg-primary text-primary-foreground rounded-2xl py-4 font-bold text-lg flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-[0.97]"
+              >
+                <Zap size={20} fill="currentColor" />
+                Finalizar Venda
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Checkout Drawer */}
+      {showCheckout && (
+        <div className="fixed inset-0 z-[100] lg:hidden">
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setShowCheckout(false)} />
+          <div className="absolute bottom-0 left-0 right-0 bg-card border-t border-border rounded-t-[2rem] p-6 max-h-[85vh] flex flex-col animate-fade-in">
+            {/* Handle */}
+            <div className="w-10 h-1 bg-border rounded-full mx-auto mb-4" />
+            
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold">Carrinho ({cartItemCount})</h3>
+              <button onClick={clearCart} className="text-xs text-destructive font-semibold">Limpar</button>
+            </div>
+
+            {/* Items */}
+            <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+              {cart.map(item => (
+                <div key={item.recipeId} className="bg-secondary/50 rounded-xl p-3 flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-secondary flex-shrink-0">
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                        <Package size={16} />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-sm truncate">{item.name}</p>
+                    <p className="text-xs text-muted-foreground">{item.quantity}x {symbol} {item.price.toFixed(2)}</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button onClick={() => updateQuantity(item.recipeId, -1)} className="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center">
+                      <Minus size={14} />
+                    </button>
+                    <span className="font-bold text-sm w-6 text-center">{item.quantity}</span>
+                    <button onClick={() => updateQuantity(item.recipeId, 1)} className="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center">
+                      <Plus size={14} />
+                    </button>
+                  </div>
+                  <p className="font-bold text-sm flex-shrink-0">{symbol} {(item.price * item.quantity).toFixed(2)}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Summary & Checkout */}
+            <div className="space-y-3 pt-4 border-t border-border">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Total</span>
+                <span className="font-bold text-lg">{symbol} {cartTotal.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Lucro estimado</span>
+                <span className="font-bold text-primary">{symbol} {cartProfit.toFixed(2)}</span>
+              </div>
+              <button
+                onClick={handleCheckout}
+                className="w-full bg-primary text-primary-foreground rounded-2xl py-4 font-bold text-lg flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-95 transition-all"
+              >
+                <Zap size={20} fill="currentColor" />
+                Finalizar Venda
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default POSSystem;
