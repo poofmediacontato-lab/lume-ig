@@ -223,12 +223,46 @@ const Index: React.FC = () => {
         />
       )}
       {activeTab === 'sales' && (
-        <SalesHistory 
-          sales={sales} 
-          recipes={recipes} 
-          currency={config.currency} 
-          onDelete={deleteSale} 
-        />
+        <div className="space-y-6">
+          {/* Sub-tabs */}
+          <div className="flex gap-2">
+            <button
+              onClick={() => setSalesSubTab('pos')}
+              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                salesSubTab === 'pos'
+                  ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
+                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+              }`}
+            >
+              Ponto de Venda
+            </button>
+            <button
+              onClick={() => setSalesSubTab('history')}
+              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                salesSubTab === 'history'
+                  ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
+                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+              }`}
+            >
+              Histórico
+            </button>
+          </div>
+
+          {salesSubTab === 'pos' ? (
+            <POSSystem 
+              recipes={recipes}
+              currency={config.currency}
+              onConfirmSale={handleConfirmSale}
+            />
+          ) : (
+            <SalesHistory 
+              sales={sales} 
+              recipes={recipes} 
+              currency={config.currency} 
+              onDelete={deleteSale} 
+            />
+          )}
+        </div>
       )}
       {activeTab === 'operations' && (
         <Operations 
