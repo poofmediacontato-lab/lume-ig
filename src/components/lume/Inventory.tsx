@@ -27,10 +27,6 @@ const UNITS: { value: Unit; label: string }[] = [
   { value: 'pct', label: 'Pacote (pct)' },
 ];
 
-const formatNumber = (value: number): string => {
-  return parseFloat(value.toFixed(3)).toString();
-};
-
 const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, onDelete }) => {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [isAdding, setIsAdding] = React.useState(false);
@@ -168,7 +164,7 @@ const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, on
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {symbol} {ing.packagePrice.toFixed(2)} / {formatNumber(ing.packageSize)} {ing.unit}
+                  {symbol} {ing.packagePrice.toFixed(2)} / {ing.packageSize}{ing.unit}
                 </p>
               </div>
               
@@ -176,7 +172,7 @@ const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, on
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Estoque</p>
                   <p className="font-bold">
-                    {formatNumber(ing.stock)} {ing.unit}
+                    {parseFloat(Number(ing.stock).toFixed(3))} {ing.unit}
                   </p>
                 </div>
                 <div className="text-center">
