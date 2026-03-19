@@ -17,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 const Index: React.FC = () => {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = React.useState<TabType>('dashboard');
-  const [salesSubTab, setSalesSubTab] = React.useState<'pos' | 'history'>('pos');
+  const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history'>('restaurant');
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
 
