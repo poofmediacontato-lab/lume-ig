@@ -5,6 +5,7 @@ import Recipes from '@/components/lume/Recipes';
 import Inventory from '@/components/lume/Inventory';
 import SalesHistory from '@/components/lume/SalesHistory';
 import POSSystem from '@/components/lume/POSSystem';
+import RestaurantPOS from '@/components/lume/RestaurantPOS';
 import Operations from '@/components/lume/Operations';
 import Settings from '@/components/lume/Settings';
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
