@@ -168,7 +168,7 @@ const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, on
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {symbol} {ing.packagePrice.toFixed(2)} / {ing.packageSize}{ing.unit}
+                  {symbol} {ing.packagePrice.toFixed(2)} / {formatNumber(ing.packageSize)} {ing.unit}
                 </p>
               </div>
               
