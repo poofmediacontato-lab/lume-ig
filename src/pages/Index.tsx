@@ -5,6 +5,7 @@ import Recipes from '@/components/lume/Recipes';
 import Inventory from '@/components/lume/Inventory';
 import SalesHistory from '@/components/lume/SalesHistory';
 import POSSystem from '@/components/lume/POSSystem';
+import RestaurantPOS from '@/components/lume/RestaurantPOS';
 import Operations from '@/components/lume/Operations';
 import Settings from '@/components/lume/Settings';
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
@@ -16,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 const Index: React.FC = () => {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = React.useState<TabType>('dashboard');
-  const [salesSubTab, setSalesSubTab] = React.useState<'pos' | 'history'>('pos');
+  const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history'>('restaurant');
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
 
@@ -227,6 +228,16 @@ const Index: React.FC = () => {
           {/* Sub-tabs */}
           <div className="flex gap-2">
             <button
+              onClick={() => setSalesSubTab('restaurant')}
+              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                salesSubTab === 'restaurant'
+                  ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
+                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+              }`}
+            >
+              🍽️ Restaurante
+            </button>
+            <button
               onClick={() => setSalesSubTab('pos')}
               className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 salesSubTab === 'pos'
@@ -234,7 +245,7 @@ const Index: React.FC = () => {
                   : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
               }`}
             >
-              Ponto de Venda
+              Venda Rápida
             </button>
             <button
               onClick={() => setSalesSubTab('history')}
@@ -248,7 +259,14 @@ const Index: React.FC = () => {
             </button>
           </div>
 
-          {salesSubTab === 'pos' ? (
+          {salesSubTab === 'restaurant' ? (
+            <RestaurantPOS
+              recipes={recipes}
+              currency={config.currency}
+              config={config}
+              onConfirmSale={handleConfirmSale}
+            />
+          ) : salesSubTab === 'pos' ? (
             <POSSystem 
               recipes={recipes}
               currency={config.currency}
