@@ -27,6 +27,10 @@ const UNITS: { value: Unit; label: string }[] = [
   { value: 'pct', label: 'Pacote (pct)' },
 ];
 
+const formatNumber = (value: number): string => {
+  return parseFloat(value.toFixed(3)).toString();
+};
+
 const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, onDelete }) => {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [isAdding, setIsAdding] = React.useState(false);
