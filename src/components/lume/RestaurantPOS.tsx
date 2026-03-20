@@ -289,6 +289,28 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
       return;
     }
 
+    // Build invoice data before cleaning up state
+    const now = new Date();
+    const invoiceData: InvoiceData = {
+      businessName: config.name || 'Lume',
+      invoiceNumber: generateInvoiceNumber(),
+      date: now.toLocaleDateString('pt-AO'),
+      time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
+      tableNumber: selectedTable.number,
+      tableName: selectedTable.name || undefined,
+      items: items.map(i => ({
+        name: i.recipe_name,
+        quantity: i.quantity,
+        unitPrice: i.unit_price,
+        totalPrice: i.total_price,
+      })),
+      subtotal: items.reduce((s, i) => s + i.total_price, 0),
+      total: items.reduce((s, i) => s + i.total_price, 0),
+      paymentMethod,
+      currency: config.currency,
+      symbol,
+    };
+
     // Register sales for each item (for inventory deduction)
     for (const item of items) {
       onConfirmSale(item.recipe_id, item.quantity);
@@ -321,6 +343,10 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
     setSelectedTable(null);
     setShowCheckout(false);
     setView('tables');
+
+    // Show invoice actions
+    setLastInvoiceData(invoiceData);
+    setShowInvoiceActions(true);
   };
 
   // Cancel order
