@@ -12,7 +12,7 @@ import {
   Plus, X, Minus, Search, Users, Hash, ChefHat,
   Receipt, CreditCard, Banknote, ArrowLeft, Trash2,
   UtensilsCrossed, Clock, CheckCircle2, AlertCircle,
-  LayoutGrid, Settings2
+  LayoutGrid, Settings2, Printer, FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
