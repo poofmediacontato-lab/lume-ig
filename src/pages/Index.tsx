@@ -271,6 +271,8 @@ const Index: React.FC = () => {
               recipes={recipes}
               currency={config.currency}
               businessName={config.name}
+              businessAddress={config.address}
+              businessNIF={config.nif}
               onConfirmSale={handleConfirmSale}
             />
           ) : (
