@@ -95,6 +95,8 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
     const now = new Date();
     const invoiceData: InvoiceData = {
       businessName: businessName || 'Lume',
+      businessAddress: businessAddress || undefined,
+      businessNIF: businessNIF || undefined,
       invoiceNumber: generateInvoiceNumber(),
       date: now.toLocaleDateString('pt-AO'),
       time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
