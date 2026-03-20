@@ -31,6 +31,8 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
   const [searchQuery, setSearchQuery] = React.useState('');
   const [activeCategory, setActiveCategory] = React.useState<string>('Todos');
   const [showCheckout, setShowCheckout] = React.useState(false);
+  const [showInvoiceActions, setShowInvoiceActions] = React.useState(false);
+  const [lastInvoiceData, setLastInvoiceData] = React.useState<InvoiceData | null>(null);
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
