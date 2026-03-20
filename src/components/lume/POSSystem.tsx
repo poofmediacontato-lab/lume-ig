@@ -90,11 +90,32 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleCheckout = () => {
+    const now = new Date();
+    const invoiceData: InvoiceData = {
+      businessName: businessName || 'Lume',
+      invoiceNumber: generateInvoiceNumber(),
+      date: now.toLocaleDateString('pt-AO'),
+      time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
+      items: cart.map(item => ({
+        name: item.name,
+        quantity: item.quantity,
+        unitPrice: item.price,
+        totalPrice: item.price * item.quantity,
+      })),
+      subtotal: cartTotal,
+      total: cartTotal,
+      currency,
+      symbol,
+    };
+
     cart.forEach(item => {
       onConfirmSale(item.recipeId, item.quantity);
     });
     setCart([]);
     setShowCheckout(false);
+
+    setLastInvoiceData(invoiceData);
+    setShowInvoiceActions(true);
   };
 
   return (
