@@ -347,6 +347,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
     setSelectedTable(null);
     setShowCheckout(false);
     setView('tables');
+    setClientNIF('');
 
     // Show invoice actions
     setLastInvoiceData(invoiceData);
