@@ -885,7 +885,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 };
 
