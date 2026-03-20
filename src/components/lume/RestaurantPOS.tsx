@@ -310,6 +310,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
       subtotal: items.reduce((s, i) => s + i.total_price, 0),
       total: items.reduce((s, i) => s + i.total_price, 0),
       paymentMethod,
+      clientNIF: clientNIF || undefined,
       currency: config.currency,
       symbol,
     };
