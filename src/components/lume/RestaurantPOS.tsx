@@ -15,6 +15,7 @@ import {
   LayoutGrid, Settings2, Printer, FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { printInvoice, downloadInvoicePDF, generateInvoiceNumber, type InvoiceData } from '@/lib/invoice';
 
 interface RestaurantTable {
   id: string;
