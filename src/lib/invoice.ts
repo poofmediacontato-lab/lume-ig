@@ -9,6 +9,9 @@ export interface InvoiceItem {
 
 export interface InvoiceData {
   businessName: string;
+  businessAddress?: string;
+  businessNIF?: string;
+  clientNIF?: string;
   invoiceNumber: string;
   date: string;
   time: string;
