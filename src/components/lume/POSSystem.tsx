@@ -1,10 +1,14 @@
 import React from 'react';
 import { 
   ShoppingCart, Plus, Minus, Trash2, Search, X, 
-  Receipt, Zap, Package, ChevronRight, Tag
+  Receipt, Zap, Package, ChevronRight, Tag, Printer, FileText
 } from 'lucide-react';
 import { Recipe } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { CheckCircle2 } from 'lucide-react';
+import { printInvoice, downloadInvoicePDF, generateInvoiceNumber, type InvoiceData } from '@/lib/invoice';
 
 interface CartItem {
   recipeId: string;
