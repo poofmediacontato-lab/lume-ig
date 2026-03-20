@@ -845,6 +845,47 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
         </DialogContent>
       </Dialog>
     </div>
+
+      {/* Invoice Actions Dialog */}
+      <Dialog open={showInvoiceActions} onOpenChange={setShowInvoiceActions}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+              Venda Finalizada!
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <p className="text-sm text-muted-foreground">
+              Fatura <strong>{lastInvoiceData?.invoiceNumber}</strong> — Total: <strong>{lastInvoiceData?.symbol} {lastInvoiceData?.total.toFixed(2)}</strong>
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant="outline"
+                className="h-20 flex-col gap-2"
+                onClick={() => { if (lastInvoiceData) printInvoice(lastInvoiceData); }}
+              >
+                <Printer className="h-6 w-6" />
+                <span className="text-xs font-medium">Imprimir Recibo</span>
+              </Button>
+              <Button
+                variant="outline"
+                className="h-20 flex-col gap-2"
+                onClick={() => { if (lastInvoiceData) downloadInvoicePDF(lastInvoiceData); }}
+              >
+                <FileText className="h-6 w-6" />
+                <span className="text-xs font-medium">Fatura PDF</span>
+              </Button>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button className="w-full" onClick={() => setShowInvoiceActions(false)}>
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 };
 
