@@ -12,9 +12,10 @@ import {
   Plus, X, Minus, Search, Users, Hash, ChefHat,
   Receipt, CreditCard, Banknote, ArrowLeft, Trash2,
   UtensilsCrossed, Clock, CheckCircle2, AlertCircle,
-  LayoutGrid, Settings2
+  LayoutGrid, Settings2, Printer, FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { printInvoice, downloadInvoicePDF, generateInvoiceNumber, type InvoiceData } from '@/lib/invoice';
 
 interface RestaurantTable {
   id: string;
@@ -80,6 +81,8 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
   const [newTableName, setNewTableName] = useState('');
   const [newTableCapacity, setNewTableCapacity] = useState('4');
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [showInvoiceActions, setShowInvoiceActions] = useState(false);
+  const [lastInvoiceData, setLastInvoiceData] = useState<InvoiceData | null>(null);
 
   // Load data
   const loadData = useCallback(async () => {
@@ -286,6 +289,28 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
       return;
     }
 
+    // Build invoice data before cleaning up state
+    const now = new Date();
+    const invoiceData: InvoiceData = {
+      businessName: config.name || 'Lume',
+      invoiceNumber: generateInvoiceNumber(),
+      date: now.toLocaleDateString('pt-AO'),
+      time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
+      tableNumber: selectedTable.number,
+      tableName: selectedTable.name || undefined,
+      items: items.map(i => ({
+        name: i.recipe_name,
+        quantity: i.quantity,
+        unitPrice: i.unit_price,
+        totalPrice: i.total_price,
+      })),
+      subtotal: items.reduce((s, i) => s + i.total_price, 0),
+      total: items.reduce((s, i) => s + i.total_price, 0),
+      paymentMethod,
+      currency: config.currency,
+      symbol,
+    };
+
     // Register sales for each item (for inventory deduction)
     for (const item of items) {
       onConfirmSale(item.recipe_id, item.quantity);
@@ -318,6 +343,10 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
     setSelectedTable(null);
     setShowCheckout(false);
     setView('tables');
+
+    // Show invoice actions
+    setLastInvoiceData(invoiceData);
+    setShowInvoiceActions(true);
   };
 
   // Cancel order
@@ -651,6 +680,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
 
   // ===== TABLES VIEW =====
   return (
+    <>
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -816,6 +846,47 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
         </DialogContent>
       </Dialog>
     </div>
+
+      {/* Invoice Actions Dialog */}
+      <Dialog open={showInvoiceActions} onOpenChange={setShowInvoiceActions}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+              Venda Finalizada!
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <p className="text-sm text-muted-foreground">
+              Fatura <strong>{lastInvoiceData?.invoiceNumber}</strong> — Total: <strong>{lastInvoiceData?.symbol} {lastInvoiceData?.total.toFixed(2)}</strong>
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant="outline"
+                className="h-20 flex-col gap-2"
+                onClick={() => { if (lastInvoiceData) printInvoice(lastInvoiceData); }}
+              >
+                <Printer className="h-6 w-6" />
+                <span className="text-xs font-medium">Imprimir Recibo</span>
+              </Button>
+              <Button
+                variant="outline"
+                className="h-20 flex-col gap-2"
+                onClick={() => { if (lastInvoiceData) downloadInvoicePDF(lastInvoiceData); }}
+              >
+                <FileText className="h-6 w-6" />
+                <span className="text-xs font-medium">Fatura PDF</span>
+              </Button>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button className="w-full" onClick={() => setShowInvoiceActions(false)}>
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

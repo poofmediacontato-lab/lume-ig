@@ -270,6 +270,7 @@ const Index: React.FC = () => {
             <POSSystem 
               recipes={recipes}
               currency={config.currency}
+              businessName={config.name}
               onConfirmSale={handleConfirmSale}
             />
           ) : (
