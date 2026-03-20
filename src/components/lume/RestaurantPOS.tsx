@@ -81,6 +81,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
   const [newTableName, setNewTableName] = useState('');
   const [newTableCapacity, setNewTableCapacity] = useState('4');
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [clientNIF, setClientNIF] = useState('');
   const [showInvoiceActions, setShowInvoiceActions] = useState(false);
   const [lastInvoiceData, setLastInvoiceData] = useState<InvoiceData | null>(null);
 
