@@ -2,6 +2,8 @@ import { Ingredient, Recipe, BusinessConfig, Sale } from '../types';
 
 export const INITIAL_CONFIG: BusinessConfig = {
   name: "Minha Gastronomia",
+  address: "",
+  nif: "",
   whatsapp: "5511999999999",
   monthlyGoal: 5000,
   currency: 'BRL'

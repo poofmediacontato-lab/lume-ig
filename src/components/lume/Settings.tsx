@@ -47,6 +47,32 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
             />
           </div>
 
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
+              <Globe size={14} /> Endereço do Estabelecimento
+            </label>
+            <input 
+              type="text" 
+              className="w-full bg-secondary border border-border rounded-2xl p-4 focus:ring-2 focus:ring-primary outline-none transition-all"
+              placeholder="Ex: Rua da Missão, 123, Luanda"
+              value={localConfig.address}
+              onChange={(e) => setLocalConfig({ ...localConfig, address: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
+              NIF / Nº de Contribuinte
+            </label>
+            <input 
+              type="text" 
+              className="w-full bg-secondary border border-border rounded-2xl p-4 focus:ring-2 focus:ring-primary outline-none transition-all"
+              placeholder="Ex: 5417865432"
+              value={localConfig.nif}
+              onChange={(e) => setLocalConfig({ ...localConfig, nif: e.target.value })}
+            />
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">

@@ -81,6 +81,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
   const [newTableName, setNewTableName] = useState('');
   const [newTableCapacity, setNewTableCapacity] = useState('4');
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [clientNIF, setClientNIF] = useState('');
   const [showInvoiceActions, setShowInvoiceActions] = useState(false);
   const [lastInvoiceData, setLastInvoiceData] = useState<InvoiceData | null>(null);
 
@@ -293,6 +294,8 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
     const now = new Date();
     const invoiceData: InvoiceData = {
       businessName: config.name || 'Lume',
+      businessAddress: config.address || undefined,
+      businessNIF: config.nif || undefined,
       invoiceNumber: generateInvoiceNumber(),
       date: now.toLocaleDateString('pt-AO'),
       time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
@@ -307,6 +310,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
       subtotal: items.reduce((s, i) => s + i.total_price, 0),
       total: items.reduce((s, i) => s + i.total_price, 0),
       paymentMethod,
+      clientNIF: clientNIF || undefined,
       currency: config.currency,
       symbol,
     };
@@ -343,6 +347,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
     setSelectedTable(null);
     setShowCheckout(false);
     setView('tables');
+    setClientNIF('');
 
     // Show invoice actions
     setLastInvoiceData(invoiceData);
@@ -662,6 +667,15 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">NIF do Cliente (opcional)</label>
+                <Input
+                  placeholder="Ex: 5417865432"
+                  value={clientNIF}
+                  onChange={(e) => setClientNIF(e.target.value)}
+                />
               </div>
             </div>
 
