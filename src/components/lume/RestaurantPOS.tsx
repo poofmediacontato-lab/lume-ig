@@ -666,6 +666,15 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                   ))}
                 </div>
               </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">NIF do Cliente (opcional)</label>
+                <Input
+                  placeholder="Ex: 5417865432"
+                  value={clientNIF}
+                  onChange={(e) => setClientNIF(e.target.value)}
+                />
+              </div>
             </div>
 
             <DialogFooter>
