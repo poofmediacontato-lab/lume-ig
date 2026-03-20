@@ -49,6 +49,18 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
     ? `<p style="margin:2px 0;font-size:13px;color:#555;">Pagamento: <strong>${PAYMENT_LABELS[data.paymentMethod] || data.paymentMethod}</strong></p>`
     : '';
 
+  const businessAddressLine = data.businessAddress
+    ? `<p style="margin:2px 0 0;font-size:11px;color:#777;">${data.businessAddress}</p>`
+    : '';
+
+  const businessNIFLine = data.businessNIF
+    ? `<p style="margin:2px 0 0;font-size:11px;color:#777;">NIF: ${data.businessNIF}</p>`
+    : '';
+
+  const clientNIFLine = data.clientNIF
+    ? `<p style="margin:2px 0;font-size:13px;color:#555;">NIF Cliente: <strong>${data.clientNIF}</strong></p>`
+    : '';
+
   const width = forPDF ? '100%' : '320px';
 
   return `
@@ -56,6 +68,8 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
       <!-- Header -->
       <div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #1a1a1a;">
         <h1 style="margin:0;font-size:20px;font-weight:800;letter-spacing:1px;">${data.businessName}</h1>
+        ${businessAddressLine}
+        ${businessNIFLine}
         <p style="margin:4px 0 0;font-size:11px;color:#777;text-transform:uppercase;letter-spacing:2px;">Fatura</p>
       </div>
 
@@ -65,6 +79,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
         <p style="margin:2px 0;font-size:13px;color:#555;">Data: <strong>${data.date}</strong> às <strong>${data.time}</strong></p>
         ${tableInfo}
         ${paymentInfo}
+        ${clientNIFLine}
       </div>
 
       <!-- Items Table -->

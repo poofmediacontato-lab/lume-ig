@@ -293,6 +293,8 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
     const now = new Date();
     const invoiceData: InvoiceData = {
       businessName: config.name || 'Lume',
+      businessAddress: config.address || undefined,
+      businessNIF: config.nif || undefined,
       invoiceNumber: generateInvoiceNumber(),
       date: now.toLocaleDateString('pt-AO'),
       time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),

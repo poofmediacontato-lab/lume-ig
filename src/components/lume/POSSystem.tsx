@@ -23,6 +23,8 @@ interface POSSystemProps {
   recipes: Recipe[];
   currency: string;
   businessName?: string;
+  businessAddress?: string;
+  businessNIF?: string;
   onConfirmSale: (recipeId: string, quantity: number) => void;
 }
 
