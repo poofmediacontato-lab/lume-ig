@@ -4,6 +4,7 @@ export const INITIAL_CONFIG: BusinessConfig = {
   name: "Minha Gastronomia",
   address: "",
   nif: "",
+  logoUrl: "",
   whatsapp: "5511999999999",
   monthlyGoal: 5000,
   currency: 'BRL'
