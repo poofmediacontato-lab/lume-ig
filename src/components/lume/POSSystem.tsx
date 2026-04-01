@@ -25,10 +25,11 @@ interface POSSystemProps {
   businessName?: string;
   businessAddress?: string;
   businessNIF?: string;
+  businessLogoUrl?: string;
   onConfirmSale: (recipeId: string, quantity: number) => void;
 }
 
-const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, businessAddress, businessNIF, onConfirmSale }) => {
+const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, businessAddress, businessNIF, businessLogoUrl, onConfirmSale }) => {
   const [cart, setCart] = React.useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [activeCategory, setActiveCategory] = React.useState<string>('Todos');
@@ -97,6 +98,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
       businessName: businessName || 'Lume',
       businessAddress: businessAddress || undefined,
       businessNIF: businessNIF || undefined,
+      businessLogoUrl: businessLogoUrl || undefined,
       invoiceNumber: generateInvoiceNumber(),
       date: now.toLocaleDateString('pt-AO'),
       time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),

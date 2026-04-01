@@ -79,6 +79,7 @@ export interface BusinessConfig {
   name: string;
   address: string;
   nif: string;
+  logoUrl: string;
   whatsapp: string;
   monthlyGoal: number;
   currency: 'BRL' | 'AOA' | 'MZN';
