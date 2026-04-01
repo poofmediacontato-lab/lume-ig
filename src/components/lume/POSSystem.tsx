@@ -29,7 +29,7 @@ interface POSSystemProps {
   onConfirmSale: (recipeId: string, quantity: number) => void;
 }
 
-const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, businessAddress, businessNIF, onConfirmSale }) => {
+const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, businessAddress, businessNIF, businessLogoUrl, onConfirmSale }) => {
   const [cart, setCart] = React.useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [activeCategory, setActiveCategory] = React.useState<string>('Todos');
