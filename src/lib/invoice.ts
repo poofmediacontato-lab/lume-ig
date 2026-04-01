@@ -68,6 +68,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
     <div style="font-family:'Segoe UI',system-ui,sans-serif;max-width:${width};margin:0 auto;padding:24px;color:#1a1a1a;">
       <!-- Header -->
       <div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #1a1a1a;">
+        ${data.businessLogoUrl ? `<img src="${data.businessLogoUrl}" alt="Logo" style="max-width:80px;max-height:80px;margin:0 auto 8px;display:block;border-radius:8px;object-fit:contain;" />` : ''}
         <h1 style="margin:0;font-size:20px;font-weight:800;letter-spacing:1px;">${data.businessName}</h1>
         ${businessAddressLine}
         ${businessNIFLine}
