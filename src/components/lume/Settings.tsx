@@ -47,6 +47,53 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
 
       <div className="glass rounded-[2.5rem] p-8 space-y-8 shadow-2xl border border-border">
         <div className="space-y-6">
+          {/* Logo Upload */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
+              <Upload size={14} /> Logotipo da Empresa
+            </label>
+            <div className="flex items-center gap-4">
+              {localConfig.logoUrl ? (
+                <div className="relative group">
+                  <img
+                    src={localConfig.logoUrl}
+                    alt="Logo"
+                    className="w-20 h-20 rounded-2xl object-contain border border-border bg-secondary p-1"
+                  />
+                  <button
+                    onClick={() => setLocalConfig({ ...localConfig, logoUrl: '' })}
+                    className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-20 h-20 rounded-2xl border-2 border-dashed border-border bg-secondary flex flex-col items-center justify-center gap-1 hover:border-primary transition-colors cursor-pointer"
+                >
+                  <Upload size={18} className="text-muted-foreground" />
+                  <span className="text-[10px] text-muted-foreground">Carregar</span>
+                </button>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleLogoUpload}
+              />
+              {localConfig.logoUrl && (
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-xs text-primary hover:underline"
+                >
+                  Alterar logo
+                </button>
+              )}
+            </div>
+          </div>
+
           <div className="space-y-2">
             <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
               <Smartphone size={14} /> Nome do Negócio
