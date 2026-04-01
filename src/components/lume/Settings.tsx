@@ -17,6 +17,17 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
   const [localConfig, setLocalConfig] = React.useState<BusinessConfig>(config);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setLocalConfig({ ...localConfig, logoUrl: reader.result as string });
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSave = () => {
     onSave(localConfig);
