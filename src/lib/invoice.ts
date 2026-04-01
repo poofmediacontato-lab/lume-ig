@@ -11,6 +11,7 @@ export interface InvoiceData {
   businessName: string;
   businessAddress?: string;
   businessNIF?: string;
+  businessLogoUrl?: string;
   clientNIF?: string;
   invoiceNumber: string;
   date: string;
