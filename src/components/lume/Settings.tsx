@@ -5,7 +5,8 @@ import {
   Smartphone,
   Globe,
   Target,
-  
+  Upload,
+  X,
 } from 'lucide-react';
 import { BusinessConfig } from '@/types';
 
