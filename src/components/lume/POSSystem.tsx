@@ -25,6 +25,7 @@ interface POSSystemProps {
   businessName?: string;
   businessAddress?: string;
   businessNIF?: string;
+  businessLogoUrl?: string;
   onConfirmSale: (recipeId: string, quantity: number) => void;
 }
 
