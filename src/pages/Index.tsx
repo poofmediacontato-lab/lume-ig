@@ -270,10 +270,11 @@ const Index: React.FC = () => {
             <POSSystem 
               recipes={recipes}
               currency={config.currency}
-              businessName={config.name}
-              businessAddress={config.address}
-              businessNIF={config.nif}
-              onConfirmSale={handleConfirmSale}
+               businessName={config.name}
+               businessAddress={config.address}
+               businessNIF={config.nif}
+               businessLogoUrl={config.logoUrl}
+               onConfirmSale={handleConfirmSale}
             />
           ) : (
             <SalesHistory 
