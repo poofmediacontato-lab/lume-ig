@@ -41,14 +41,10 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
   const NavContent = () => (
     <>
       <div className="flex items-center gap-3 mb-10 px-2">
-        {businessLogoUrl ? (
-          <img src={businessLogoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shadow-lg" />
-        ) : (
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
-            <span className="text-primary-foreground font-bold text-xl">L</span>
-          </div>
-        )}
-        <h1 className="text-2xl font-bold text-gradient">{businessName || 'Lume'}</h1>
+        <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
+          <span className="text-primary-foreground font-bold text-xl">L</span>
+        </div>
+        <h1 className="text-2xl font-bold text-gradient">Lume</h1>
       </div>
 
       <nav className="flex-1 space-y-2">
