@@ -22,6 +22,8 @@ interface LayoutProps {
   setActiveTab: (tab: TabType) => void;
   syncing: boolean;
   onLogout?: () => void;
+  businessName?: string;
+  businessLogoUrl?: string;
 }
 
 const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, syncing }) => {
