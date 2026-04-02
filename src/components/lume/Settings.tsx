@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Settings as SettingsIcon,
   Save,
@@ -7,26 +7,132 @@ import {
   Target,
   Upload,
   X,
+  ImageIcon,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
 } from 'lucide-react';
 import { BusinessConfig } from '@/types';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
 
 interface SettingsProps {
   config: BusinessConfig;
   onSave: (config: BusinessConfig) => void;
 }
 
-const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
-  const [localConfig, setLocalConfig] = React.useState<BusinessConfig>(config);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+const ACCEPTED_FORMATS = ['image/png', 'image/jpeg', 'image/jpg'];
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
+  const [localConfig, setLocalConfig] = useState<BusinessConfig>(config);
+  const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  // Sync when config prop changes
+  useEffect(() => {
+    setLocalConfig(config);
+  }, [config]);
+
+  const validateFile = (file: File): string | null => {
+    if (!ACCEPTED_FORMATS.includes(file.type)) {
+      return 'Formato não suportado. Use PNG, JPG ou JPEG.';
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      return `Ficheiro demasiado grande (${(file.size / 1024 / 1024).toFixed(1)}MB). Máximo: 2MB.`;
+    }
+    return null;
+  };
+
+  const uploadLogo = async (file: File) => {
+    if (!user) {
+      toast({ title: 'Erro', description: 'Precisa estar autenticado para carregar o logo.', variant: 'destructive' });
+      return;
+    }
+
+    const error = validateFile(file);
+    if (error) {
+      toast({ title: 'Ficheiro inválido', description: error, variant: 'destructive' });
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${user.id}/logo.${fileExt}`;
+
+      // Remove old logo files first
+      const { data: existingFiles } = await supabase.storage
+        .from('business-logos')
+        .list(user.id);
+
+      if (existingFiles && existingFiles.length > 0) {
+        await supabase.storage
+          .from('business-logos')
+          .remove(existingFiles.map(f => `${user.id}/${f.name}`));
+      }
+
+      const { error: uploadError } = await supabase.storage
+        .from('business-logos')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('business-logos')
+        .getPublicUrl(filePath);
+
+      // Add cache buster
+      const logoUrl = `${publicUrl}?t=${Date.now()}`;
+      setLocalConfig(prev => ({ ...prev, logoUrl }));
+
+      toast({ title: 'Logo carregado!', description: 'O logotipo foi atualizado com sucesso.' });
+    } catch (err: any) {
+      toast({ title: 'Erro ao carregar', description: err.message || 'Tente novamente.', variant: 'destructive' });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeLogo = async () => {
+    if (!user) return;
+
+    setUploading(true);
+    try {
+      const { data: existingFiles } = await supabase.storage
+        .from('business-logos')
+        .list(user.id);
+
+      if (existingFiles && existingFiles.length > 0) {
+        await supabase.storage
+          .from('business-logos')
+          .remove(existingFiles.map(f => `${user.id}/${f.name}`));
+      }
+
+      setLocalConfig(prev => ({ ...prev, logoUrl: '' }));
+      toast({ title: 'Logo removido', description: 'O logotipo foi removido.' });
+    } catch (err: any) {
+      toast({ title: 'Erro', description: err.message, variant: 'destructive' });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setLocalConfig({ ...localConfig, logoUrl: reader.result as string });
-    };
-    reader.readAsDataURL(file);
+    if (file) uploadLogo(file);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) uploadLogo(file);
   };
 
   const handleSave = () => {
@@ -48,50 +154,96 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
       <div className="glass rounded-[2.5rem] p-8 space-y-8 shadow-2xl border border-border">
         <div className="space-y-6">
           {/* Logo Upload */}
-          <div className="space-y-2">
+          <div className="space-y-3">
             <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
-              <Upload size={14} /> Logotipo da Empresa
+              <ImageIcon size={14} /> Logotipo da Empresa
             </label>
-            <div className="flex items-center gap-4">
+            <p className="text-xs text-muted-foreground ml-1">
+              PNG, JPG ou JPEG · Máximo 2MB · Será usado em faturas, recibos e relatórios.
+            </p>
+
+            <div
+              className={`relative rounded-2xl border-2 border-dashed transition-all duration-200 ${
+                dragOver
+                  ? 'border-primary bg-primary/5 scale-[1.01]'
+                  : 'border-border hover:border-primary/50'
+              } ${uploading ? 'opacity-60 pointer-events-none' : ''}`}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={handleDrop}
+            >
               {localConfig.logoUrl ? (
-                <div className="relative group">
-                  <img
-                    src={localConfig.logoUrl}
-                    alt="Logo"
-                    className="w-20 h-20 rounded-2xl object-contain border border-border bg-secondary p-1"
-                  />
-                  <button
-                    onClick={() => setLocalConfig({ ...localConfig, logoUrl: '' })}
-                    className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <X size={12} />
-                  </button>
+                <div className="flex items-center gap-5 p-5">
+                  <div className="relative group shrink-0">
+                    <img
+                      src={localConfig.logoUrl}
+                      alt="Logo da empresa"
+                      className="w-24 h-24 rounded-2xl object-contain border border-border bg-secondary p-2"
+                    />
+                    <button
+                      onClick={removeLogo}
+                      disabled={uploading}
+                      className="absolute -top-2 -right-2 w-7 h-7 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:scale-110 shadow-lg"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                  <div className="flex flex-col gap-2 min-w-0">
+                    <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+                      <CheckCircle2 size={14} />
+                      <span className="font-medium">Logo carregado</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploading}
+                        className="text-xs font-medium text-primary hover:underline"
+                      >
+                        Alterar logo
+                      </button>
+                      <span className="text-muted-foreground text-xs">·</span>
+                      <button
+                        onClick={removeLogo}
+                        disabled={uploading}
+                        className="text-xs font-medium text-destructive hover:underline"
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-20 h-20 rounded-2xl border-2 border-dashed border-border bg-secondary flex flex-col items-center justify-center gap-1 hover:border-primary transition-colors cursor-pointer"
+                  disabled={uploading}
+                  className="w-full p-8 flex flex-col items-center justify-center gap-3 cursor-pointer"
                 >
-                  <Upload size={18} className="text-muted-foreground" />
-                  <span className="text-[10px] text-muted-foreground">Carregar</span>
-                </button>
-              )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleLogoUpload}
-              />
-              {localConfig.logoUrl && (
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="text-xs text-primary hover:underline"
-                >
-                  Alterar logo
+                  {uploading ? (
+                    <Loader2 size={28} className="text-primary animate-spin" />
+                  ) : (
+                    <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+                      <Upload size={22} className="text-primary" />
+                    </div>
+                  )}
+                  <div className="text-center">
+                    <span className="text-sm font-semibold block">
+                      {uploading ? 'A carregar...' : 'Carregar Logo'}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      Clique ou arraste uma imagem aqui
+                    </span>
+                  </div>
                 </button>
               )}
             </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".png,.jpg,.jpeg"
+              className="hidden"
+              onChange={handleFileChange}
+            />
           </div>
 
           <div className="space-y-2">
