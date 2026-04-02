@@ -196,8 +196,6 @@ const Index: React.FC = () => {
     <Layout 
       activeTab={activeTab} 
       setActiveTab={setActiveTab}
-      businessName={config.name}
-      businessLogoUrl={config.logoUrl}
       syncing={syncing}
     >
       {activeTab === 'dashboard' && (
