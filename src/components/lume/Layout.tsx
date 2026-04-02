@@ -125,10 +125,14 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
       {/* Mobile Top Header */}
       <header className="md:hidden glass fixed top-0 inset-x-0 z-50 h-16 px-4 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <span className="text-primary-foreground font-bold">L</span>
-          </div>
-          <span className="font-bold text-xl">Lume</span>
+          {businessLogoUrl ? (
+            <img src={businessLogoUrl} alt="Logo" className="w-8 h-8 rounded-lg object-cover" />
+          ) : (
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+              <span className="text-primary-foreground font-bold">L</span>
+            </div>
+          )}
+          <span className="font-bold text-xl">{businessName || 'Lume'}</span>
         </div>
         <div className="flex items-center gap-4">
           {syncing && <Cloud size={18} className="text-primary animate-pulse" />}
