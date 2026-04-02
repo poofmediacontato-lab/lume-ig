@@ -22,11 +22,9 @@ interface LayoutProps {
   setActiveTab: (tab: TabType) => void;
   syncing: boolean;
   onLogout?: () => void;
-  businessName?: string;
-  businessLogoUrl?: string;
 }
 
-const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, syncing, businessName, businessLogoUrl }) => {
+const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, syncing }) => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const { signOut, user } = useAuth();
   const { isInstallable, isInstalled, installApp } = usePWA();
@@ -43,14 +41,10 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
   const NavContent = () => (
     <>
       <div className="flex items-center gap-3 mb-10 px-2">
-        {businessLogoUrl ? (
-          <img src={businessLogoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shadow-lg" />
-        ) : (
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
-            <span className="text-primary-foreground font-bold text-xl">L</span>
-          </div>
-        )}
-        <h1 className="text-2xl font-bold text-gradient">{businessName || 'Lume'}</h1>
+        <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
+          <span className="text-primary-foreground font-bold text-xl">L</span>
+        </div>
+        <h1 className="text-2xl font-bold text-gradient">Lume</h1>
       </div>
 
       <nav className="flex-1 space-y-2">
@@ -125,14 +119,10 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
       {/* Mobile Top Header */}
       <header className="md:hidden glass fixed top-0 inset-x-0 z-50 h-16 px-4 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
-          {businessLogoUrl ? (
-            <img src={businessLogoUrl} alt="Logo" className="w-8 h-8 rounded-lg object-cover" />
-          ) : (
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold">L</span>
-            </div>
-          )}
-          <span className="font-bold text-xl">{businessName || 'Lume'}</span>
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+            <span className="text-primary-foreground font-bold">L</span>
+          </div>
+          <span className="font-bold text-xl">Lume</span>
         </div>
         <div className="flex items-center gap-4">
           {syncing && <Cloud size={18} className="text-primary animate-pulse" />}
