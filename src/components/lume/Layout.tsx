@@ -24,7 +24,7 @@ interface LayoutProps {
   onLogout?: () => void;
 }
 
-const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, syncing, businessName, businessLogoUrl }) => {
+const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, syncing }) => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const { signOut, user } = useAuth();
   const { isInstallable, isInstalled, installApp } = usePWA();
