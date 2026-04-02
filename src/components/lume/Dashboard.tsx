@@ -53,9 +53,14 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
     <div className="space-y-8 pb-10">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-3xl font-bold">Olá, {config.name.split(' ')[0]}</h2>
-          <p className="text-muted-foreground mt-1">Veja como sua operação está performando hoje.</p>
+        <div className="flex items-center gap-4">
+          {config.logoUrl && (
+            <img src={config.logoUrl} alt="Logo" className="w-14 h-14 rounded-2xl object-cover shadow-lg border border-border" />
+          )}
+          <div>
+            <h2 className="text-3xl font-bold">Olá, {config.name.split(' ')[0]}</h2>
+            <p className="text-muted-foreground mt-1">Veja como sua operação está performando hoje.</p>
+          </div>
         </div>
         <button 
           onClick={onQuickSale}
