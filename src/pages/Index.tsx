@@ -10,6 +10,7 @@ import Operations from '@/components/lume/Operations';
 import Settings from '@/components/lume/Settings';
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
 import { Recipe, Ingredient, Sale, BusinessConfig, ShoppingItem, TabType, WasteRecord } from '@/types';
+import { generateInvoiceNumber } from '@/lib/invoice';
 
 import { INITIAL_CONFIG, MOCK_INGREDIENTS, MOCK_RECIPES, MOCK_SALES } from '@/constants';
 import { useToast } from '@/hooks/use-toast';
@@ -133,7 +134,7 @@ const Index: React.FC = () => {
     const totalRevenue = sellingPrice * quantity;
     const totalCost = (recipe.totalCost || 0) * quantity;
 
-    const { generateInvoiceNumber } = await import('@/lib/invoice');
+    
     const newSale: Sale = {
       id: 'sale-' + Date.now(),
       recipeId,
