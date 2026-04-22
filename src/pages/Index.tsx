@@ -284,6 +284,7 @@ const Index: React.FC = () => {
               sales={sales} 
               recipes={recipes} 
               currency={config.currency} 
+              config={config}
               onDelete={deleteSale} 
             />
           )}

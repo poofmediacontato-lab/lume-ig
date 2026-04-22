@@ -1,27 +1,33 @@
 import React from 'react';
-import { 
+import {
   History,
   Trash2,
   Calendar,
   TrendingUp,
   DollarSign,
+  Search,
+  Printer,
+  FileDown,
+  X,
+  Receipt,
 } from 'lucide-react';
-import { Sale, Recipe } from '@/types';
+import { Sale, Recipe, BusinessConfig } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
+import { printInvoice, downloadInvoicePDF, InvoiceData } from '@/lib/invoice';
 
 interface SalesHistoryProps {
   sales: Sale[];
   recipes: Recipe[];
   currency: string;
+  config?: BusinessConfig;
   onDelete: (id: string) => void;
 }
 
-const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, onDelete }) => {
+const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, config, onDelete }) => {
   const symbol = CURRENCY_SYMBOLS[currency];
-
-  const totalRevenue = sales.reduce((acc, s) => acc + s.totalRevenue, 0);
-  const totalProfit = sales.reduce((acc, s) => acc + s.profit, 0);
-  const totalSales = sales.reduce((acc, s) => acc + s.quantity, 0);
+  const [search, setSearch] = React.useState('');
+  const [dateFrom, setDateFrom] = React.useState('');
+  const [dateTo, setDateTo] = React.useState('');
 
   const getRecipeName = (recipeId: string) => {
     const recipe = recipes.find(r => r.id === recipeId);
@@ -38,12 +44,115 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, o
     });
   };
 
+  const filteredSales = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return sales.filter((s) => {
+      // search by invoice number or product name
+      if (q) {
+        const inv = (s.invoiceNumber || '').toLowerCase();
+        const name = getRecipeName(s.recipeId).toLowerCase();
+        if (!inv.includes(q) && !name.includes(q)) return false;
+      }
+      const ts = new Date(s.timestamp).getTime();
+      if (dateFrom) {
+        const from = new Date(dateFrom + 'T00:00:00').getTime();
+        if (ts < from) return false;
+      }
+      if (dateTo) {
+        const to = new Date(dateTo + 'T23:59:59').getTime();
+        if (ts > to) return false;
+      }
+      return true;
+    });
+  }, [sales, search, dateFrom, dateTo, recipes]);
+
+  const totalRevenue = filteredSales.reduce((acc, s) => acc + s.totalRevenue, 0);
+  const totalProfit = filteredSales.reduce((acc, s) => acc + s.profit, 0);
+  const totalSales = filteredSales.reduce((acc, s) => acc + s.quantity, 0);
+
+  const buildInvoice = (sale: Sale): InvoiceData => {
+    const recipe = recipes.find(r => r.id === sale.recipeId);
+    const unitPrice = sale.quantity > 0 ? sale.totalRevenue / sale.quantity : sale.totalRevenue;
+    const d = new Date(sale.timestamp);
+    return {
+      businessName: config?.name || 'Lume',
+      businessAddress: config?.address,
+      businessNIF: config?.nif,
+      businessLogoUrl: config?.logoUrl,
+      clientNIF: sale.clientNIF,
+      invoiceNumber: sale.invoiceNumber || sale.id,
+      date: d.toLocaleDateString('pt-BR'),
+      time: d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      items: [{
+        name: recipe?.name || 'Produto',
+        quantity: sale.quantity,
+        unitPrice,
+        totalPrice: sale.totalRevenue,
+      }],
+      subtotal: sale.totalRevenue,
+      total: sale.totalRevenue,
+      paymentMethod: sale.paymentMethod,
+      currency,
+      symbol,
+    };
+  };
+
+  const clearFilters = () => {
+    setSearch('');
+    setDateFrom('');
+    setDateTo('');
+  };
+
+  const hasFilters = search || dateFrom || dateTo;
+
   return (
     <div className="space-y-6 pb-10 animate-fade-in">
       {/* Header */}
       <div>
-        <h2 className="text-3xl font-bold">Histórico de Vendas</h2>
-        <p className="text-muted-foreground mt-1">Acompanhe todas as suas vendas registradas.</p>
+        <h2 className="text-3xl font-bold">Histórico de Faturas</h2>
+        <p className="text-muted-foreground mt-1">Pesquise, reimprima e gerencie todas as faturas emitidas.</p>
+      </div>
+
+      {/* Filters */}
+      <div className="glass p-4 rounded-2xl">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto_auto] gap-3">
+          <div className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Pesquisar por nº de fatura ou produto..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-secondary/50 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-muted-foreground whitespace-nowrap">De:</label>
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="px-3 py-2.5 bg-secondary/50 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-muted-foreground whitespace-nowrap">Até:</label>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="px-3 py-2.5 bg-secondary/50 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+          </div>
+          {hasFilters && (
+            <button
+              onClick={clearFilters}
+              className="px-4 py-2.5 bg-secondary hover:bg-secondary/80 rounded-xl text-sm font-medium flex items-center gap-2 transition-all"
+            >
+              <X size={14} /> Limpar
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Summary Cards */}
@@ -53,38 +162,40 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, o
             <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
               <DollarSign size={20} />
             </div>
-            <span className="text-sm text-muted-foreground">Faturamento Total</span>
+            <span className="text-sm text-muted-foreground">Faturamento {hasFilters ? 'Filtrado' : 'Total'}</span>
           </div>
           <p className="text-2xl font-bold">{symbol} {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
         </div>
-        
+
         <div className="glass p-6 rounded-2xl">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400">
               <TrendingUp size={20} />
             </div>
-            <span className="text-sm text-muted-foreground">Lucro Total</span>
+            <span className="text-sm text-muted-foreground">Lucro</span>
           </div>
           <p className="text-2xl font-bold text-emerald-400">{symbol} {totalProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
         </div>
-        
+
         <div className="glass p-6 rounded-2xl">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-secondary rounded-xl flex items-center justify-center text-muted-foreground">
-              <History size={20} />
+              <Receipt size={20} />
             </div>
-            <span className="text-sm text-muted-foreground">Unidades Vendidas</span>
+            <span className="text-sm text-muted-foreground">Faturas</span>
           </div>
-          <p className="text-2xl font-bold">{totalSales}</p>
+          <p className="text-2xl font-bold">{filteredSales.length}<span className="text-sm font-normal text-muted-foreground ml-2">({totalSales} un.)</span></p>
         </div>
       </div>
 
       {/* Sales List */}
-      {sales.length === 0 ? (
+      {filteredSales.length === 0 ? (
         <div className="glass rounded-[2rem] p-12 text-center">
           <History size={48} className="mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-xl font-bold mb-2">Nenhuma venda registrada</h3>
-          <p className="text-muted-foreground">Registre sua primeira venda no Dashboard.</p>
+          <h3 className="text-xl font-bold mb-2">{hasFilters ? 'Nenhuma fatura encontrada' : 'Nenhuma venda registrada'}</h3>
+          <p className="text-muted-foreground">
+            {hasFilters ? 'Ajuste os filtros para ver mais resultados.' : 'Registre sua primeira venda no Dashboard.'}
+          </p>
         </div>
       ) : (
         <div className="glass rounded-[2rem] overflow-hidden">
@@ -92,17 +203,23 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, o
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border">
+                  <th className="text-left p-4 text-xs font-bold text-muted-foreground uppercase">Nº Fatura</th>
                   <th className="text-left p-4 text-xs font-bold text-muted-foreground uppercase">Produto</th>
                   <th className="text-center p-4 text-xs font-bold text-muted-foreground uppercase">Qtd</th>
                   <th className="text-right p-4 text-xs font-bold text-muted-foreground uppercase">Receita</th>
                   <th className="text-right p-4 text-xs font-bold text-muted-foreground uppercase">Lucro</th>
                   <th className="text-right p-4 text-xs font-bold text-muted-foreground uppercase">Data</th>
-                  <th className="text-right p-4 text-xs font-bold text-muted-foreground uppercase"></th>
+                  <th className="text-right p-4 text-xs font-bold text-muted-foreground uppercase">Ações</th>
                 </tr>
               </thead>
               <tbody>
-                {sales.map((sale) => (
+                {filteredSales.map((sale) => (
                   <tr key={sale.id} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
+                    <td className="p-4">
+                      <span className="font-mono text-xs bg-secondary px-2 py-1 rounded-md">
+                        {sale.invoiceNumber || '—'}
+                      </span>
+                    </td>
                     <td className="p-4">
                       <p className="font-medium">{getRecipeName(sale.recipeId)}</p>
                     </td>
@@ -123,13 +240,30 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, o
                         {formatDate(sale.timestamp)}
                       </span>
                     </td>
-                    <td className="p-4 text-right">
-                      <button 
-                        onClick={() => onDelete(sale.id)}
-                        className="p-2 bg-destructive/10 text-destructive rounded-lg hover:bg-destructive/20 transition-all"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                    <td className="p-4">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => printInvoice(buildInvoice(sale))}
+                          title="Imprimir fatura"
+                          className="p-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-all"
+                        >
+                          <Printer size={16} />
+                        </button>
+                        <button
+                          onClick={() => downloadInvoicePDF(buildInvoice(sale))}
+                          title="Baixar PDF"
+                          className="p-2 bg-secondary text-foreground rounded-lg hover:bg-secondary/80 transition-all"
+                        >
+                          <FileDown size={16} />
+                        </button>
+                        <button
+                          onClick={() => onDelete(sale.id)}
+                          title="Excluir"
+                          className="p-2 bg-destructive/10 text-destructive rounded-lg hover:bg-destructive/20 transition-all"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
