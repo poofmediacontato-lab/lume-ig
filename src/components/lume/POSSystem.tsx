@@ -26,7 +26,7 @@ interface POSSystemProps {
   businessAddress?: string;
   businessNIF?: string;
   businessLogoUrl?: string;
-  onConfirmSale: (recipeId: string, quantity: number) => void;
+  onConfirmSale: (recipeId: string, quantity: number, extras?: { clientNIF?: string; paymentMethod?: string; invoiceNumber?: string }) => void;
 }
 
 const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, businessAddress, businessNIF, businessLogoUrl, onConfirmSale }) => {
@@ -36,6 +36,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
   const [showCheckout, setShowCheckout] = React.useState(false);
   const [showInvoiceActions, setShowInvoiceActions] = React.useState(false);
   const [lastInvoiceData, setLastInvoiceData] = React.useState<InvoiceData | null>(null);
+  const [clientNIF, setClientNIF] = React.useState('');
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
@@ -94,12 +95,15 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
 
   const handleCheckout = () => {
     const now = new Date();
+    const invoiceNumber = generateInvoiceNumber();
+    const trimmedNIF = clientNIF.trim() || undefined;
     const invoiceData: InvoiceData = {
       businessName: businessName || 'Lume',
       businessAddress: businessAddress || undefined,
       businessNIF: businessNIF || undefined,
       businessLogoUrl: businessLogoUrl || undefined,
-      invoiceNumber: generateInvoiceNumber(),
+      clientNIF: trimmedNIF,
+      invoiceNumber,
       date: now.toLocaleDateString('pt-AO'),
       time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
       items: cart.map(item => ({
@@ -115,9 +119,10 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
     };
 
     cart.forEach(item => {
-      onConfirmSale(item.recipeId, item.quantity);
+      onConfirmSale(item.recipeId, item.quantity, { clientNIF: trimmedNIF, invoiceNumber });
     });
     setCart([]);
+    setClientNIF('');
     setShowCheckout(false);
 
     setLastInvoiceData(invoiceData);
