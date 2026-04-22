@@ -24,7 +24,8 @@ const WasteTracker: React.FC<WasteTrackerProps> = ({
   setWasteRecords, 
   ingredients, 
   recipes, 
-  config 
+  config,
+  setIngredients,
 }) => {
   const [wasteType, setWasteType] = React.useState<'ingredient' | 'recipe'>('ingredient');
   const [selectedId, setSelectedId] = React.useState('');
