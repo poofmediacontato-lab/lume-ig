@@ -351,6 +351,19 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                 </div>
               </div>
 
+              {/* Client NIF */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">NIF do Cliente (opcional)</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="Ex: 5417865432"
+                  value={clientNIF}
+                  onChange={(e) => setClientNIF(e.target.value)}
+                  className="w-full bg-secondary/60 border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </div>
+
               {/* Checkout Button */}
               <button
                 onClick={handleCheckout}
