@@ -29,6 +29,7 @@ interface OperationsProps {
   recipes: Recipe[];
   wasteRecords: WasteRecord[];
   setWasteRecords: React.Dispatch<React.SetStateAction<WasteRecord[]>>;
+  setIngredients: React.Dispatch<React.SetStateAction<Ingredient[]>>;
 }
 
 const Operations: React.FC<OperationsProps> = ({ 
@@ -39,6 +40,7 @@ const Operations: React.FC<OperationsProps> = ({
   recipes,
   wasteRecords,
   setWasteRecords,
+  setIngredients,
 }) => {
   const [activeTab, setActiveTab] = React.useState<OperationsTab>('shopping');
   const [newItem, setNewItem] = React.useState({ name: '', quantity: 1, price: 0, unit: 'un' as Unit });
@@ -331,6 +333,7 @@ const Operations: React.FC<OperationsProps> = ({
           ingredients={ingredients}
           recipes={recipes}
           config={config}
+          setIngredients={setIngredients}
         />
       )}
 
