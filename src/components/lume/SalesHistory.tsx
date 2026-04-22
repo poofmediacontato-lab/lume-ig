@@ -51,7 +51,8 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
       if (q) {
         const inv = (s.invoiceNumber || '').toLowerCase();
         const name = getRecipeName(s.recipeId).toLowerCase();
-        if (!inv.includes(q) && !name.includes(q)) return false;
+        const nif = (s.clientNIF || '').toLowerCase();
+        if (!inv.includes(q) && !name.includes(q) && !nif.includes(q)) return false;
       }
       const ts = new Date(s.timestamp).getTime();
       if (dateFrom) {
@@ -120,7 +121,7 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Pesquisar por nº de fatura ou produto..."
+              placeholder="Pesquisar por nº de fatura, NIF ou produto..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 bg-secondary/50 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -222,6 +223,9 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
                     </td>
                     <td className="p-4">
                       <p className="font-medium">{getRecipeName(sale.recipeId)}</p>
+                      {sale.clientNIF && (
+                        <p className="text-xs text-muted-foreground mt-0.5">NIF Cliente: <span className="font-mono">{sale.clientNIF}</span></p>
+                      )}
                     </td>
                     <td className="p-4 text-center">
                       <span className="bg-secondary px-3 py-1 rounded-full text-sm font-bold">
