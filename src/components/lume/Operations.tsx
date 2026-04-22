@@ -333,6 +333,7 @@ const Operations: React.FC<OperationsProps> = ({
           ingredients={ingredients}
           recipes={recipes}
           config={config}
+          setIngredients={setIngredients}
         />
       )}
 
