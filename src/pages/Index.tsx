@@ -133,6 +133,7 @@ const Index: React.FC = () => {
     const totalRevenue = sellingPrice * quantity;
     const totalCost = (recipe.totalCost || 0) * quantity;
 
+    const { generateInvoiceNumber } = await import('@/lib/invoice');
     const newSale: Sale = {
       id: 'sale-' + Date.now(),
       recipeId,
@@ -141,6 +142,7 @@ const Index: React.FC = () => {
       totalCost,
       profit: totalRevenue - totalCost,
       timestamp: new Date().toISOString(),
+      invoiceNumber: generateInvoiceNumber(),
     };
 
     setSales([newSale, ...sales]);
