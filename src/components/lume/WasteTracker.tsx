@@ -61,6 +61,38 @@ const WasteTracker: React.FC<WasteTrackerProps> = ({
     return recipes.find(r => r.id === selectedId)?.name || '';
   };
 
+  const applyStockDeduction = (record: WasteRecord, sign: 1 | -1) => {
+    // sign = 1 -> deduzir do estoque; sign = -1 -> repor (ao remover registo)
+    if (record.ingredientId) {
+      const ing = ingredients.find(i => i.id === record.ingredientId);
+      if (!ing) return;
+      // record.quantity está na unidade do ingrediente (g/ml/un/kg/l)
+      // o stock é guardado em kg/l/un (mesma unidade que aparece). Usamos record.quantity diretamente.
+      setIngredients(prev => prev.map(i =>
+        i.id === ing.id
+          ? { ...i, stock: Math.max(0, Number(i.stock) - sign * record.quantity) }
+          : i
+      ));
+    } else if (record.recipeId) {
+      const recipe = recipes.find(r => r.id === record.recipeId);
+      if (!recipe) return;
+      const recipeYield = recipe.yield || 1;
+      recipe.ingredients.forEach(ri => {
+        const ing = ingredients.find(i => i.id === ri.ingredientId);
+        if (!ing) return;
+        const isMetric = ing.unit === 'kg' || ing.unit === 'l';
+        const divisor = isMetric ? 1000 : 1;
+        const deductionPerUnit = ri.quantity / divisor / recipeYield;
+        const deduction = deductionPerUnit * record.quantity;
+        setIngredients(prev => prev.map(i =>
+          i.id === ing.id
+            ? { ...i, stock: Math.max(0, Number(i.stock) - sign * deduction) }
+            : i
+        ));
+      });
+    }
+  };
+
   const addWasteRecord = () => {
     if (!selectedId || quantity <= 0) return;
 
@@ -78,12 +110,15 @@ const WasteTracker: React.FC<WasteTrackerProps> = ({
     };
 
     setWasteRecords([record, ...wasteRecords]);
+    applyStockDeduction(record, 1);
     setSelectedId('');
     setQuantity(1);
     setNotes('');
   };
 
   const removeRecord = (id: string) => {
+    const record = wasteRecords.find(r => r.id === id);
+    if (record) applyStockDeduction(record, -1);
     setWasteRecords(wasteRecords.filter(r => r.id !== id));
   };
 
