@@ -300,6 +300,7 @@ const Index: React.FC = () => {
           recipes={recipes}
           wasteRecords={wasteRecords}
           setWasteRecords={setWasteRecords}
+          setIngredients={setIngredients}
         />
       )}
       {activeTab === 'settings' && (
