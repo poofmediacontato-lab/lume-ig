@@ -8,7 +8,7 @@ interface RegisterSaleModalProps {
   onClose: () => void;
   recipes: Recipe[];
   currency: string;
-  onConfirm: (recipeId: string, quantity: number) => void;
+  onConfirm: (recipeId: string, quantity: number, extras?: { clientNIF?: string }) => void;
 }
 
 const RegisterSaleModal: React.FC<RegisterSaleModalProps> = ({ 
@@ -20,6 +20,7 @@ const RegisterSaleModal: React.FC<RegisterSaleModalProps> = ({
 }) => {
   const [selectedRecipe, setSelectedRecipe] = React.useState<string>('');
   const [quantity, setQuantity] = React.useState(1);
+  const [clientNIF, setClientNIF] = React.useState('');
 
   const symbol = CURRENCY_SYMBOLS[currency];
   const recipe = recipes.find(r => r.id === selectedRecipe);
@@ -28,6 +29,7 @@ const RegisterSaleModal: React.FC<RegisterSaleModalProps> = ({
     if (isOpen && recipes.length > 0) {
       setSelectedRecipe(recipes[0].id);
       setQuantity(1);
+      setClientNIF('');
     }
   }, [isOpen, recipes]);
 
@@ -35,7 +37,7 @@ const RegisterSaleModal: React.FC<RegisterSaleModalProps> = ({
 
   const handleConfirm = () => {
     if (selectedRecipe && quantity > 0) {
-      onConfirm(selectedRecipe, quantity);
+      onConfirm(selectedRecipe, quantity, { clientNIF: clientNIF.trim() || undefined });
       onClose();
     }
   };
@@ -103,6 +105,19 @@ const RegisterSaleModal: React.FC<RegisterSaleModalProps> = ({
                 <Plus size={20} />
               </button>
             </div>
+          </div>
+
+          {/* Client NIF */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-muted-foreground uppercase">NIF do Cliente (opcional)</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              placeholder="Ex: 5417865432"
+              className="w-full bg-secondary border border-border rounded-xl p-4 outline-none focus:ring-2 focus:ring-primary/50"
+              value={clientNIF}
+              onChange={(e) => setClientNIF(e.target.value)}
+            />
           </div>
 
           {/* Preview */}

@@ -125,7 +125,7 @@ const Index: React.FC = () => {
     });
   };
 
-  const handleConfirmSale = (recipeId: string, quantity: number) => {
+  const handleConfirmSale = (recipeId: string, quantity: number, extras?: { clientNIF?: string; paymentMethod?: string; invoiceNumber?: string }) => {
     const recipe = recipes.find(r => r.id === recipeId);
     if (!recipe) return;
 
@@ -134,16 +134,17 @@ const Index: React.FC = () => {
     const totalRevenue = sellingPrice * quantity;
     const totalCost = (recipe.totalCost || 0) * quantity;
 
-    
     const newSale: Sale = {
-      id: 'sale-' + Date.now(),
+      id: 'sale-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
       recipeId,
       quantity,
       totalRevenue,
       totalCost,
       profit: totalRevenue - totalCost,
       timestamp: new Date().toISOString(),
-      invoiceNumber: generateInvoiceNumber(),
+      invoiceNumber: extras?.invoiceNumber || generateInvoiceNumber(),
+      clientNIF: extras?.clientNIF,
+      paymentMethod: extras?.paymentMethod,
     };
 
     setSales([newSale, ...sales]);

@@ -55,7 +55,7 @@ interface Props {
   recipes: Recipe[];
   currency: string;
   config: BusinessConfig;
-  onConfirmSale: (recipeId: string, quantity: number) => void;
+  onConfirmSale: (recipeId: string, quantity: number, extras?: { clientNIF?: string; paymentMethod?: string; invoiceNumber?: string }) => void;
 }
 
 const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSale }) => {
@@ -318,7 +318,11 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
 
     // Register sales for each item (for inventory deduction)
     for (const item of items) {
-      onConfirmSale(item.recipe_id, item.quantity);
+      onConfirmSale(item.recipe_id, item.quantity, {
+        clientNIF: clientNIF || undefined,
+        paymentMethod,
+        invoiceNumber: invoiceData.invoiceNumber,
+      });
     }
 
     // Close order
