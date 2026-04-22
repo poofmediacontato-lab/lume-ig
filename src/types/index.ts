@@ -46,6 +46,9 @@ export interface Sale {
   totalCost: number;
   profit: number;
   timestamp: string;
+  invoiceNumber?: string;
+  clientNIF?: string;
+  paymentMethod?: string;
 }
 
 export interface ShoppingItem {
