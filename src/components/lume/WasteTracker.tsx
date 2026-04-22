@@ -9,6 +9,7 @@ interface WasteTrackerProps {
   ingredients: Ingredient[];
   recipes: Recipe[];
   config: BusinessConfig;
+  setIngredients: React.Dispatch<React.SetStateAction<Ingredient[]>>;
 }
 
 const WASTE_REASONS = {
