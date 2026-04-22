@@ -104,6 +104,7 @@ const RegisterSaleModal: React.FC<RegisterSaleModalProps> = ({
               >
                 <Plus size={20} />
               </button>
+            </div>
           </div>
 
           {/* Client NIF */}
