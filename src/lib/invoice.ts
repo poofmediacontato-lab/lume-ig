@@ -151,33 +151,105 @@ export function printInvoice(data: InvoiceData): void {
 
 export function downloadInvoicePDF(data: InvoiceData): void {
   const html = generateInvoiceHTML(data, true);
-  const printWindow = window.open('', '_blank', 'width=800,height=900');
+  const printWindow = window.open('', '_blank', 'width=900,height=1000');
   if (!printWindow) return;
 
   printWindow.document.write(`
     <!DOCTYPE html>
-    <html>
+    <html lang="pt">
     <head>
+      <meta charset="utf-8" />
       <title>Fatura ${data.invoiceNumber}</title>
       <style>
-        @media print {
-          body { margin: 0; }
-          @page { size: A4; margin: 20mm; }
+        /* ===== Pré-visualização (tela) ===== */
+        :root {
+          --bg: #f1f3f6;
+          --paper: #ffffff;
+          --ink: #1a1a1a;
+          --muted: #6b7280;
+          --accent: #14213D;
+          --amber: #FCA311;
         }
-        body { margin: 0; padding: 40px; background: #fff; }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+          font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        .toolbar {
+          position: sticky; top: 0; z-index: 10;
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 12px; padding: 12px 20px;
+          background: var(--accent); color: #fff;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .toolbar .title { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; opacity: .9; }
+        .toolbar .actions { display: flex; gap: 8px; }
+        .btn {
+          appearance: none; border: 0; cursor: pointer;
+          padding: 8px 16px; font-size: 13px; font-weight: 600;
+          border-radius: 6px; transition: transform .1s ease, opacity .2s ease;
+          font-family: inherit;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: var(--amber); color: var(--accent); }
+        .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+
+        .preview-wrap {
+          padding: 24px; display: flex; justify-content: center;
+        }
+        /* Folha A4 simulada: 210mm x 297mm com margem interna automática */
+        .sheet {
+          width: 210mm;
+          min-height: 297mm;
+          padding: 18mm 16mm;
+          background: var(--paper);
+          box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+          border-radius: 2px;
+        }
+        /* Garante que conteúdos longos não cortem mid-row */
+        .sheet, .sheet * {
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+        table { page-break-inside: auto; break-inside: auto; }
+        tr    { page-break-inside: avoid; break-inside: avoid; }
+        thead { display: table-header-group; }
+        tfoot { display: table-footer-group; }
+
+        /* ===== Impressão ===== */
+        @page {
+          size: A4;
+          margin: 16mm;
+        }
+        @media print {
+          html, body { background: #fff; }
+          .toolbar, .no-print { display: none !important; }
+          .preview-wrap { padding: 0; }
+          .sheet {
+            width: auto; min-height: auto;
+            padding: 0; margin: 0;
+            box-shadow: none; border-radius: 0;
+          }
+        }
       </style>
     </head>
     <body>
-      <div style="max-width:600px;margin:0 auto;">
-        ${html}
+      <div class="toolbar no-print">
+        <div class="title">Pré-visualização · Fatura ${data.invoiceNumber}</div>
+        <div class="actions">
+          <button class="btn btn-ghost" onclick="window.close()">Fechar</button>
+          <button class="btn btn-primary" onclick="window.print()">Imprimir / Salvar PDF</button>
+        </div>
       </div>
-      <script>
-        setTimeout(function() { window.print(); }, 400);
-      </script>
+      <div class="preview-wrap">
+        <div class="sheet">
+          ${html}
+        </div>
+      </div>
     </body>
     </html>
   `);
   printWindow.document.close();
+  printWindow.focus();
 }
 
 export function generateInvoiceNumber(): string {
