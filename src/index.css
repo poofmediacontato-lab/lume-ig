@@ -220,6 +220,20 @@
   img {
     max-width: 100% !important;
     page-break-inside: avoid;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    image-rendering: -webkit-optimize-contrast;
+  }
+
+  /* Force important header text & logos to remain visible */
+  [data-print-content] header img,
+  [data-print-content] header h1,
+  [data-print-content] header h2,
+  [data-print-content] header span {
+    visibility: visible !important;
+    opacity: 1 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   
   /* Print footer with logo */
