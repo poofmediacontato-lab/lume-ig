@@ -95,25 +95,27 @@ const ClientMenuViewer: React.FC<ClientMenuViewerProps> = ({
                 <img
                   src={config.logoUrl}
                   alt={config.name}
-                  className="h-20 md:h-24 print:h-16 w-auto object-contain"
+                  crossOrigin="anonymous"
+                  className="h-20 md:h-24 print:h-20 w-auto object-contain"
+                  style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' } as React.CSSProperties}
                 />
               </div>
             )}
 
             <div className="flex items-center justify-center gap-3 mb-4 print:mb-2">
-              <span className="h-px w-12 bg-amber-400/60 print:bg-amber-600/60" />
-              <span className="text-amber-400 print:text-amber-600 text-[10px] tracking-[0.4em] uppercase font-light">
-                Menu
+              <span className="h-px w-12 bg-amber-400/60 print:bg-amber-600" />
+              <span className="text-amber-400 print:text-amber-700 text-[10px] print:text-xs tracking-[0.4em] uppercase font-medium">
+                Catálogo
               </span>
-              <span className="h-px w-12 bg-amber-400/60 print:bg-amber-600/60" />
+              <span className="h-px w-12 bg-amber-400/60 print:bg-amber-600" />
             </div>
 
-            <h1 className="font-serif text-5xl md:text-6xl print:text-4xl font-bold text-white print:text-gray-900 tracking-tight leading-none">
+            <h1 className="font-serif text-5xl md:text-6xl print:text-3xl font-bold text-white print:text-black tracking-tight leading-none">
               {config.name || 'Cardápio'}
             </h1>
 
             {config.address && (
-              <p className="text-white/40 print:text-gray-500 text-xs tracking-[0.2em] uppercase mt-5 print:mt-3 font-light">
+              <p className="text-white/40 print:text-gray-700 text-xs tracking-[0.2em] uppercase mt-5 print:mt-3 font-normal">
                 {config.address}
               </p>
             )}
