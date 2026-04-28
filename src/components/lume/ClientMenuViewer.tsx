@@ -22,7 +22,9 @@ const ClientMenuViewer: React.FC<ClientMenuViewerProps> = ({
 }) => {
   const printRef = useRef<HTMLDivElement>(null);
   const symbol = CURRENCY_SYMBOLS[config.currency];
-  const pinnedRecipes = recipes.filter(r => r.isPinned);
+  const pinned = recipes.filter(r => r.isPinned);
+  // Fallback: if nothing pinned, show all recipes so the menu is usable
+  const pinnedRecipes = pinned.length > 0 ? pinned : recipes;
 
   const groupedByCategory = pinnedRecipes.reduce((acc, recipe) => {
     const category = recipe.category || 'Outros';
@@ -54,10 +56,11 @@ const ClientMenuViewer: React.FC<ClientMenuViewerProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[200] overflow-y-auto print:static print:overflow-visible"
+        className="fixed inset-0 z-[200] overflow-y-auto print:static print:overflow-visible bg-[#0a0a0a] print:bg-white"
+        data-print-content
       >
-        {/* Backdrop */}
-        <div className="absolute inset-0 bg-[#0a0a0a] print:bg-white" onClick={onClose} />
+        {/* Backdrop click-catcher (transparent) */}
+        <div className="absolute inset-0 no-print" onClick={onClose} />
 
         {/* Floating action buttons (screen only) */}
         <div className="fixed top-6 right-6 z-30 flex items-center gap-2 no-print">
