@@ -161,40 +161,60 @@ export function downloadInvoicePDF(data: InvoiceData): void {
       <meta charset="utf-8" />
       <title>Fatura ${data.invoiceNumber}</title>
       <style>
-        /* ===== Pré-visualização (tela) ===== */
+        /* ===== Pré-visualização (tela) — fundo claro, eco-tinta ===== */
         :root {
-          --bg: #f1f3f6;
+          --bg: #ffffff;          /* fundo branco em vez de cinza/preto */
           --paper: #ffffff;
-          --ink: #1a1a1a;
+          --ink: #1f2937;         /* cinza-escuro suave (poupa tinta vs preto puro) */
           --muted: #6b7280;
           --accent: #14213D;
           --amber: #FCA311;
+          --line: #d1d5db;
         }
         * { box-sizing: border-box; }
         html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
           font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
 
+        /* Toolbar clara para reduzir contraste agressivo */
         .toolbar {
           position: sticky; top: 0; z-index: 10;
           display: flex; align-items: center; justify-content: space-between;
-          gap: 12px; padding: 12px 20px;
-          background: var(--accent); color: #fff;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+          gap: 12px; padding: 10px 20px;
+          background: #ffffff; color: var(--accent);
+          border-bottom: 1px solid var(--line);
+          box-shadow: 0 1px 4px rgba(0,0,0,0.04);
         }
-        .toolbar .title { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; opacity: .9; }
-        .toolbar .actions { display: flex; gap: 8px; }
+        .toolbar .title { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+        .toolbar .group { display: flex; align-items: center; gap: 10px; }
+
+        .zoom-control { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+        .zoom-control input[type="range"] {
+          width: 140px; accent-color: var(--amber);
+        }
+        .zoom-value {
+          min-width: 44px; text-align: center; font-weight: 600;
+          color: var(--accent); background: #f3f4f6; padding: 3px 8px; border-radius: 4px;
+          font-size: 12px;
+        }
+
         .btn {
-          appearance: none; border: 0; cursor: pointer;
-          padding: 8px 16px; font-size: 13px; font-weight: 600;
-          border-radius: 6px; transition: transform .1s ease, opacity .2s ease;
-          font-family: inherit;
+          appearance: none; cursor: pointer;
+          padding: 8px 14px; font-size: 13px; font-weight: 600;
+          border-radius: 6px; transition: transform .1s ease, background .2s ease;
+          font-family: inherit; border: 1px solid transparent;
         }
         .btn:hover { transform: translateY(-1px); }
         .btn-primary { background: var(--amber); color: var(--accent); }
-        .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
+        .btn-ghost { background: #fff; color: var(--accent); border-color: var(--line); }
 
         .preview-wrap {
           padding: 24px; display: flex; justify-content: center;
+          overflow: auto;
+        }
+        /* Wrapper para aplicar zoom sem afetar layout interno */
+        .zoom-stage {
+          transform-origin: top center;
+          transition: transform .15s ease;
         }
         /* Folha A4 simulada: 210mm x 297mm com margem interna automática */
         .sheet {
@@ -202,7 +222,9 @@ export function downloadInvoicePDF(data: InvoiceData): void {
           min-height: 297mm;
           padding: 18mm 16mm;
           background: var(--paper);
-          box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+          color: var(--ink);
+          box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+          border: 1px solid #e5e7eb;
           border-radius: 2px;
         }
         /* Garante que conteúdos longos não cortem mid-row */
@@ -223,11 +245,12 @@ export function downloadInvoicePDF(data: InvoiceData): void {
         @media print {
           html, body { background: #fff; }
           .toolbar, .no-print { display: none !important; }
-          .preview-wrap { padding: 0; }
+          .preview-wrap { padding: 0; overflow: visible; }
+          .zoom-stage { transform: none !important; }
           .sheet {
             width: auto; min-height: auto;
             padding: 0; margin: 0;
-            box-shadow: none; border-radius: 0;
+            box-shadow: none; border: 0; border-radius: 0;
           }
         }
       </style>
@@ -235,16 +258,37 @@ export function downloadInvoicePDF(data: InvoiceData): void {
     <body>
       <div class="toolbar no-print">
         <div class="title">Pré-visualização · Fatura ${data.invoiceNumber}</div>
-        <div class="actions">
+        <div class="group">
+          <div class="zoom-control">
+            <span>Zoom</span>
+            <input id="zoomRange" type="range" min="80" max="120" step="5" value="100" />
+            <span id="zoomValue" class="zoom-value">100%</span>
+          </div>
           <button class="btn btn-ghost" onclick="window.close()">Fechar</button>
           <button class="btn btn-primary" onclick="window.print()">Imprimir / Salvar PDF</button>
         </div>
       </div>
       <div class="preview-wrap">
-        <div class="sheet">
-          ${html}
+        <div id="zoomStage" class="zoom-stage">
+          <div class="sheet">
+            ${html}
+          </div>
         </div>
       </div>
+      <script>
+        (function () {
+          var range = document.getElementById('zoomRange');
+          var label = document.getElementById('zoomValue');
+          var stage = document.getElementById('zoomStage');
+          function apply() {
+            var v = parseInt(range.value, 10);
+            stage.style.transform = 'scale(' + (v / 100) + ')';
+            label.textContent = v + '%';
+          }
+          range.addEventListener('input', apply);
+          apply();
+        })();
+      </script>
     </body>
     </html>
   `);
