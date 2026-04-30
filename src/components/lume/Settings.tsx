@@ -16,6 +16,7 @@ import { BusinessConfig } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import DesktopInstallBanner from '@/components/lume/DesktopInstallBanner';
 
 interface SettingsProps {
   config: BusinessConfig;
@@ -331,6 +332,13 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
           <Save size={20} />
           Salvar Alterações
         </button>
+
+        <div className="pt-4">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase ml-1 mb-3">
+            Aplicativo & Backup
+          </h3>
+          <DesktopInstallBanner />
+        </div>
       </div>
     </div>
   );
