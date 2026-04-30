@@ -18,7 +18,6 @@ import {
 } from 'recharts';
 import { Recipe, Sale, BusinessConfig } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
-import DesktopInstallBanner from '@/components/lume/DesktopInstallBanner';
 
 interface DashboardProps {
   config: BusinessConfig;
@@ -123,9 +122,6 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
           Registrar Venda
         </button>
       </div>
-
-      {/* Desktop Install + Backup */}
-      <DesktopInstallBanner />
 
       {/* KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
