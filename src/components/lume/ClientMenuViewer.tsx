@@ -89,7 +89,7 @@ const ClientMenuViewer: React.FC<ClientMenuViewerProps> = ({
           data-print-content
         >
           {/* HEADER — centered, editorial */}
-          <header className="pt-16 pb-12 px-6 print:pt-4 print:pb-6 text-center max-w-3xl mx-auto">
+          <header data-print className="pt-16 pb-12 px-6 print:pt-4 print:pb-6 text-center max-w-3xl mx-auto">
             {config.logoUrl && (
               <div className="flex justify-center mb-6 print:mb-3">
                 <img
