@@ -226,14 +226,20 @@
   }
 
   /* Force important header text & logos to remain visible */
+  [data-print-content] header,
+  [data-print-content] header *,
   [data-print-content] header img,
   [data-print-content] header h1,
   [data-print-content] header h2,
   [data-print-content] header span {
     visibility: visible !important;
+    display: revert !important;
     opacity: 1 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+  [data-print-content] header {
+    display: block !important;
   }
   
   /* Print footer with logo */
