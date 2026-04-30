@@ -43,11 +43,63 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
 
   const symbol = CURRENCY_SYMBOLS[config.currency];
 
-  // Single featured insight for cleaner UI
-  const featuredInsight = {
-    title: "Brigadeiro é seu Campeão",
-    description: "Com margem de 70%, foque em promover este produto.",
-  };
+  // Dynamic featured insight based on real sales data
+  const featuredInsight = React.useMemo(() => {
+    if (sales.length === 0 && recipes.length === 0) {
+      return {
+        title: "Sem dados ainda",
+        description: "Registe vendas e crie fichas técnicas para receber insights personalizados.",
+      };
+    }
+
+    // Aggregate profit & margin per recipe from actual sales
+    const statsByRecipe = new Map<string, { name: string; profit: number; revenue: number; qty: number }>();
+    sales.forEach((s) => {
+      const recipe = recipes.find((r) => r.id === s.recipeId);
+      const name = recipe?.name || 'Produto';
+      const prev = statsByRecipe.get(s.recipeId) || { name, profit: 0, revenue: 0, qty: 0 };
+      prev.profit += s.profit;
+      prev.revenue += s.totalRevenue;
+      prev.qty += s.quantity;
+      statsByRecipe.set(s.recipeId, prev);
+    });
+
+    if (statsByRecipe.size > 0) {
+      const ranked = Array.from(statsByRecipe.values()).sort((a, b) => b.profit - a.profit);
+      const champion = ranked[0];
+      if (champion && champion.profit > 0) {
+        const margin = champion.revenue > 0 ? (champion.profit / champion.revenue) * 100 : 0;
+        return {
+          title: `${champion.name} é seu Campeão`,
+          description: `Com margem de ${margin.toFixed(0)}% e ${champion.qty} vendas, foque em promover este produto.`,
+        };
+      }
+    }
+
+    // Fallback: use recipe with highest theoretical margin
+    const rankedRecipes = [...recipes]
+      .filter((r) => (r.suggestedPrice || 0) > 0 && (r.totalCost || 0) > 0)
+      .map((r) => {
+        const price = r.customPrice || r.suggestedPrice || 0;
+        const profit = price - (r.totalCost || 0);
+        const margin = price > 0 ? (profit / price) * 100 : 0;
+        return { name: r.name, margin, profit };
+      })
+      .sort((a, b) => b.margin - a.margin);
+
+    if (rankedRecipes.length > 0) {
+      const top = rankedRecipes[0];
+      return {
+        title: `${top.name} tem maior potencial`,
+        description: `Margem teórica de ${top.margin.toFixed(0)}%. Registe vendas para validar este produto como campeão.`,
+      };
+    }
+
+    return {
+      title: "Comece a registar vendas",
+      description: "Assim que registar vendas, identificaremos o seu produto campeão automaticamente.",
+    };
+  }, [sales, recipes]);
 
   return (
     <div className="space-y-8 pb-10">
