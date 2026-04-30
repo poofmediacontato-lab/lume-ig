@@ -90,17 +90,16 @@ const ClientMenuViewer: React.FC<ClientMenuViewerProps> = ({
         >
           {/* HEADER — centered, editorial */}
           <header data-print className="pt-16 pb-12 px-6 print:pt-4 print:pb-6 text-center max-w-3xl mx-auto">
-            {config.logoUrl && (
-              <div className="flex justify-center mb-6 print:mb-3">
-                <img
-                  src={config.logoUrl}
-                  alt={config.name}
-                  crossOrigin="anonymous"
-                  className="h-20 md:h-24 print:h-20 w-auto object-contain"
-                  style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' } as React.CSSProperties}
-                />
-              </div>
-            )}
+            <div className="flex justify-center mb-6 print:mb-3">
+              <img
+                src={config.logoUrl || lumeLogo}
+                alt={config.name || 'Logo'}
+                crossOrigin="anonymous"
+                className="h-20 md:h-24 print:h-16 w-auto object-contain"
+                style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' } as React.CSSProperties}
+                onError={(e) => { (e.currentTarget as HTMLImageElement).src = lumeLogo; }}
+              />
+            </div>
 
             <div className="flex items-center justify-center gap-3 mb-4 print:mb-2">
               <span className="h-px w-12 bg-amber-400/60 print:bg-amber-600" />
