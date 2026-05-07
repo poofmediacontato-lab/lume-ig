@@ -1,4 +1,5 @@
 // Invoice generation utilities for POS receipt printing and PDF export
+import qrLandingImg from '@/assets/qr-landing.png';
 
 export interface InvoiceItem {
   name: string;
@@ -67,7 +68,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
     : '';
 
   const width = forPDF ? '100%' : '320px';
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=0&data=${encodeURIComponent(LANDING_URL)}`;
+  const qrUrl = qrLandingImg;
 
   // Decorative serrated edge (top & bottom) using SVG
   const serratedEdge = (flip = false) => `
@@ -127,7 +128,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
 
         <!-- QR + Footer -->
         <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #999;text-align:center;">
-          <img src="${qrUrl}" alt="QR Code" style="width:110px;height:110px;display:block;margin:0 auto 6px;" crossorigin="anonymous" />
+          <img src="${qrUrl}" alt="QR Code" style="width:110px;height:110px;display:block;margin:0 auto 6px;" />
           <p style="margin:0;font-size:10px;color:#666;font-family:${mono};letter-spacing:1px;">ESCANEIE PARA CONHECER</p>
           <p style="margin:2px 0 0;font-size:11px;color:#111;font-family:${mono};font-weight:700;">lumeigastronomica.vercel.app</p>
         </div>
