@@ -32,7 +32,7 @@ const PAYMENT_LABELS: Record<string, string> = {
   transfer: 'Transferência',
 };
 
-const LANDING_URL = 'https://lumeig.lovable.app';
+const LANDING_URL = 'https://lumeigastronomica.vercel.app';
 
 function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
   const mono = `'SF Mono','Menlo','Consolas','Courier New',monospace`;
@@ -129,7 +129,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
         <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #999;text-align:center;">
           <img src="${qrUrl}" alt="QR Code" style="width:110px;height:110px;display:block;margin:0 auto 6px;" crossorigin="anonymous" />
           <p style="margin:0;font-size:10px;color:#666;font-family:${mono};letter-spacing:1px;">ESCANEIE PARA CONHECER</p>
-          <p style="margin:2px 0 0;font-size:11px;color:#111;font-family:${mono};font-weight:700;">lumeig.lovable.app</p>
+          <p style="margin:2px 0 0;font-size:11px;color:#111;font-family:${mono};font-weight:700;">lumeigastronomica.vercel.app</p>
         </div>
 
         <div style="text-align:center;margin-top:14px;">
