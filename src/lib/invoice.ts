@@ -32,90 +32,112 @@ const PAYMENT_LABELS: Record<string, string> = {
   transfer: 'Transferência',
 };
 
+const LANDING_URL = 'https://lumeig.lovable.app';
+
 function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
+  const mono = `'SF Mono','Menlo','Consolas','Courier New',monospace`;
   const itemRows = data.items.map(item => `
     <tr>
-      <td style="padding:4px 0;border-bottom:1px dashed #e5e5e5;font-size:13px;">${item.name}</td>
-      <td style="padding:4px 0;border-bottom:1px dashed #e5e5e5;text-align:center;font-size:13px;">${item.quantity}</td>
-      <td style="padding:4px 0;border-bottom:1px dashed #e5e5e5;text-align:right;font-size:13px;">${data.symbol} ${item.unitPrice.toFixed(2)}</td>
-      <td style="padding:4px 0;border-bottom:1px dashed #e5e5e5;text-align:right;font-size:13px;font-weight:600;">${data.symbol} ${item.totalPrice.toFixed(2)}</td>
+      <td colspan="4" style="padding:6px 0 2px;font-size:12px;font-weight:700;color:#111;font-family:${mono};text-transform:uppercase;letter-spacing:0.5px;">${item.name}</td>
+    </tr>
+    <tr>
+      <td style="padding:0 0 6px;font-size:11px;color:#555;font-family:${mono};border-bottom:1px dashed #d4d4d4;">${item.quantity} × ${data.symbol} ${item.unitPrice.toFixed(2)}</td>
+      <td colspan="3" style="padding:0 0 6px;font-size:12px;text-align:right;font-weight:700;color:#111;font-family:${mono};border-bottom:1px dashed #d4d4d4;">${data.symbol} ${item.totalPrice.toFixed(2)}</td>
     </tr>
   `).join('');
 
   const tableInfo = data.tableNumber
-    ? `<p style="margin:2px 0;font-size:13px;color:#555;">Mesa: <strong>${data.tableNumber}</strong>${data.tableName ? ` (${data.tableName})` : ''}</p>`
+    ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">MESA</span><span style="color:#111;font-weight:700;">${data.tableNumber}${data.tableName ? ` · ${data.tableName}` : ''}</span></div>`
     : '';
 
   const paymentInfo = data.paymentMethod
-    ? `<p style="margin:2px 0;font-size:13px;color:#555;">Pagamento: <strong>${PAYMENT_LABELS[data.paymentMethod] || data.paymentMethod}</strong></p>`
+    ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">PAGAMENTO</span><span style="color:#111;font-weight:700;text-transform:uppercase;">${PAYMENT_LABELS[data.paymentMethod] || data.paymentMethod}</span></div>`
     : '';
 
   const businessAddressLine = data.businessAddress
-    ? `<p style="margin:2px 0 0;font-size:11px;color:#777;">${data.businessAddress}</p>`
+    ? `<p style="margin:2px 0 0;font-size:10px;color:#666;font-family:${mono};">${data.businessAddress}</p>`
     : '';
 
   const businessNIFLine = data.businessNIF
-    ? `<p style="margin:2px 0 0;font-size:11px;color:#777;">NIF: ${data.businessNIF}</p>`
+    ? `<p style="margin:2px 0 0;font-size:10px;color:#666;font-family:${mono};">NIF: ${data.businessNIF}</p>`
     : '';
 
   const clientNIFLine = data.clientNIF
-    ? `<p style="margin:2px 0;font-size:13px;color:#555;">NIF Cliente: <strong>${data.clientNIF}</strong></p>`
+    ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">NIF CLIENTE</span><span style="color:#111;font-weight:700;">${data.clientNIF}</span></div>`
     : '';
 
   const width = forPDF ? '100%' : '320px';
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=0&data=${encodeURIComponent(LANDING_URL)}`;
+
+  // Decorative serrated edge (top & bottom) using SVG
+  const serratedEdge = (flip = false) => `
+    <svg viewBox="0 0 320 10" preserveAspectRatio="none" style="display:block;width:100%;height:10px;${flip ? 'transform:scaleY(-1);' : ''}">
+      <polygon points="0,0 320,0 320,10 312,2 304,10 296,2 288,10 280,2 272,10 264,2 256,10 248,2 240,10 232,2 224,10 216,2 208,10 200,2 192,10 184,2 176,10 168,2 160,10 152,2 144,10 136,2 128,10 120,2 112,10 104,2 96,10 88,2 80,10 72,2 64,10 56,2 48,10 40,2 32,10 24,2 16,10 8,2 0,10" fill="#ffffff"/>
+    </svg>
+  `;
 
   return `
-    <div style="font-family:'Segoe UI',system-ui,sans-serif;max-width:${width};margin:0 auto;padding:24px;color:#1a1a1a;">
-      <!-- Header -->
-      <div style="text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #1a1a1a;">
-        ${data.businessLogoUrl ? `<img src="${data.businessLogoUrl}" alt="Logo" style="max-width:80px;max-height:80px;margin:0 auto 8px;display:block;border-radius:8px;object-fit:contain;" />` : ''}
-        <h1 style="margin:0;font-size:20px;font-weight:800;letter-spacing:1px;">${data.businessName}</h1>
-        ${businessAddressLine}
-        ${businessNIFLine}
-        <p style="margin:4px 0 0;font-size:11px;color:#777;text-transform:uppercase;letter-spacing:2px;">Fatura</p>
-      </div>
-
-      <!-- Invoice Info -->
-      <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed #ccc;">
-        <p style="margin:2px 0;font-size:13px;color:#555;">Nº: <strong>${data.invoiceNumber}</strong></p>
-        <p style="margin:2px 0;font-size:13px;color:#555;">Data: <strong>${data.date}</strong> às <strong>${data.time}</strong></p>
-        ${tableInfo}
-        ${paymentInfo}
-        ${clientNIFLine}
-      </div>
-
-      <!-- Items Table -->
-      <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
-        <thead>
-          <tr style="border-bottom:2px solid #333;">
-            <th style="padding:6px 0;text-align:left;font-size:11px;text-transform:uppercase;color:#777;letter-spacing:1px;">Item</th>
-            <th style="padding:6px 0;text-align:center;font-size:11px;text-transform:uppercase;color:#777;letter-spacing:1px;">Qtd</th>
-            <th style="padding:6px 0;text-align:right;font-size:11px;text-transform:uppercase;color:#777;letter-spacing:1px;">Preço</th>
-            <th style="padding:6px 0;text-align:right;font-size:11px;text-transform:uppercase;color:#777;letter-spacing:1px;">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${itemRows}
-        </tbody>
-      </table>
-
-      <!-- Totals -->
-      <div style="border-top:2px solid #333;padding-top:10px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
-          <span style="color:#555;">Subtotal</span>
-          <span>${data.symbol} ${data.subtotal.toFixed(2)}</span>
+    <div style="max-width:${width};margin:0 auto;background:#ffffff;">
+      ${serratedEdge(true)}
+      <div style="padding:18px 22px 22px;color:#111;background:#ffffff;">
+        <!-- Header -->
+        <div style="text-align:center;margin-bottom:14px;">
+          ${data.businessLogoUrl ? `<img src="${data.businessLogoUrl}" alt="Logo" style="max-width:64px;max-height:64px;margin:0 auto 8px;display:block;border-radius:6px;object-fit:contain;" />` : ''}
+          <h1 style="margin:0;font-size:18px;font-weight:900;letter-spacing:2px;font-family:${mono};text-transform:uppercase;">${data.businessName}</h1>
+          ${businessAddressLine}
+          ${businessNIFLine}
         </div>
-        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-top:6px;padding-top:6px;border-top:1px dashed #ccc;">
-          <span>TOTAL</span>
-          <span>${data.symbol} ${data.total.toFixed(2)}</span>
+
+        <div style="text-align:center;margin:10px 0;">
+          <span style="display:inline-block;padding:4px 14px;border:1.5px solid #111;font-size:10px;font-weight:800;letter-spacing:3px;font-family:${mono};">RECIBO DE VENDA</span>
+        </div>
+
+        <!-- Invoice Info -->
+        <div style="margin:12px 0;padding:10px 0;border-top:1px dashed #999;border-bottom:1px dashed #999;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">Nº</span><span style="color:#111;font-weight:700;">${data.invoiceNumber}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">DATA</span><span style="color:#111;font-weight:700;">${data.date} ${data.time}</span></div>
+          ${tableInfo}
+          ${paymentInfo}
+          ${clientNIFLine}
+        </div>
+
+        <!-- Items -->
+        <table style="width:100%;border-collapse:collapse;margin-bottom:6px;">
+          <thead>
+            <tr>
+              <th colspan="4" style="padding:0 0 6px;text-align:left;font-size:10px;text-transform:uppercase;color:#777;letter-spacing:2px;font-family:${mono};border-bottom:2px solid #111;">Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemRows}
+          </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-family:${mono};margin-bottom:4px;color:#555;">
+            <span>SUBTOTAL</span>
+            <span>${data.symbol} ${data.subtotal.toFixed(2)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:10px 12px;background:#111;color:#fff;font-family:${mono};">
+            <span style="font-size:13px;font-weight:800;letter-spacing:2px;">TOTAL</span>
+            <span style="font-size:18px;font-weight:900;">${data.symbol} ${data.total.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <!-- QR + Footer -->
+        <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #999;text-align:center;">
+          <img src="${qrUrl}" alt="QR Code" style="width:110px;height:110px;display:block;margin:0 auto 6px;" crossorigin="anonymous" />
+          <p style="margin:0;font-size:10px;color:#666;font-family:${mono};letter-spacing:1px;">ESCANEIE PARA CONHECER</p>
+          <p style="margin:2px 0 0;font-size:11px;color:#111;font-family:${mono};font-weight:700;">lumeig.lovable.app</p>
+        </div>
+
+        <div style="text-align:center;margin-top:14px;">
+          <p style="margin:0;font-size:11px;color:#444;font-family:${mono};letter-spacing:1px;">★ OBRIGADO PELA PREFERÊNCIA ★</p>
+          <p style="margin:6px 0 0;font-size:9px;color:#aaa;font-family:${mono};letter-spacing:2px;">POWERED BY LUME</p>
         </div>
       </div>
-
-      <!-- Footer -->
-      <div style="text-align:center;margin-top:20px;padding-top:12px;border-top:1px dashed #ccc;">
-        <p style="margin:0;font-size:12px;color:#999;">Obrigado pela preferência!</p>
-        <p style="margin:4px 0 0;font-size:10px;color:#bbb;">Powered by Lume</p>
-      </div>
+      ${serratedEdge(false)}
     </div>
   `;
 }
