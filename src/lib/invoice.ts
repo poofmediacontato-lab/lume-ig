@@ -83,7 +83,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
   return `
     <div style="max-width:${width};margin:0 auto;background:#ffffff;">
       ${serratedEdge(true)}
-      <div style="padding:18px 22px 22px;color:#111;background:#ffffff;">
+      <div style="padding:${pad};color:#111;background:#ffffff;">
         <!-- Header -->
         <div style="text-align:center;margin-bottom:14px;">
           ${data.businessLogoUrl ? `<img src="${data.businessLogoUrl}" alt="Logo" style="max-width:64px;max-height:64px;margin:0 auto 8px;display:block;border-radius:6px;object-fit:contain;" />` : ''}
