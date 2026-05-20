@@ -25,6 +25,7 @@ export interface InvoiceData {
   paymentMethod?: string;
   currency: string;
   symbol: string;
+  isPreview?: boolean;
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
