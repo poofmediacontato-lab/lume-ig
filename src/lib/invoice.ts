@@ -243,11 +243,11 @@ export function downloadInvoicePDF(data: InvoiceData): void {
           transform-origin: top center;
           transition: transform .15s ease;
         }
-        /* Folha A4 simulada: 210mm x 297mm com margem interna automática */
+        /* Folha POS 80mm simulada */
         .sheet {
-          width: 210mm;
-          min-height: 297mm;
-          padding: 18mm 16mm;
+          width: 80mm;
+          min-height: auto;
+          padding: 0;
           background: var(--paper);
           color: var(--ink);
           box-shadow: 0 4px 18px rgba(0,0,0,0.08);
@@ -264,10 +264,10 @@ export function downloadInvoicePDF(data: InvoiceData): void {
         thead { display: table-header-group; }
         tfoot { display: table-footer-group; }
 
-        /* ===== Impressão ===== */
+        /* ===== Impressão POS ===== */
         @page {
-          size: A4;
-          margin: 16mm;
+          size: 80mm auto;
+          margin: 0;
         }
         @media print {
           html, body { background: #fff; }
