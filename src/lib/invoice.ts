@@ -159,10 +159,10 @@ export function printInvoice(data: InvoiceData): void {
       <title>Fatura ${data.invoiceNumber}</title>
       <style>
         @media print {
-          body { margin: 0; padding: 0; }
-          @page { size: 80mm auto; margin: 2mm; }
+          html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          @page { size: 80mm auto; margin: 0; }
         }
-        body { margin: 0; padding: 0; background: #fff; }
+        html, body { margin: 0; padding: 0; background: #fff; font-family: 'SF Mono','Menlo','Consolas','Courier New',monospace; }
       </style>
     </head>
     <body>${html}</body>
