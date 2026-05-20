@@ -131,15 +131,15 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
         </div>
 
         <!-- QR + Footer -->
-        <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #999;text-align:center;">
-          <img src="${qrUrl}" alt="QR Code" style="width:110px;height:110px;display:block;margin:0 auto 6px;" />
-          <p style="margin:0;font-size:10px;color:#666;font-family:${mono};letter-spacing:1px;">ESCANEIE PARA CONHECER</p>
-          <p style="margin:2px 0 0;font-size:11px;color:#111;font-family:${mono};font-weight:700;">lumeigastronomica.vercel.app</p>
+        <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #999;text-align:center;">
+          <img src="${qrUrl}" alt="QR Code" style="width:90px;height:90px;display:block;margin:0 auto 4px;" />
+          <p style="margin:0;font-size:9px;color:#666;font-family:${mono};letter-spacing:1px;">ESCANEIE PARA CONHECER</p>
+          <p style="margin:2px 0 0;font-size:10px;color:#111;font-family:${mono};font-weight:700;">lumeigastronomica.vercel.app</p>
         </div>
 
-        <div style="text-align:center;margin-top:14px;">
-          <p style="margin:0;font-size:11px;color:#444;font-family:${mono};letter-spacing:1px;">★ OBRIGADO PELA PREFERÊNCIA ★</p>
-          <p style="margin:6px 0 0;font-size:9px;color:#aaa;font-family:${mono};letter-spacing:2px;">POWERED BY LUME</p>
+        <div style="text-align:center;margin-top:10px;">
+          <p style="margin:0;font-size:10px;color:#444;font-family:${mono};letter-spacing:1px;">★ OBRIGADO PELA PREFERÊNCIA ★</p>
+          <p style="margin:4px 0 0;font-size:8px;color:#aaa;font-family:${mono};letter-spacing:2px;">POWERED BY LUME</p>
         </div>
       </div>
       ${serratedEdge(false)}
