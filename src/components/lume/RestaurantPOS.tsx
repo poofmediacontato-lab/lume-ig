@@ -612,6 +612,17 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                 Cancelar
               </Button>
               <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 border-primary/40 text-primary hover:bg-primary/10"
+                onClick={printPreviewCheck}
+                disabled={currentItems.length === 0}
+                title="Imprimir consulta da mesa para o cliente"
+              >
+                <FileText className="h-4 w-4 mr-1" />
+                Pré-Conta
+              </Button>
+              <Button
                 size="sm"
                 className="flex-[2] bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
                 onClick={() => setShowCheckout(true)}
