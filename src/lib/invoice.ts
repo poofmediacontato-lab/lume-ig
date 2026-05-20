@@ -177,7 +177,7 @@ export function printInvoice(data: InvoiceData): void {
 }
 
 export function downloadInvoicePDF(data: InvoiceData): void {
-  const html = generateInvoiceHTML(data, true);
+  const html = generateInvoiceHTML(data, false);
   const printWindow = window.open('', '_blank', 'width=900,height=1000');
   if (!printWindow) return;
 
