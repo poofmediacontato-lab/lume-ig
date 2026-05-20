@@ -25,6 +25,7 @@ export interface InvoiceData {
   paymentMethod?: string;
   currency: string;
   symbol: string;
+  isPreview?: boolean;
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
@@ -90,7 +91,8 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
         </div>
 
         <div style="text-align:center;margin:10px 0;">
-          <span style="display:inline-block;padding:4px 14px;border:1.5px solid #111;font-size:10px;font-weight:800;letter-spacing:3px;font-family:${mono};">RECIBO DE VENDA</span>
+          <span style="display:inline-block;padding:4px 14px;border:1.5px solid ${data.isPreview ? '#FCA311' : '#111'};color:${data.isPreview ? '#FCA311' : '#111'};font-size:10px;font-weight:800;letter-spacing:3px;font-family:${mono};">${data.isPreview ? 'CONSULTA DA MESA' : 'RECIBO DE VENDA'}</span>
+          ${data.isPreview ? `<p style="margin:6px 0 0;font-size:9px;color:#999;font-family:${mono};letter-spacing:1.5px;">NÃO É DOCUMENTO FISCAL</p>` : ''}
         </div>
 
         <!-- Invoice Info -->

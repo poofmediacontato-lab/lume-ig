@@ -280,6 +280,42 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
     }, 100);
   };
 
+  // Print preview check (consulta da mesa) — does NOT close order
+  const printPreviewCheck = () => {
+    if (!activeOrder || !selectedTable) return;
+    const items = orderItems.filter(i => i.order_id === activeOrder.id && i.status !== 'cancelled');
+    if (items.length === 0) {
+      toast({ title: 'Pedido vazio', description: 'Adicione itens primeiro.', variant: 'destructive' });
+      return;
+    }
+    const now = new Date();
+    const subtotal = items.reduce((s, i) => s + i.total_price, 0);
+    const previewData: InvoiceData = {
+      businessName: config.name || 'Lume',
+      businessAddress: config.address || undefined,
+      businessNIF: config.nif || undefined,
+      businessLogoUrl: config.logoUrl || undefined,
+      invoiceNumber: `CONS-${Date.now().toString().slice(-6)}`,
+      date: now.toLocaleDateString('pt-AO'),
+      time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
+      tableNumber: selectedTable.number,
+      tableName: selectedTable.name || undefined,
+      items: items.map(i => ({
+        name: i.recipe_name,
+        quantity: i.quantity,
+        unitPrice: i.unit_price,
+        totalPrice: i.total_price,
+      })),
+      subtotal,
+      total: subtotal,
+      currency: config.currency,
+      symbol,
+      isPreview: true,
+    };
+    printInvoice(previewData);
+    toast({ title: 'Consulta enviada', description: `Mesa ${selectedTable.number} — pré-conta para o cliente.` });
+  };
+
   // Close order (checkout)
   const closeOrder = async () => {
     if (!activeOrder || !selectedTable) return;
@@ -610,6 +646,17 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                 onClick={cancelOrder}
               >
                 Cancelar
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 border-primary/40 text-primary hover:bg-primary/10"
+                onClick={printPreviewCheck}
+                disabled={currentItems.length === 0}
+                title="Imprimir consulta da mesa para o cliente"
+              >
+                <FileText className="h-4 w-4 mr-1" />
+                Pré-Conta
               </Button>
               <Button
                 size="sm"
