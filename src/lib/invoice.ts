@@ -68,12 +68,14 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
     ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">NIF CLIENTE</span><span style="color:#111;font-weight:700;">${data.clientNIF}</span></div>`
     : '';
 
-  const width = forPDF ? '100%' : '320px';
+  // POS thermal printer: 80mm paper, ~72mm printable width
+  const width = forPDF ? '100%' : '72mm';
+  const pad = forPDF ? '18px 22px 22px' : '6mm 4mm 8mm';
   const qrUrl = qrLandingImg;
 
   // Decorative serrated edge (top & bottom) using SVG
   const serratedEdge = (flip = false) => `
-    <svg viewBox="0 0 320 10" preserveAspectRatio="none" style="display:block;width:100%;height:10px;${flip ? 'transform:scaleY(-1);' : ''}">
+    <svg viewBox="0 0 320 10" preserveAspectRatio="none" style="display:block;width:100%;height:8px;${flip ? 'transform:scaleY(-1);' : ''}">
       <polygon points="0,0 320,0 320,10 312,2 304,10 296,2 288,10 280,2 272,10 264,2 256,10 248,2 240,10 232,2 224,10 216,2 208,10 200,2 192,10 184,2 176,10 168,2 160,10 152,2 144,10 136,2 128,10 120,2 112,10 104,2 96,10 88,2 80,10 72,2 64,10 56,2 48,10 40,2 32,10 24,2 16,10 8,2 0,10" fill="#ffffff"/>
     </svg>
   `;
@@ -81,7 +83,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
   return `
     <div style="max-width:${width};margin:0 auto;background:#ffffff;">
       ${serratedEdge(true)}
-      <div style="padding:18px 22px 22px;color:#111;background:#ffffff;">
+      <div style="padding:${pad};color:#111;background:#ffffff;">
         <!-- Header -->
         <div style="text-align:center;margin-bottom:14px;">
           ${data.businessLogoUrl ? `<img src="${data.businessLogoUrl}" alt="Logo" style="max-width:64px;max-height:64px;margin:0 auto 8px;display:block;border-radius:6px;object-fit:contain;" />` : ''}
@@ -129,15 +131,15 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
         </div>
 
         <!-- QR + Footer -->
-        <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #999;text-align:center;">
-          <img src="${qrUrl}" alt="QR Code" style="width:110px;height:110px;display:block;margin:0 auto 6px;" />
-          <p style="margin:0;font-size:10px;color:#666;font-family:${mono};letter-spacing:1px;">ESCANEIE PARA CONHECER</p>
-          <p style="margin:2px 0 0;font-size:11px;color:#111;font-family:${mono};font-weight:700;">lumeigastronomica.vercel.app</p>
+        <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #999;text-align:center;">
+          <img src="${qrUrl}" alt="QR Code" style="width:90px;height:90px;display:block;margin:0 auto 4px;" />
+          <p style="margin:0;font-size:9px;color:#666;font-family:${mono};letter-spacing:1px;">ESCANEIE PARA CONHECER</p>
+          <p style="margin:2px 0 0;font-size:10px;color:#111;font-family:${mono};font-weight:700;">lumeigastronomica.vercel.app</p>
         </div>
 
-        <div style="text-align:center;margin-top:14px;">
-          <p style="margin:0;font-size:11px;color:#444;font-family:${mono};letter-spacing:1px;">★ OBRIGADO PELA PREFERÊNCIA ★</p>
-          <p style="margin:6px 0 0;font-size:9px;color:#aaa;font-family:${mono};letter-spacing:2px;">POWERED BY LUME</p>
+        <div style="text-align:center;margin-top:10px;">
+          <p style="margin:0;font-size:10px;color:#444;font-family:${mono};letter-spacing:1px;">★ OBRIGADO PELA PREFERÊNCIA ★</p>
+          <p style="margin:4px 0 0;font-size:8px;color:#aaa;font-family:${mono};letter-spacing:2px;">POWERED BY LUME</p>
         </div>
       </div>
       ${serratedEdge(false)}
@@ -157,10 +159,10 @@ export function printInvoice(data: InvoiceData): void {
       <title>Fatura ${data.invoiceNumber}</title>
       <style>
         @media print {
-          body { margin: 0; padding: 0; }
-          @page { size: 80mm auto; margin: 2mm; }
+          html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          @page { size: 80mm auto; margin: 0; }
         }
-        body { margin: 0; padding: 0; background: #fff; }
+        html, body { margin: 0; padding: 0; background: #fff; font-family: 'SF Mono','Menlo','Consolas','Courier New',monospace; }
       </style>
     </head>
     <body>${html}</body>
@@ -175,7 +177,7 @@ export function printInvoice(data: InvoiceData): void {
 }
 
 export function downloadInvoicePDF(data: InvoiceData): void {
-  const html = generateInvoiceHTML(data, true);
+  const html = generateInvoiceHTML(data, false);
   const printWindow = window.open('', '_blank', 'width=900,height=1000');
   if (!printWindow) return;
 
@@ -241,11 +243,11 @@ export function downloadInvoicePDF(data: InvoiceData): void {
           transform-origin: top center;
           transition: transform .15s ease;
         }
-        /* Folha A4 simulada: 210mm x 297mm com margem interna automática */
+        /* Folha POS 80mm simulada */
         .sheet {
-          width: 210mm;
-          min-height: 297mm;
-          padding: 18mm 16mm;
+          width: 80mm;
+          min-height: auto;
+          padding: 0;
           background: var(--paper);
           color: var(--ink);
           box-shadow: 0 4px 18px rgba(0,0,0,0.08);
@@ -262,10 +264,10 @@ export function downloadInvoicePDF(data: InvoiceData): void {
         thead { display: table-header-group; }
         tfoot { display: table-footer-group; }
 
-        /* ===== Impressão ===== */
+        /* ===== Impressão POS ===== */
         @page {
-          size: A4;
-          margin: 16mm;
+          size: 80mm auto;
+          margin: 0;
         }
         @media print {
           html, body { background: #fff; }
