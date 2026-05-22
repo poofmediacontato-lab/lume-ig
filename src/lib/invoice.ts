@@ -1,5 +1,6 @@
 // Invoice generation utilities for POS receipt printing and PDF export
 import qrLandingImg from '@/assets/qr-landing.png';
+import { getPosConfig } from '@/lib/posConfig';
 
 export interface InvoiceItem {
   name: string;
@@ -68,10 +69,15 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
     ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">NIF CLIENTE</span><span style="color:#111;font-weight:700;">${data.clientNIF}</span></div>`
     : '';
 
-  // POS thermal printer: 80mm paper, ~72mm printable width
-  const width = forPDF ? '100%' : '72mm';
-  const pad = forPDF ? '18px 22px 22px' : '6mm 4mm 8mm';
+  // Config persistido (por dispositivo ou por loja)
+  const pos = getPosConfig();
+  const width = forPDF ? '100%' : `${pos.paperWidthMm}mm`;
+  const pad = forPDF
+    ? '18px 22px 22px'
+    : `${pos.paddingTopMm}mm ${pos.paddingRightMm}mm ${pos.paddingBottomMm}mm ${pos.paddingLeftMm}mm`;
   const qrUrl = qrLandingImg;
+  const qrSize = pos.qrSizePx;
+  const showQr = pos.showQr;
 
   // Decorative serrated edge (top & bottom) using SVG
   const serratedEdge = (flip = false) => `
@@ -131,11 +137,11 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
         </div>
 
         <!-- QR + Footer -->
-        <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #999;text-align:center;">
-          <img src="${qrUrl}" alt="QR Code" style="width:90px;height:90px;display:block;margin:0 auto 4px;" />
+        ${showQr ? `<div style="margin-top:14px;padding-top:10px;border-top:1px dashed #999;text-align:center;">
+          <img src="${qrUrl}" alt="QR Code" style="width:${qrSize}px;height:${qrSize}px;display:block;margin:0 auto 4px;" />
           <p style="margin:0;font-size:9px;color:#666;font-family:${mono};letter-spacing:1px;">ESCANEIE PARA CONHECER</p>
           <p style="margin:2px 0 0;font-size:10px;color:#111;font-family:${mono};font-weight:700;">lumeigastronomica.vercel.app</p>
-        </div>
+        </div>` : ''}
 
         <div style="text-align:center;margin-top:10px;">
           <p style="margin:0;font-size:10px;color:#444;font-family:${mono};letter-spacing:1px;">★ OBRIGADO PELA PREFERÊNCIA ★</p>
