@@ -155,6 +155,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
 
 export function printInvoice(data: InvoiceData): void {
   const html = generateInvoiceHTML(data, false);
+  const pos = getPosConfig();
   const printWindow = window.open('', '_blank', 'width=400,height=600');
   if (!printWindow) return;
 
@@ -166,7 +167,7 @@ export function printInvoice(data: InvoiceData): void {
       <style>
         @media print {
           html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          @page { size: 80mm auto; margin: 0; }
+          @page { size: ${pos.pageWidthMm}mm auto; margin: 0; }
         }
         html, body { margin: 0; padding: 0; background: #fff; font-family: 'SF Mono','Menlo','Consolas','Courier New',monospace; }
       </style>
