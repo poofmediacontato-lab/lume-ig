@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Download, X, Smartphone, Monitor, Share, Plus, Check } from 'lucide-react';
-import { usePWA } from '@/hooks/usePWA';
+import { Download, X, Smartphone, Monitor, Share, Plus, ExternalLink } from 'lucide-react';
+import { usePWA, isInIframe } from '@/hooks/usePWA';
 import { useToast } from '@/hooks/use-toast';
+
+const PUBLISHED_URL = 'https://lumeig.lovable.app';
 
 type Platform = 'ios' | 'android' | 'desktop-chromium' | 'desktop-safari' | 'desktop-firefox' | 'other';
 
@@ -45,6 +47,16 @@ const InstallAppButton: React.FC = () => {
   const Icon = isMobile ? Smartphone : Monitor;
 
   const handleClick = async () => {
+    // Dentro do editor/preview (iframe) o navegador NUNCA dispara o prompt de instalação.
+    // Abrimos a versão publicada numa nova aba, onde a instalação funciona com 1 clique.
+    if (isInIframe) {
+      window.open(PUBLISHED_URL, '_blank', 'noopener,noreferrer');
+      toast({
+        title: 'Abra a versão publicada',
+        description: 'A instalação só funciona fora do editor. Abrimos numa nova aba — clique em "Instalar app" lá.',
+      });
+      return;
+    }
     if (isInstallable) {
       const ok = await installApp();
       if (ok) {
@@ -72,8 +84,8 @@ const InstallAppButton: React.FC = () => {
           aria-label="Instalar aplicação Lume"
         >
           <Download size={18} />
-          <span className="hidden sm:inline">Instalar app</span>
-          <Icon size={16} className="opacity-80" />
+          <span className="hidden sm:inline">{isInIframe ? 'Abrir para instalar' : 'Instalar app'}</span>
+          {isInIframe ? <ExternalLink size={16} className="opacity-80" /> : <Icon size={16} className="opacity-80" />}
         </button>
         <button
           onClick={dismiss}
