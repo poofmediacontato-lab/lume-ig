@@ -47,6 +47,16 @@ const InstallAppButton: React.FC = () => {
   const Icon = isMobile ? Smartphone : Monitor;
 
   const handleClick = async () => {
+    // Dentro do editor/preview (iframe) o navegador NUNCA dispara o prompt de instalação.
+    // Abrimos a versão publicada numa nova aba, onde a instalação funciona com 1 clique.
+    if (isInIframe) {
+      window.open(PUBLISHED_URL, '_blank', 'noopener,noreferrer');
+      toast({
+        title: 'Abra a versão publicada',
+        description: 'A instalação só funciona fora do editor. Abrimos numa nova aba — clique em "Instalar app" lá.',
+      });
+      return;
+    }
     if (isInstallable) {
       const ok = await installApp();
       if (ok) {
