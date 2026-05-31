@@ -87,6 +87,10 @@ const InstallAppButton: React.FC = () => {
           <span className="hidden sm:inline">Instalar app</span>
           <Icon size={16} className="opacity-80" />
         </button>
+          <Download size={18} />
+          <span className="hidden sm:inline">{isInIframe ? 'Abrir para instalar' : 'Instalar app'}</span>
+          {isInIframe ? <ExternalLink size={16} className="opacity-80" /> : <Icon size={16} className="opacity-80" />}
+        </button>
         <button
           onClick={dismiss}
           className="w-8 h-8 rounded-full bg-background border border-border text-muted-foreground hover:text-foreground flex items-center justify-center shadow"
