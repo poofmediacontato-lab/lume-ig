@@ -84,10 +84,6 @@ const InstallAppButton: React.FC = () => {
           aria-label="Instalar aplicação Lume"
         >
           <Download size={18} />
-          <span className="hidden sm:inline">Instalar app</span>
-          <Icon size={16} className="opacity-80" />
-        </button>
-          <Download size={18} />
           <span className="hidden sm:inline">{isInIframe ? 'Abrir para instalar' : 'Instalar app'}</span>
           {isInIframe ? <ExternalLink size={16} className="opacity-80" /> : <Icon size={16} className="opacity-80" />}
         </button>
