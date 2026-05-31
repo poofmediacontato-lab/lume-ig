@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Download, X, Smartphone, Monitor, Share, Plus, Check } from 'lucide-react';
-import { usePWA } from '@/hooks/usePWA';
+import { Download, X, Smartphone, Monitor, Share, Plus, ExternalLink } from 'lucide-react';
+import { usePWA, isInIframe } from '@/hooks/usePWA';
 import { useToast } from '@/hooks/use-toast';
+
+const PUBLISHED_URL = 'https://lumeig.lovable.app';
 
 type Platform = 'ios' | 'android' | 'desktop-chromium' | 'desktop-safari' | 'desktop-firefox' | 'other';
 
