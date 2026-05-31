@@ -10,6 +10,7 @@ import Landing from "./pages/Landing";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
+import InstallAppButton from "@/components/lume/InstallAppButton";
 
 const queryClient = new QueryClient();
 
@@ -60,6 +61,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <InstallAppButton />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
