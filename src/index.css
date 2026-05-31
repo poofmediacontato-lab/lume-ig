@@ -7,7 +7,7 @@
 @layer base {
   :root {
     /* Palette: #FFFFFF, #E5E5E5, #FCA311, #14213D, #000000 */
-    --background: 0 0% 100%;
+    --background: 40 33% 97%;
     --foreground: 220 44% 16%;
 
     --card: 0 0% 100%;
