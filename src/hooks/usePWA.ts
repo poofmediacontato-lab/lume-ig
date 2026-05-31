@@ -5,52 +5,72 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+// Capture the event even if it fires before any component mounts
+let cachedPrompt: BeforeInstallPromptEvent | null = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    cachedPrompt = e as BeforeInstallPromptEvent;
+    window.dispatchEvent(new CustomEvent('lume:installable'));
+  });
+  window.addEventListener('appinstalled', () => {
+    cachedPrompt = null;
+  });
+}
+
+export const isInIframe = (() => {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+})();
+
 export const usePWA = () => {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstallable, setIsInstallable] = useState(false);
+  const [isInstallable, setIsInstallable] = useState<boolean>(!!cachedPrompt);
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Check if already installed
+    if (typeof window === 'undefined') return;
     if (window.matchMedia('(display-mode: standalone)').matches) {
       setIsInstalled(true);
       return;
     }
 
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setIsInstallable(true);
-    };
+    const sync = () => setIsInstallable(!!cachedPrompt);
+    sync();
 
+    const handleInstallable = () => setIsInstallable(true);
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setIsInstallable(false);
-      setDeferredPrompt(null);
+      cachedPrompt = null;
     };
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('lume:installable', handleInstallable);
     window.addEventListener('appinstalled', handleAppInstalled);
-
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('lume:installable', handleInstallable);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, []);
 
   const installApp = async () => {
-    if (!deferredPrompt) return false;
-
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    
-    if (outcome === 'accepted') {
-      setIsInstallable(false);
-      setDeferredPrompt(null);
-      return true;
+    if (!cachedPrompt) return false;
+    try {
+      await cachedPrompt.prompt();
+      const { outcome } = await cachedPrompt.userChoice;
+      if (outcome === 'accepted') {
+        cachedPrompt = null;
+        setIsInstallable(false);
+        return true;
+      }
+    } catch {
+      return false;
     }
     return false;
   };
 
-  return { isInstallable, isInstalled, installApp };
+  return { isInstallable, isInstalled, installApp, isInIframe };
 };
