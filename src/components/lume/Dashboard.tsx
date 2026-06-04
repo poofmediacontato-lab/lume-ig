@@ -27,10 +27,23 @@ interface DashboardProps {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSale }) => {
-  const totalRevenue = sales.reduce((acc, s) => acc + s.totalRevenue, 0);
-  const totalProfit = sales.reduce((acc, s) => acc + s.profit, 0);
-  const avgMargin = sales.length > 0 ? (totalProfit / totalRevenue) * 100 : 0;
-  const progressToGoal = Math.min((totalProfit / config.monthlyGoal) * 100, 100);
+  // Filtra vendas do mês corrente (Restaurante + Venda Rápida partilham o mesmo array `sales`)
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+  const monthlySales = React.useMemo(
+    () => sales.filter((s) => {
+      const d = new Date(s.timestamp);
+      return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    }),
+    [sales, currentMonth, currentYear]
+  );
+
+  const totalRevenue = monthlySales.reduce((acc, s) => acc + s.totalRevenue, 0);
+  const totalProfit = monthlySales.reduce((acc, s) => acc + s.profit, 0);
+  const avgMargin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
+  const monthlyGoal = Number(config.monthlyGoal) || 0;
+  const progressToGoal = monthlyGoal > 0 ? Math.min((totalProfit / monthlyGoal) * 100, 100) : 0;
 
   const chartData = recipes
     .map(r => ({
