@@ -31,6 +31,14 @@ const unregisterAppServiceWorker = async () => {
   );
 };
 
+const addManifestLink = () => {
+  if (document.querySelector('link[rel="manifest"]')) return;
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = '/manifest.webmanifest';
+  document.head.appendChild(link);
+};
+
 export const registerPWA = async () => {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
@@ -44,6 +52,8 @@ export const registerPWA = async () => {
     await unregisterAppServiceWorker();
     return;
   }
+
+  addManifestLink();
 
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(APP_SW_PATH).catch(() => undefined);
