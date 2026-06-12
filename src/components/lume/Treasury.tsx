@@ -128,7 +128,7 @@ const Treasury: React.FC<TreasuryProps> = ({ sales, recipes, config }) => {
                         <p className="text-xs text-muted-foreground">{new Date(sale.timestamp).toLocaleDateString('pt-BR')} · {sale.paymentMethod || 'Pagamento não informado'}</p>
                       </td>
                       <td className="p-4 text-right font-semibold">{money(sale.totalRevenue)}</td>
-                      <td className="p-4 text-right font-bold text-emerald-500">{money(sale.profit)}</td>
+                      <td className="p-4 text-right font-bold text-primary">{money(sale.profit)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -172,7 +172,7 @@ const Treasury: React.FC<TreasuryProps> = ({ sales, recipes, config }) => {
 const TreasuryCard = ({ title, value, icon: Icon, tone }: { title: string; value: string; icon: React.ElementType; tone?: 'profit' | 'muted' }) => (
   <div className="glass p-6 rounded-2xl border border-border/50">
     <div className="flex items-center justify-between mb-4">
-      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${tone === 'profit' ? 'bg-emerald-500/10 text-emerald-500' : tone === 'muted' ? 'bg-secondary text-muted-foreground' : 'bg-primary/10 text-primary'}`}>
+      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${tone === 'profit' ? 'bg-primary/10 text-primary' : tone === 'muted' ? 'bg-secondary text-muted-foreground' : 'bg-primary/10 text-primary'}`}>
         <Icon size={22} />
       </div>
     </div>
