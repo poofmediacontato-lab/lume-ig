@@ -4,6 +4,7 @@ import {
   BookOpen, 
   Package, 
   History,
+  Landmark,
   Truck, 
   Settings, 
   Cloud,
@@ -34,6 +35,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
     { id: 'recipes', icon: BookOpen, label: 'Fichas Técnicas' },
     { id: 'inventory', icon: Package, label: 'Estoque' },
     { id: 'sales', icon: History, label: 'Vendas' },
+    { id: 'treasury', icon: Landmark, label: 'Tesouraria' },
     { id: 'operations', icon: Truck, label: 'Operações' },
     { id: 'settings', icon: Settings, label: 'Configurações' },
   ];
