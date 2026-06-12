@@ -59,8 +59,8 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            urlPattern: ({ request, url }) =>
-              url.origin === self.location.origin && ["script", "style", "worker", "font", "image"].includes(request.destination),
+            urlPattern: ({ request, sameOrigin }) =>
+              sameOrigin && ["script", "style", "worker", "font", "image"].includes(request.destination),
             handler: "CacheFirst",
             options: {
               cacheName: "lume-assets",
