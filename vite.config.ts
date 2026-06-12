@@ -15,13 +15,17 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
+      injectRegister: null,
       includeAssets: ["favicon.png", "icon-192.png", "icon-512.png"],
+      devOptions: {
+        enabled: false,
+      },
       manifest: {
         name: "Lume - Inteligência Gastronômica",
         short_name: "Lume",
         description: "Plataforma de gestão de custos, precificação e inteligência operacional para negócios de alimentação.",
         theme_color: "#f59e0b",
-        background_color: "#0a0a0a",
+        background_color: "#ffffff",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
@@ -41,6 +45,26 @@ export default defineConfig(({ mode }) => ({
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",
+          },
+        ],
+      },
+      workbox: {
+        navigateFallbackDenylist: [/^\/\~oauth/],
+        runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "lume-pages",
+            },
+          },
+          {
+            urlPattern: ({ request, sameOrigin }) =>
+              sameOrigin && ["script", "style", "worker", "font", "image"].includes(request.destination),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "lume-assets",
+            },
           },
         ],
       },

@@ -88,4 +88,4 @@ export interface BusinessConfig {
   currency: 'BRL' | 'AOA' | 'MZN';
 }
 
-export type TabType = 'dashboard' | 'recipes' | 'inventory' | 'sales' | 'operations' | 'settings';
+export type TabType = 'dashboard' | 'recipes' | 'inventory' | 'sales' | 'treasury' | 'operations' | 'settings';

@@ -50,7 +50,10 @@ const InstallAppButton: React.FC = () => {
     // Dentro do editor/preview (iframe) o navegador NUNCA dispara o prompt de instalação.
     // Abrimos a versão publicada numa nova aba, onde a instalação funciona com 1 clique.
     if (isInIframe) {
-      window.open(PUBLISHED_URL, '_blank', 'noopener,noreferrer');
+      const publishedWindow = window.open(PUBLISHED_URL, '_blank', 'noopener,noreferrer');
+      if (!publishedWindow) {
+        window.location.href = PUBLISHED_URL;
+      }
       toast({
         title: 'Abra a versão publicada',
         description: 'A instalação só funciona fora do editor. Abrimos numa nova aba — clique em "Instalar app" lá.',
@@ -78,15 +81,30 @@ const InstallAppButton: React.FC = () => {
   return (
     <>
       <div className="fixed z-[90] bottom-20 right-4 md:bottom-6 md:right-6 flex items-center gap-2">
-        <button
-          onClick={handleClick}
-          className="flex items-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground font-semibold shadow-xl shadow-primary/30 hover:scale-105 active:scale-95 transition-transform"
-          aria-label="Instalar aplicação Lume"
-        >
-          <Download size={18} />
-          <span className="hidden sm:inline">{isInIframe ? 'Abrir para instalar' : 'Instalar app'}</span>
-          {isInIframe ? <ExternalLink size={16} className="opacity-80" /> : <Icon size={16} className="opacity-80" />}
-        </button>
+        {isInIframe ? (
+          <a
+            href={PUBLISHED_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => toast({ title: 'Versão publicada', description: 'Na nova aba, clique em "Instalar app" para instalar o Lume.' })}
+            className="flex items-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground font-semibold shadow-xl shadow-primary/30 hover:scale-105 active:scale-95 transition-transform"
+            aria-label="Abrir Lume publicado para instalar"
+          >
+            <Download size={18} />
+            <span className="hidden sm:inline">Abrir para instalar</span>
+            <ExternalLink size={16} className="opacity-80" />
+          </a>
+        ) : (
+          <button
+            onClick={handleClick}
+            className="flex items-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground font-semibold shadow-xl shadow-primary/30 hover:scale-105 active:scale-95 transition-transform"
+            aria-label="Instalar aplicação Lume"
+          >
+            <Download size={18} />
+            <span className="hidden sm:inline">Instalar app</span>
+            <Icon size={16} className="opacity-80" />
+          </button>
+        )}
         <button
           onClick={dismiss}
           className="w-8 h-8 rounded-full bg-background border border-border text-muted-foreground hover:text-foreground flex items-center justify-center shadow"

@@ -8,6 +8,7 @@ import POSSystem from '@/components/lume/POSSystem';
 import RestaurantPOS from '@/components/lume/RestaurantPOS';
 import Operations from '@/components/lume/Operations';
 import Settings from '@/components/lume/Settings';
+import Treasury from '@/components/lume/Treasury';
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
 import { Recipe, Ingredient, Sale, BusinessConfig, ShoppingItem, TabType, WasteRecord } from '@/types';
 import { generateInvoiceNumber } from '@/lib/invoice';
@@ -301,6 +302,13 @@ const Index: React.FC = () => {
           wasteRecords={wasteRecords}
           setWasteRecords={setWasteRecords}
           setIngredients={setIngredients}
+        />
+      )}
+      {activeTab === 'treasury' && (
+        <Treasury
+          sales={sales}
+          recipes={recipes}
+          config={config}
         />
       )}
       {activeTab === 'settings' && (
