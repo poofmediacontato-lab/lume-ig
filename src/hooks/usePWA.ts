@@ -33,7 +33,12 @@ export const usePWA = () => {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (window.matchMedia('(display-mode: standalone)').matches) {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+    if (isStandalone) {
       setIsInstalled(true);
       return;
     }
@@ -57,6 +62,7 @@ export const usePWA = () => {
   }, []);
 
   const installApp = async () => {
+    if (isInIframe) return false;
     if (!cachedPrompt) return false;
     try {
       await cachedPrompt.prompt();
