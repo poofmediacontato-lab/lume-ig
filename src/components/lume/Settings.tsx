@@ -280,6 +280,40 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
             />
           </div>
 
+          {/* Lume Brand Logo Download */}
+          <div className="space-y-3">
+            <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
+              <ImageIcon size={14} /> Logotipo Lume
+            </label>
+            <p className="text-xs text-muted-foreground ml-1">
+              Transfere o logotipo oficial do Lume em PNG com cantos arredondados.
+            </p>
+            <div className="rounded-2xl border border-border bg-secondary/50 p-5 flex items-center gap-5">
+              <img
+                src={lumeLogo}
+                alt="Logo Lume"
+                className="w-24 h-24 rounded-2xl object-cover shadow-lg border border-border"
+              />
+              <div className="flex flex-col gap-2 min-w-0 flex-1">
+                <div className="flex items-center gap-2 text-sm">
+                  <CheckCircle2 size={14} className="text-primary" />
+                  <span className="font-semibold">Lume · PNG 512×512</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Imagem com fundo transparente e bordas curvas.
+                </p>
+                <button
+                  type="button"
+                  onClick={downloadLumeLogo}
+                  className="self-start mt-1 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-xl px-4 py-2 text-sm font-semibold hover:opacity-90 transition-all active:scale-95 shadow-md"
+                >
+                  <Download size={14} /> Transferir Logo
+                </button>
+              </div>
+            </div>
+          </div>
+
+
           <div className="space-y-2">
             <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
               <Smartphone size={14} /> Nome do Negócio
