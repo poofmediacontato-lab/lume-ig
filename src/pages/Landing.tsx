@@ -15,6 +15,13 @@ const Landing: React.FC = () => {
   const [contactForm, setContactForm] = useState({ name: '', email: '', whatsapp: '', message: '' });
   const [sending, setSending] = useState(false);
 
+  const celebrateSignup = () => {
+    toast.success('🎉 Parabéns por escolher o Lume!', {
+      description: 'Estamos felizes em ter você. Vamos transformar a gestão do seu negócio juntos.',
+      duration: 5000,
+    });
+  };
+
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactForm.name || !contactForm.email || !contactForm.message) {
