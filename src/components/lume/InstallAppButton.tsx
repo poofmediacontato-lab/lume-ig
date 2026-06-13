@@ -20,25 +20,22 @@ function detectPlatform(): Platform {
   return 'other';
 }
 
-const DISMISS_KEY = 'lume_install_btn_dismissed_until';
-
 const InstallAppButton: React.FC = () => {
   const { isInstallable, isInstalled, installApp } = usePWA();
   const { toast } = useToast();
   const platform = useMemo(detectPlatform, []);
   const [open, setOpen] = useState(false);
-  const [dismissed, setDismissed] = useState<boolean>(() => {
-    try {
-      const until = Number(localStorage.getItem(DISMISS_KEY) || '0');
-      return Date.now() < until;
-    } catch {
-      return false;
-    }
-  });
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     if (isInstalled) setOpen(false);
   }, [isInstalled]);
+
+  useEffect(() => {
+    if (!isInstalled && isInstallable && !dismissed && !isInIframe) {
+      setOpen(true);
+    }
+  }, [dismissed, isInstallable, isInstalled]);
 
   if (isInstalled) return null;
   if (dismissed) return null;
@@ -71,10 +68,7 @@ const InstallAppButton: React.FC = () => {
   };
 
   const dismiss = () => {
-    try {
-      // Hide for 7 days
-      localStorage.setItem(DISMISS_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
-    } catch {}
+    setOpen(false);
     setDismissed(true);
   };
 
