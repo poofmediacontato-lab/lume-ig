@@ -423,6 +423,7 @@ const Landing: React.FC = () => {
                 </ul>
                 <Link
                   to="/auth"
+                  onClick={celebrateSignup}
                   className={`block text-center font-semibold py-3 rounded-full transition-all duration-200 ${
                     plan.highlighted
                       ? 'bg-[#FCA311] text-[#000000] hover:bg-[#e5940f] shadow-lg shadow-[#FCA311]/30'
