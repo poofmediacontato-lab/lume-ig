@@ -71,7 +71,6 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
             {user.email}
           </div>
         )}
-        {/* Botão de instalar removido — PWA continua disponível via menu nativo do navegador */}
         <button 
           onClick={signOut}
           className="w-full flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-destructive transition-colors"
