@@ -180,6 +180,7 @@ const Landing: React.FC = () => {
             </Link>
             <Link
               to="/auth"
+              onClick={celebrateSignup}
               className="bg-[#FCA311] hover:bg-[#e5940f] text-[#000000] font-semibold text-sm px-5 py-2.5 rounded-full transition-all duration-200 shadow-lg shadow-[#FCA311]/25"
             >
               Começar Grátis
