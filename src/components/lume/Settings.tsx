@@ -13,9 +13,7 @@ import {
   CheckCircle2,
   Printer,
   QrCode,
-  Download,
 } from 'lucide-react';
-import lumeLogo from '@/assets/lume-logo.png';
 import { BusinessConfig } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -59,55 +57,6 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
     const next = { ...posCfg, ...patch };
     setPosCfg(next);
     savePosConfig(next);
-  };
-
-  const downloadLumeLogo = async () => {
-    try {
-      const size = 512;
-      const radius = size * 0.18; // ~rounded-2xl proportion
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = lumeLogo;
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error('Falha ao carregar o logo'));
-      });
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas não suportado');
-      ctx.clearRect(0, 0, size, size);
-      // Rounded rect clip path
-      const r = radius;
-      ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.lineTo(size - r, 0);
-      ctx.quadraticCurveTo(size, 0, size, r);
-      ctx.lineTo(size, size - r);
-      ctx.quadraticCurveTo(size, size, size - r, size);
-      ctx.lineTo(r, size);
-      ctx.quadraticCurveTo(0, size, 0, size - r);
-      ctx.lineTo(0, r);
-      ctx.quadraticCurveTo(0, 0, r, 0);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(img, 0, 0, size, size);
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'lume-logo.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        toast({ title: 'Logo transferido!', description: 'lume-logo.png foi guardado.' });
-      }, 'image/png');
-    } catch (e: any) {
-      toast({ title: 'Erro', description: e.message || 'Não foi possível transferir o logo.', variant: 'destructive' });
-    }
   };
 
   const changeScope = (scope: PosConfigScope) => {
@@ -328,40 +277,6 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
               onChange={handleFileChange}
             />
           </div>
-
-          {/* Lume Brand Logo Download */}
-          <div className="space-y-3">
-            <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
-              <ImageIcon size={14} /> Logotipo Lume
-            </label>
-            <p className="text-xs text-muted-foreground ml-1">
-              Transfere o logotipo oficial do Lume em PNG com cantos arredondados.
-            </p>
-            <div className="rounded-2xl border border-border bg-secondary/50 p-5 flex items-center gap-5">
-              <img
-                src={lumeLogo}
-                alt="Logo Lume"
-                className="w-24 h-24 rounded-2xl object-cover shadow-lg border border-border"
-              />
-              <div className="flex flex-col gap-2 min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-sm">
-                  <CheckCircle2 size={14} className="text-primary" />
-                  <span className="font-semibold">Lume · PNG 512×512</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Imagem com fundo transparente e bordas curvas.
-                </p>
-                <button
-                  type="button"
-                  onClick={downloadLumeLogo}
-                  className="self-start mt-1 inline-flex items-center gap-2 bg-primary text-primary-foreground rounded-xl px-4 py-2 text-sm font-semibold hover:opacity-90 transition-all active:scale-95 shadow-md"
-                >
-                  <Download size={14} /> Transferir Logo
-                </button>
-              </div>
-            </div>
-          </div>
-
 
           <div className="space-y-2">
             <label className="text-xs font-bold text-muted-foreground uppercase ml-1 flex items-center gap-2">
