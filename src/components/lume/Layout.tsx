@@ -75,21 +75,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
             {user.email}
           </div>
         )}
-        {isInstallable && !isInstalled && (
-          <button 
-            onClick={installApp}
-            className="w-full flex items-center gap-3 px-4 py-3 text-primary hover:bg-primary/10 transition-colors rounded-xl"
-          >
-            <Download size={20} />
-            <span>Instalar App</span>
-          </button>
-        )}
-        {isInstalled && (
-          <div className="flex items-center gap-3 px-4 py-3 text-muted-foreground">
-            <Check size={20} className="text-green-500" />
-            <span className="text-sm">App instalado</span>
-          </div>
-        )}
+        {/* Botão de instalar removido — PWA continua disponível via menu nativo do navegador */}
         <button 
           onClick={signOut}
           className="w-full flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-destructive transition-colors"
