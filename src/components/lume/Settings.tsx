@@ -13,7 +13,9 @@ import {
   CheckCircle2,
   Printer,
   QrCode,
+  Download,
 } from 'lucide-react';
+import lumeLogo from '@/assets/lume-logo.png';
 import { BusinessConfig } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
