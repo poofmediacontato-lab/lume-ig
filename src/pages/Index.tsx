@@ -10,6 +10,7 @@ import Operations from '@/components/lume/Operations';
 import Settings from '@/components/lume/Settings';
 import Treasury from '@/components/lume/Treasury';
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
+import InstallAppButton from '@/components/lume/InstallAppButton';
 import { Recipe, Ingredient, Sale, BusinessConfig, ShoppingItem, TabType, WasteRecord } from '@/types';
 import { generateInvoiceNumber } from '@/lib/invoice';
 
@@ -325,6 +326,7 @@ const Index: React.FC = () => {
         currency={config.currency}
         onConfirm={handleConfirmSale}
       />
+      <InstallAppButton />
     </Layout>
   );
 };
