@@ -61,6 +61,55 @@ const Settings: React.FC<SettingsProps> = ({ config, onSave }) => {
     savePosConfig(next);
   };
 
+  const downloadLumeLogo = async () => {
+    try {
+      const size = 512;
+      const radius = size * 0.18; // ~rounded-2xl proportion
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = lumeLogo;
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Falha ao carregar o logo'));
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas não suportado');
+      ctx.clearRect(0, 0, size, size);
+      // Rounded rect clip path
+      const r = radius;
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, 0, 0, size, size);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'lume-logo.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast({ title: 'Logo transferido!', description: 'lume-logo.png foi guardado.' });
+      }, 'image/png');
+    } catch (e: any) {
+      toast({ title: 'Erro', description: e.message || 'Não foi possível transferir o logo.', variant: 'destructive' });
+    }
+  };
+
   const changeScope = (scope: PosConfigScope) => {
     setPosConfigScope(scope);
     setPosScopeState(scope);
