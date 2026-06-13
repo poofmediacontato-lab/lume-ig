@@ -15,6 +15,13 @@ const Landing: React.FC = () => {
   const [contactForm, setContactForm] = useState({ name: '', email: '', whatsapp: '', message: '' });
   const [sending, setSending] = useState(false);
 
+  const celebrateSignup = () => {
+    toast.success('🎉 Parabéns por escolher o Lume!', {
+      description: 'Estamos felizes em ter você. Vamos transformar a gestão do seu negócio juntos.',
+      duration: 5000,
+    });
+  };
+
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactForm.name || !contactForm.email || !contactForm.message) {
@@ -173,6 +180,7 @@ const Landing: React.FC = () => {
             </Link>
             <Link
               to="/auth"
+              onClick={celebrateSignup}
               className="bg-[#FCA311] hover:bg-[#e5940f] text-[#000000] font-semibold text-sm px-5 py-2.5 rounded-full transition-all duration-200 shadow-lg shadow-[#FCA311]/25"
             >
               Começar Grátis
@@ -237,6 +245,7 @@ const Landing: React.FC = () => {
           >
             <Link
               to="/auth"
+              onClick={celebrateSignup}
               className="group bg-[#FCA311] hover:bg-[#e5940f] text-[#000000] font-bold text-base px-8 py-4 rounded-full transition-all duration-300 shadow-xl shadow-[#FCA311]/30 hover:shadow-[#FCA311]/50 flex items-center gap-2"
             >
               Experimentar Grátis
@@ -414,6 +423,7 @@ const Landing: React.FC = () => {
                 </ul>
                 <Link
                   to="/auth"
+                  onClick={celebrateSignup}
                   className={`block text-center font-semibold py-3 rounded-full transition-all duration-200 ${
                     plan.highlighted
                       ? 'bg-[#FCA311] text-[#000000] hover:bg-[#e5940f] shadow-lg shadow-[#FCA311]/30'
