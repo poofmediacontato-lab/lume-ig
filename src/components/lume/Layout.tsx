@@ -10,12 +10,9 @@ import {
   Cloud,
   LogOut,
   Menu,
-  Download,
-  Check,
 } from 'lucide-react';
 import { TabType } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
-import { usePWA } from '@/hooks/usePWA';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -28,7 +25,6 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, syncing }) => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const { signOut, user } = useAuth();
-  const { isInstallable, isInstalled, installApp } = usePWA();
 
   const menuItems: { id: TabType; icon: React.ElementType; label: string }[] = [
     { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -75,7 +71,6 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
             {user.email}
           </div>
         )}
-        {/* Botão de instalar removido — PWA continua disponível via menu nativo do navegador */}
         <button 
           onClick={signOut}
           className="w-full flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-destructive transition-colors"

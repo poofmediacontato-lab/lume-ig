@@ -55,7 +55,13 @@ export const registerPWA = async () => {
 
   addManifestLink();
 
-  window.addEventListener('load', () => {
+  const registerServiceWorker = () => {
     navigator.serviceWorker.register(APP_SW_PATH).catch(() => undefined);
-  });
+  };
+
+  if (document.readyState === 'complete') {
+    registerServiceWorker();
+  } else {
+    window.addEventListener('load', registerServiceWorker, { once: true });
+  }
 };
