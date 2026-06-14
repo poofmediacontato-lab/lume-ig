@@ -394,7 +394,9 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                   </div>
             }
                 <div className="flex-1 min-w-0">
-                  <span className="text-xs font-bold text-primary uppercase">{recipe.category}</span>
+                  <span className="text-xs font-bold text-primary uppercase">
+                    {[recipe.category, recipe.subcategory, recipe.subSubcategory].filter(Boolean).join(' › ')}
+                  </span>
                   <h3 className="font-bold truncate">{recipe.name}</h3>
                 </div>
                 <button
