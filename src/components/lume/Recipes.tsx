@@ -38,7 +38,32 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
   });
   const [searchTerm, setSearchTerm] = React.useState('');
   const [aiGeneratorOpen, setAiGeneratorOpen] = useState(false);
+  const [taxonomy, setTaxonomy] = useState<Taxonomy>(() => loadTaxonomy());
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAddCategory = () => {
+    const name = window.prompt('Nome da nova categoria (ex: Bebidas):')?.trim();
+    if (!name) return;
+    setTaxonomy((t) => {
+      const next = addCategory(t, name);
+      return next;
+    });
+    setModalState((m) => m.recipe ? { ...m, recipe: { ...m.recipe, category: name, subcategory: undefined, subSubcategory: undefined } } : m);
+  };
+
+  const handleAddSubcategory = (category: string) => {
+    const name = window.prompt(`Nova subcategoria em "${category}" (ex: Refrigerante):`)?.trim();
+    if (!name) return;
+    setTaxonomy((t) => addSubcategory(t, category, name));
+    setModalState((m) => m.recipe ? { ...m, recipe: { ...m.recipe, subcategory: name, subSubcategory: undefined } } : m);
+  };
+
+  const handleAddSubSubcategory = (category: string, sub: string) => {
+    const name = window.prompt(`Novo item em "${category} › ${sub}" (ex: Coca-Cola):`)?.trim();
+    if (!name) return;
+    setTaxonomy((t) => addSubSubcategory(t, category, sub, name));
+    setModalState((m) => m.recipe ? { ...m, recipe: { ...m.recipe, subSubcategory: name } } : m);
+  };
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
