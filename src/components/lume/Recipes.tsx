@@ -518,18 +518,64 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                 
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-muted-foreground uppercase">Categoria</label>
-                  <select
-                  className="w-full bg-secondary border border-border rounded-xl p-4 outline-none"
-                  value={modalState.recipe.category || 'Geral'}
-                  onChange={(e) => setModalState({ ...modalState, recipe: { ...modalState.recipe, category: e.target.value } })}>
-                  
-                    {CATEGORIES.map((cat) =>
-                  <option key={cat} value={cat}>{cat}</option>
-                  )}
-                  </select>
-                </div>
+                {(() => {
+                  const cat = modalState.recipe.category || 'Geral';
+                  const sub = modalState.recipe.subcategory || '';
+                  const categories = Object.keys(taxonomy);
+                  const subs = Object.keys(taxonomy[cat] || {});
+                  const items = (taxonomy[cat]?.[sub]) || [];
+                  return (
+                    <>
+                      <div className="space-y-1 md:col-span-2">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-muted-foreground uppercase">Categoria</label>
+                          <button type="button" onClick={handleAddCategory} className="text-primary text-xs font-bold flex items-center gap-1 hover:underline">
+                            <Plus size={12} /> Nova categoria
+                          </button>
+                        </div>
+                        <select
+                          className="w-full bg-secondary border border-border rounded-xl p-4 outline-none"
+                          value={cat}
+                          onChange={(e) => setModalState({ ...modalState, recipe: { ...modalState.recipe, category: e.target.value, subcategory: undefined, subSubcategory: undefined } })}>
+                          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-muted-foreground uppercase">Subcategoria</label>
+                          <button type="button" onClick={() => handleAddSubcategory(cat)} className="text-primary text-xs font-bold flex items-center gap-1 hover:underline">
+                            <Plus size={12} /> Nova
+                          </button>
+                        </div>
+                        <select
+                          className="w-full bg-secondary border border-border rounded-xl p-4 outline-none"
+                          value={sub}
+                          onChange={(e) => setModalState({ ...modalState, recipe: { ...modalState.recipe, subcategory: e.target.value || undefined, subSubcategory: undefined } })}>
+                          <option value="">— Nenhuma —</option>
+                          {subs.map((s) => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-muted-foreground uppercase">Item / Variação</label>
+                          <button type="button" onClick={() => sub && handleAddSubSubcategory(cat, sub)} disabled={!sub} className="text-primary text-xs font-bold flex items-center gap-1 hover:underline disabled:opacity-40 disabled:cursor-not-allowed">
+                            <Plus size={12} /> Novo
+                          </button>
+                        </div>
+                        <select
+                          className="w-full bg-secondary border border-border rounded-xl p-4 outline-none disabled:opacity-50"
+                          disabled={!sub}
+                          value={modalState.recipe.subSubcategory || ''}
+                          onChange={(e) => setModalState({ ...modalState, recipe: { ...modalState.recipe, subSubcategory: e.target.value || undefined } })}>
+                          <option value="">— Nenhum —</option>
+                          {items.map((i) => <option key={i} value={i}>{i}</option>)}
+                        </select>
+                      </div>
+                    </>
+                  );
+                })()}
 
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-muted-foreground uppercase">Margem Desejada (%)</label>
