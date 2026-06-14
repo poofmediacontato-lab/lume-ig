@@ -22,6 +22,8 @@ export interface Recipe {
   name: string;
   description: string;
   category: string;
+  subcategory?: string;
+  subSubcategory?: string;
   ingredients: RecipeIngredient[];
   packagingCost: number;
   extraCost: number;
