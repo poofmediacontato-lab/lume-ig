@@ -38,6 +38,11 @@ export interface Recipe {
   prepTime: number;
   validity: number;
   isPinned?: boolean;
+  // Quick product (revenda — no technical sheet)
+  isQuickProduct?: boolean;
+  barcode?: string;
+  stock?: number;
+  minStock?: number;
 }
 
 export interface Sale {
