@@ -38,6 +38,11 @@ export interface Recipe {
   prepTime: number;
   validity: number;
   isPinned?: boolean;
+  // Quick product (revenda — no technical sheet)
+  isQuickProduct?: boolean;
+  barcode?: string;
+  stock?: number;
+  minStock?: number;
 }
 
 export interface Sale {
@@ -90,4 +95,4 @@ export interface BusinessConfig {
   currency: 'BRL' | 'AOA' | 'MZN';
 }
 
-export type TabType = 'dashboard' | 'recipes' | 'inventory' | 'sales' | 'treasury' | 'operations' | 'settings';
+export type TabType = 'dashboard' | 'recipes' | 'products' | 'inventory' | 'sales' | 'treasury' | 'operations' | 'settings';
