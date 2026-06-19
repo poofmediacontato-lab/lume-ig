@@ -8,6 +8,7 @@ import POSSystem from '@/components/lume/POSSystem';
 import RestaurantPOS from '@/components/lume/RestaurantPOS';
 import Operations from '@/components/lume/Operations';
 import Settings from '@/components/lume/Settings';
+import Products from '@/components/lume/Products';
 import Treasury from '@/components/lume/Treasury';
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
 import InstallAppButton from '@/components/lume/InstallAppButton';
