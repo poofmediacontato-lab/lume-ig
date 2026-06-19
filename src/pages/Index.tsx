@@ -152,7 +152,23 @@ const Index: React.FC = () => {
 
     setSales([newSale, ...sales]);
 
-    // Deduzir estoque (proporcionalmente ao rendimento)
+    // Quick product: deduct from product's own stock, no ingredient deduction
+    if (recipe.isQuickProduct) {
+      setRecipes(prev => prev.map(r =>
+        r.id === recipe.id
+          ? { ...r, stock: Math.max(0, (Number(r.stock) || 0) - quantity) }
+          : r
+      ));
+      const symbol = config.currency === 'BRL' ? 'R$' : config.currency === 'AOA' ? 'Kz' : 'MT';
+      toast({
+        title: "Venda registrada!",
+        description: `${quantity}x ${recipe.name} — Lucro: ${symbol} ${(totalRevenue - totalCost).toFixed(2)}`,
+      });
+      setTimeout(() => setSyncing(false), 500);
+      return;
+    }
+
+    // Recipe: deduzir estoque (proporcionalmente ao rendimento)
     const recipeYield = recipe.yield || 1;
     const deductions: string[] = [];
     recipe.ingredients.forEach(ri => {
