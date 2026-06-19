@@ -231,8 +231,16 @@ const Index: React.FC = () => {
       )}
       {activeTab === 'recipes' && (
         <Recipes 
-          recipes={recipes} 
+          recipes={recipes.filter(r => !r.isQuickProduct)} 
           ingredients={ingredients}
+          currency={config.currency}
+          onSave={saveRecipe}
+          onDelete={deleteRecipe}
+        />
+      )}
+      {activeTab === 'products' && (
+        <Products 
+          recipes={recipes}
           currency={config.currency}
           onSave={saveRecipe}
           onDelete={deleteRecipe}
