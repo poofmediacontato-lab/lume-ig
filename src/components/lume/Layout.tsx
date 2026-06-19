@@ -3,6 +3,7 @@ import {
   LayoutDashboard, 
   BookOpen, 
   Package, 
+  Zap,
   History,
   Landmark,
   Truck, 
@@ -29,6 +30,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, sync
   const menuItems: { id: TabType; icon: React.ElementType; label: string }[] = [
     { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { id: 'recipes', icon: BookOpen, label: 'Fichas Técnicas' },
+    { id: 'products', icon: Zap, label: 'Produtos' },
     { id: 'inventory', icon: Package, label: 'Estoque' },
     { id: 'sales', icon: History, label: 'Vendas' },
     { id: 'treasury', icon: Landmark, label: 'Tesouraria' },
