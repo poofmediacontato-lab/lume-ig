@@ -45,6 +45,8 @@ const emptyDraft = (): DraftProduct => ({
 const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete }) => {
   const symbol = CURRENCY_SYMBOLS[currency] || '';
   const fileRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+  const [uploading, setUploading] = useState(false);
 
   const products = useMemo(
     () => recipes.filter((r) => r.isQuickProduct),
