@@ -56,30 +56,26 @@ const Index: React.FC = () => {
     return saved ? JSON.parse(saved) : [];
   });
 
-  // Persist to localStorage
-  React.useEffect(() => {
-    localStorage.setItem('lume_config', JSON.stringify(config));
-  }, [config]);
+  // Persist to localStorage (with quota-error handling)
+  const safeSetItem = React.useCallback((key: string, value: unknown) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (err: any) {
+      console.error('[lume] localStorage save failed', key, err);
+      toast({
+        title: 'Armazenamento cheio',
+        description: 'Não foi possível guardar os dados (imagem muito grande ou memória cheia). Reduza as imagens ou exporte/limpe dados antigos.',
+        variant: 'destructive',
+      });
+    }
+  }, [toast]);
 
-  React.useEffect(() => {
-    localStorage.setItem('lume_ingredients', JSON.stringify(ingredients));
-  }, [ingredients]);
-
-  React.useEffect(() => {
-    localStorage.setItem('lume_recipes', JSON.stringify(recipes));
-  }, [recipes]);
-
-  React.useEffect(() => {
-    localStorage.setItem('lume_sales', JSON.stringify(sales));
-  }, [sales]);
-
-  React.useEffect(() => {
-    localStorage.setItem('lume_shopping', JSON.stringify(shoppingList));
-  }, [shoppingList]);
-
-  React.useEffect(() => {
-    localStorage.setItem('lume_waste', JSON.stringify(wasteRecords));
-  }, [wasteRecords]);
+  React.useEffect(() => { safeSetItem('lume_config', config); }, [config, safeSetItem]);
+  React.useEffect(() => { safeSetItem('lume_ingredients', ingredients); }, [ingredients, safeSetItem]);
+  React.useEffect(() => { safeSetItem('lume_recipes', recipes); }, [recipes, safeSetItem]);
+  React.useEffect(() => { safeSetItem('lume_sales', sales); }, [sales, safeSetItem]);
+  React.useEffect(() => { safeSetItem('lume_shopping', shoppingList); }, [shoppingList, safeSetItem]);
+  React.useEffect(() => { safeSetItem('lume_waste', wasteRecords); }, [wasteRecords, safeSetItem]);
 
   // Handlers
   const saveRecipe = (recipe: Recipe) => {

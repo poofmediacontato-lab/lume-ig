@@ -21,6 +21,8 @@ import { motion } from 'framer-motion';
 import { Recipe, Ingredient, RecipeIngredient, Unit } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
 import { loadTaxonomy, addCategory, Taxonomy } from '@/lib/taxonomy';
+import { compressImageFile } from '@/lib/imageCompress';
+import { useToast } from '@/hooks/use-toast';
 
 interface RecipesProps {
   recipes: Recipe[];
@@ -40,6 +42,8 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
   const [aiGeneratorOpen, setAiGeneratorOpen] = useState(false);
   const [taxonomy, setTaxonomy] = useState<Taxonomy>(() => loadTaxonomy());
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const handleAddCategory = () => {
     const name = window.prompt('Nome da nova categoria (ex: Bebidas):')?.trim();
@@ -56,17 +60,21 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && modalState.recipe) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setModalState({
-          ...modalState,
-          recipe: { ...modalState.recipe, imageUrl: reader.result as string }
-        });
-      };
-      reader.readAsDataURL(file);
+    if (!file || !modalState.recipe) return;
+    try {
+      setUploadingImage(true);
+      const dataUrl = await compressImageFile(file, { maxSize: 800, quality: 0.75 });
+      setModalState((prev) => prev.recipe ? ({
+        ...prev,
+        recipe: { ...prev.recipe, imageUrl: dataUrl }
+      }) : prev);
+    } catch (err: any) {
+      toast({ title: 'Erro ao carregar imagem', description: err?.message || 'Tente outra imagem.', variant: 'destructive' });
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
