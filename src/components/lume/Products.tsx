@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { Recipe } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
-import { loadTaxonomy, addCategory, addSubcategory, addSubSubcategory, Taxonomy } from '@/lib/taxonomy';
+import { loadTaxonomy, addCategory, Taxonomy } from '@/lib/taxonomy';
 
 interface ProductsProps {
   recipes: Recipe[];
@@ -77,8 +77,8 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
       name: draft.name.trim(),
       description: draft.description || '',
       category: draft.category || 'Geral',
-      subcategory: draft.subcategory || undefined,
-      subSubcategory: draft.subSubcategory || undefined,
+      subcategory: undefined,
+      subSubcategory: undefined,
       ingredients: [],
       packagingCost: 0,
       extraCost: 0,
@@ -98,13 +98,7 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
     };
 
     // Persist taxonomy
-    if (product.category) setTaxonomy((t) => {
-      let next = addCategory(t, product.category);
-      if (product.subcategory) next = addSubcategory(next, product.category, product.subcategory);
-      if (product.subSubcategory && product.subcategory)
-        next = addSubSubcategory(next, product.category, product.subcategory, product.subSubcategory);
-      return next;
-    });
+    if (product.category) setTaxonomy((t) => addCategory(t, product.category));
 
     onSave(product);
     close();
@@ -116,24 +110,9 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
     setTaxonomy((t) => addCategory(t, name));
     setDraft((d) => d ? { ...d, category: name, subcategory: '', subSubcategory: '' } : d);
   };
-  const handleAddSub = (cat: string) => {
-    const name = window.prompt(`Nova subcategoria em "${cat}":`)?.trim();
-    if (!name) return;
-    setTaxonomy((t) => addSubcategory(t, cat, name));
-    setDraft((d) => d ? { ...d, subcategory: name, subSubcategory: '' } : d);
-  };
-  const handleAddSubSub = (cat: string, sub: string) => {
-    const name = window.prompt(`Nova variação em "${cat} › ${sub}":`)?.trim();
-    if (!name) return;
-    setTaxonomy((t) => addSubSubcategory(t, cat, sub, name));
-    setDraft((d) => d ? { ...d, subSubcategory: name } : d);
-  };
 
   const allCategories = Array.from(new Set([...CATEGORIES, ...Object.keys(taxonomy)]));
-  const subs = draft?.category ? Object.keys(taxonomy[draft.category] || {}) : [];
-  const subSubs = draft?.category && draft?.subcategory
-    ? (taxonomy[draft.category]?.[draft.subcategory] || [])
-    : [];
+
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -217,7 +196,7 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                 <div className="p-3 space-y-1">
                   <p className="font-semibold truncate">{p.name}</p>
                   <p className="text-[10px] text-muted-foreground truncate">
-                    {[p.category, p.subcategory, p.subSubcategory].filter(Boolean).join(' › ')}
+                    {p.category}
                   </p>
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-primary font-bold">{symbol} {(p.customPrice || 0).toFixed(2)}</span>
@@ -251,7 +230,7 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold truncate">{p.name}</p>
                   <p className="text-xs text-muted-foreground truncate">
-                    {[p.category, p.subcategory, p.subSubcategory].filter(Boolean).join(' › ')}
+                    {p.category}
                     {p.barcode ? ` • ${p.barcode}` : ''}
                   </p>
                 </div>
@@ -317,53 +296,22 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                 />
               </div>
 
-              {/* Category cascading */}
-              <div className="grid sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase">Categoria</label>
-                  <div className="flex gap-1.5 mt-1.5">
-                    <select
-                      value={draft.category || ''}
-                      onChange={(e) => setDraft({ ...draft, category: e.target.value, subcategory: '', subSubcategory: '' })}
-                      className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
-                    >
-                      <option value="">Selecione...</option>
-                      {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    <button onClick={handleAddCategory} title="Nova categoria" className="bg-primary/10 text-primary px-2 rounded-xl">+</button>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase">Subcategoria</label>
-                  <div className="flex gap-1.5 mt-1.5">
-                    <select
-                      value={draft.subcategory || ''}
-                      onChange={(e) => setDraft({ ...draft, subcategory: e.target.value, subSubcategory: '' })}
-                      disabled={!draft.category}
-                      className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50"
-                    >
-                      <option value="">Selecione...</option>
-                      {subs.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                    <button onClick={() => draft.category && handleAddSub(draft.category)} disabled={!draft.category} className="bg-primary/10 text-primary px-2 rounded-xl disabled:opacity-50">+</button>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase">Variação</label>
-                  <div className="flex gap-1.5 mt-1.5">
-                    <select
-                      value={draft.subSubcategory || ''}
-                      onChange={(e) => setDraft({ ...draft, subSubcategory: e.target.value })}
-                      disabled={!draft.subcategory}
-                      className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50"
-                    >
-                      <option value="">Selecione...</option>
-                      {subSubs.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                    <button onClick={() => draft.category && draft.subcategory && handleAddSubSub(draft.category, draft.subcategory)} disabled={!draft.subcategory} className="bg-primary/10 text-primary px-2 rounded-xl disabled:opacity-50">+</button>
-                  </div>
+              {/* Category */}
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground uppercase">Categoria</label>
+                <div className="flex gap-1.5 mt-1.5">
+                  <select
+                    value={draft.category || ''}
+                    onChange={(e) => setDraft({ ...draft, category: e.target.value, subcategory: '', subSubcategory: '' })}
+                    className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                  >
+                    <option value="">Selecione...</option>
+                    {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <button onClick={handleAddCategory} title="Nova categoria" className="bg-primary/10 text-primary px-2 rounded-xl">+</button>
                 </div>
               </div>
+
 
               {/* Prices */}
               <div className="grid sm:grid-cols-2 gap-3">
