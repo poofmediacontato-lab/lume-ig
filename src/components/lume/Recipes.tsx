@@ -156,12 +156,10 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
       const yieldCount = Number(r.yield) || 1;
       // Register any new taxonomy entries the user typed manually
       if (r.category) {
-        let t = taxonomy;
-        t = addCategory(t, r.category);
-        if (r.subcategory) t = addSubcategory(t, r.category, r.subcategory);
-        if (r.subcategory && r.subSubcategory) t = addSubSubcategory(t, r.category, r.subcategory, r.subSubcategory);
+        const t = addCategory(taxonomy, r.category);
         if (t !== taxonomy) setTaxonomy(t);
       }
+
       onSave({
         ...r,
         id: r.id || 'rec-' + Date.now(),
