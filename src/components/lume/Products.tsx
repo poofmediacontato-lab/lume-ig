@@ -66,10 +66,16 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
   const open = (p?: Recipe) => setDraft(p ? { ...p } : emptyDraft());
   const close = () => setDraft(null);
 
-  const handleImage = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => setDraft((d) => d ? { ...d, imageUrl: String(e.target?.result || '') } : d);
-    reader.readAsDataURL(file);
+  const handleImage = async (file: File) => {
+    try {
+      setUploading(true);
+      const dataUrl = await compressImageFile(file, { maxSize: 800, quality: 0.75 });
+      setDraft((d) => (d ? { ...d, imageUrl: dataUrl } : d));
+    } catch (err: any) {
+      toast({ title: 'Erro ao carregar imagem', description: err?.message || 'Tente outra imagem.', variant: 'destructive' });
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleSave = () => {
