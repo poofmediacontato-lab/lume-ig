@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { Recipe } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
-import { loadTaxonomy, addCategory, addSubcategory, addSubSubcategory, Taxonomy } from '@/lib/taxonomy';
+import { loadTaxonomy, addCategory, Taxonomy } from '@/lib/taxonomy';
 
 interface ProductsProps {
   recipes: Recipe[];
