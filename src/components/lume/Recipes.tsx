@@ -42,6 +42,8 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
   const [aiGeneratorOpen, setAiGeneratorOpen] = useState(false);
   const [taxonomy, setTaxonomy] = useState<Taxonomy>(() => loadTaxonomy());
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const handleAddCategory = () => {
     const name = window.prompt('Nome da nova categoria (ex: Bebidas):')?.trim();
