@@ -281,16 +281,21 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                   </div>
                   <button
                     onClick={() => fileRef.current?.click()}
-                    className="flex items-center gap-2 bg-secondary hover:bg-secondary/80 px-4 py-2.5 rounded-xl text-sm font-semibold"
+                    disabled={uploading}
+                    className="flex items-center gap-2 bg-secondary hover:bg-secondary/80 disabled:opacity-60 px-4 py-2.5 rounded-xl text-sm font-semibold"
                   >
-                    <Upload size={16} /> {draft.imageUrl ? 'Trocar' : 'Carregar imagem'}
+                    <Upload size={16} /> {uploading ? 'A processar...' : (draft.imageUrl ? 'Trocar' : 'Carregar imagem')}
                   </button>
                   {draft.imageUrl && (
                     <button onClick={() => setDraft({ ...draft, imageUrl: '' })} className="text-xs text-destructive">Remover</button>
                   )}
                   <input
                     ref={fileRef} type="file" accept="image/*" className="hidden"
-                    onChange={(e) => e.target.files?.[0] && handleImage(e.target.files[0])}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleImage(f);
+                      if (fileRef.current) fileRef.current.value = '';
+                    }}
                   />
                 </div>
               </div>
