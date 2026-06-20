@@ -77,8 +77,8 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
       name: draft.name.trim(),
       description: draft.description || '',
       category: draft.category || 'Geral',
-      subcategory: draft.subcategory || undefined,
-      subSubcategory: draft.subSubcategory || undefined,
+      subcategory: undefined,
+      subSubcategory: undefined,
       ingredients: [],
       packagingCost: 0,
       extraCost: 0,
@@ -98,13 +98,7 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
     };
 
     // Persist taxonomy
-    if (product.category) setTaxonomy((t) => {
-      let next = addCategory(t, product.category);
-      if (product.subcategory) next = addSubcategory(next, product.category, product.subcategory);
-      if (product.subSubcategory && product.subcategory)
-        next = addSubSubcategory(next, product.category, product.subcategory, product.subSubcategory);
-      return next;
-    });
+    if (product.category) setTaxonomy((t) => addCategory(t, product.category));
 
     onSave(product);
     close();
@@ -116,24 +110,9 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
     setTaxonomy((t) => addCategory(t, name));
     setDraft((d) => d ? { ...d, category: name, subcategory: '', subSubcategory: '' } : d);
   };
-  const handleAddSub = (cat: string) => {
-    const name = window.prompt(`Nova subcategoria em "${cat}":`)?.trim();
-    if (!name) return;
-    setTaxonomy((t) => addSubcategory(t, cat, name));
-    setDraft((d) => d ? { ...d, subcategory: name, subSubcategory: '' } : d);
-  };
-  const handleAddSubSub = (cat: string, sub: string) => {
-    const name = window.prompt(`Nova variação em "${cat} › ${sub}":`)?.trim();
-    if (!name) return;
-    setTaxonomy((t) => addSubSubcategory(t, cat, sub, name));
-    setDraft((d) => d ? { ...d, subSubcategory: name } : d);
-  };
 
   const allCategories = Array.from(new Set([...CATEGORIES, ...Object.keys(taxonomy)]));
-  const subs = draft?.category ? Object.keys(taxonomy[draft.category] || {}) : [];
-  const subSubs = draft?.category && draft?.subcategory
-    ? (taxonomy[draft.category]?.[draft.subcategory] || [])
-    : [];
+
 
   return (
     <div className="space-y-6 animate-fade-in">
