@@ -330,13 +330,6 @@ const Index: React.FC = () => {
           setIngredients={setIngredients}
         />
       )}
-      {activeTab === 'treasury' && (
-        <Treasury
-          sales={sales}
-          recipes={recipes}
-          config={config}
-        />
-      )}
       {activeTab === 'settings' && (
         <Settings 
           config={config} 
