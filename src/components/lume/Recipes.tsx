@@ -20,7 +20,7 @@ import AIRecipeGenerator from './AIRecipeGenerator';
 import { motion } from 'framer-motion';
 import { Recipe, Ingredient, RecipeIngredient, Unit } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
-import { loadTaxonomy, addCategory, addSubcategory, addSubSubcategory, Taxonomy } from '@/lib/taxonomy';
+import { loadTaxonomy, addCategory, Taxonomy } from '@/lib/taxonomy';
 
 interface RecipesProps {
   recipes: Recipe[];
