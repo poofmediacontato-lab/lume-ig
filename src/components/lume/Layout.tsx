@@ -5,7 +5,6 @@ import {
   Package, 
   Zap,
   History,
-  Landmark,
   Truck, 
   Settings, 
   Cloud,
