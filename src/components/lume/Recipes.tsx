@@ -315,7 +315,7 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1">
                       <span className="text-xs font-bold text-primary uppercase tracking-wider">
-                        {[recipe.category, recipe.subcategory, recipe.subSubcategory].filter(Boolean).join(' › ')}
+                        {recipe.category}
                       </span>
                       <h3 className="text-xl font-bold mt-1">{recipe.name}</h3>
                       <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{recipe.description}</p>
@@ -393,7 +393,7 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
             }
                 <div className="flex-1 min-w-0">
                   <span className="text-xs font-bold text-primary uppercase">
-                    {[recipe.category, recipe.subcategory, recipe.subSubcategory].filter(Boolean).join(' › ')}
+                    {recipe.category}
                   </span>
                   <h3 className="font-bold truncate">{recipe.name}</h3>
                 </div>

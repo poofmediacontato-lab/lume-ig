@@ -217,7 +217,7 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                 <div className="p-3 space-y-1">
                   <p className="font-semibold truncate">{p.name}</p>
                   <p className="text-[10px] text-muted-foreground truncate">
-                    {[p.category, p.subcategory, p.subSubcategory].filter(Boolean).join(' › ')}
+                    {p.category}
                   </p>
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-primary font-bold">{symbol} {(p.customPrice || 0).toFixed(2)}</span>
@@ -251,7 +251,7 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold truncate">{p.name}</p>
                   <p className="text-xs text-muted-foreground truncate">
-                    {[p.category, p.subcategory, p.subSubcategory].filter(Boolean).join(' › ')}
+                    {p.category}
                     {p.barcode ? ` • ${p.barcode}` : ''}
                   </p>
                 </div>
