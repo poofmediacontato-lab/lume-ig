@@ -317,53 +317,22 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                 />
               </div>
 
-              {/* Category cascading */}
-              <div className="grid sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase">Categoria</label>
-                  <div className="flex gap-1.5 mt-1.5">
-                    <select
-                      value={draft.category || ''}
-                      onChange={(e) => setDraft({ ...draft, category: e.target.value, subcategory: '', subSubcategory: '' })}
-                      className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
-                    >
-                      <option value="">Selecione...</option>
-                      {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    <button onClick={handleAddCategory} title="Nova categoria" className="bg-primary/10 text-primary px-2 rounded-xl">+</button>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase">Subcategoria</label>
-                  <div className="flex gap-1.5 mt-1.5">
-                    <select
-                      value={draft.subcategory || ''}
-                      onChange={(e) => setDraft({ ...draft, subcategory: e.target.value, subSubcategory: '' })}
-                      disabled={!draft.category}
-                      className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50"
-                    >
-                      <option value="">Selecione...</option>
-                      {subs.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                    <button onClick={() => draft.category && handleAddSub(draft.category)} disabled={!draft.category} className="bg-primary/10 text-primary px-2 rounded-xl disabled:opacity-50">+</button>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase">Variação</label>
-                  <div className="flex gap-1.5 mt-1.5">
-                    <select
-                      value={draft.subSubcategory || ''}
-                      onChange={(e) => setDraft({ ...draft, subSubcategory: e.target.value })}
-                      disabled={!draft.subcategory}
-                      className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50"
-                    >
-                      <option value="">Selecione...</option>
-                      {subSubs.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                    <button onClick={() => draft.category && draft.subcategory && handleAddSubSub(draft.category, draft.subcategory)} disabled={!draft.subcategory} className="bg-primary/10 text-primary px-2 rounded-xl disabled:opacity-50">+</button>
-                  </div>
+              {/* Category */}
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground uppercase">Categoria</label>
+                <div className="flex gap-1.5 mt-1.5">
+                  <select
+                    value={draft.category || ''}
+                    onChange={(e) => setDraft({ ...draft, category: e.target.value, subcategory: '', subSubcategory: '' })}
+                    className="flex-1 bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                  >
+                    <option value="">Selecione...</option>
+                    {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <button onClick={handleAddCategory} title="Nova categoria" className="bg-primary/10 text-primary px-2 rounded-xl">+</button>
                 </div>
               </div>
+
 
               {/* Prices */}
               <div className="grid sm:grid-cols-2 gap-3">
