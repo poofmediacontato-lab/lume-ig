@@ -51,19 +51,8 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
     setModalState((m) => m.recipe ? { ...m, recipe: { ...m.recipe, category: name, subcategory: undefined, subSubcategory: undefined } } : m);
   };
 
-  const handleAddSubcategory = (category: string) => {
-    const name = window.prompt(`Nova subcategoria em "${category}" (ex: Refrigerante):`)?.trim();
-    if (!name) return;
-    setTaxonomy((t) => addSubcategory(t, category, name));
-    setModalState((m) => m.recipe ? { ...m, recipe: { ...m.recipe, subcategory: name, subSubcategory: undefined } } : m);
-  };
 
-  const handleAddSubSubcategory = (category: string, sub: string) => {
-    const name = window.prompt(`Novo item em "${category} › ${sub}" (ex: Coca-Cola):`)?.trim();
-    if (!name) return;
-    setTaxonomy((t) => addSubSubcategory(t, category, sub, name));
-    setModalState((m) => m.recipe ? { ...m, recipe: { ...m.recipe, subSubcategory: name } } : m);
-  };
+
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
