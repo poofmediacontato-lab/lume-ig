@@ -43,6 +43,8 @@ export interface Recipe {
   barcode?: string;
   stock?: number;
   minStock?: number;
+  // Optional VAT/IVA rate (%) applied at invoice time. Price is treated as VAT-inclusive.
+  vatRate?: number;
 }
 
 export interface Sale {

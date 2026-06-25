@@ -7,6 +7,8 @@ export interface InvoiceItem {
   quantity: number;
   unitPrice: number;
   totalPrice: number;
+  /** Optional VAT/IVA rate (%) — totalPrice is treated as VAT-inclusive */
+  vatRate?: number;
 }
 
 export interface InvoiceData {
@@ -130,6 +132,33 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
             <span>SUBTOTAL</span>
             <span>${data.symbol} ${data.subtotal.toFixed(2)}</span>
           </div>
+          ${(() => {
+            // VAT breakdown — treats item totalPrice as VAT-inclusive
+            const buckets = new Map<number, { base: number; vat: number }>();
+            for (const it of data.items) {
+              const rate = Number(it.vatRate) || 0;
+              if (rate <= 0) continue;
+              const base = it.totalPrice / (1 + rate / 100);
+              const vat = it.totalPrice - base;
+              const cur = buckets.get(rate) || { base: 0, vat: 0 };
+              cur.base += base; cur.vat += vat;
+              buckets.set(rate, cur);
+            }
+            if (buckets.size === 0) return '';
+            const rows = Array.from(buckets.entries())
+              .sort((a, b) => a[0] - b[0])
+              .map(([rate, v]) => `
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin-bottom:2px;color:#555;">
+                  <span>BASE IVA ${rate}%</span>
+                  <span>${data.symbol} ${v.base.toFixed(2)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin-bottom:4px;color:#111;font-weight:700;">
+                  <span>IVA ${rate}%</span>
+                  <span>${data.symbol} ${v.vat.toFixed(2)}</span>
+                </div>
+              `).join('');
+            return `<div style="padding:6px 0;border-top:1px dashed #d4d4d4;border-bottom:1px dashed #d4d4d4;margin-bottom:4px;">${rows}</div>`;
+          })()}
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:10px 12px;background:#111;color:#fff;font-family:${mono};">
             <span style="font-size:13px;font-weight:800;letter-spacing:2px;">TOTAL</span>
             <span style="font-size:18px;font-weight:900;">${data.symbol} ${data.total.toFixed(2)}</span>

@@ -40,6 +40,7 @@ const emptyDraft = (): DraftProduct => ({
   yieldUnit: 'un',
   prepTime: 0,
   validity: 0,
+  vatRate: undefined,
 });
 
 const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete }) => {
@@ -105,6 +106,9 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
       barcode: draft.barcode || undefined,
       stock: Number(draft.stock) || 0,
       minStock: Number(draft.minStock) || 0,
+      vatRate: draft.vatRate !== undefined && draft.vatRate !== null && !isNaN(Number(draft.vatRate))
+        ? Number(draft.vatRate)
+        : undefined,
     };
 
     // Persist taxonomy
@@ -388,6 +392,40 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                   placeholder="Ex: 7894900011517"
                   className="mt-1.5 w-full bg-secondary border border-border rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/40 font-mono text-sm"
                 />
+              </div>
+
+              {/* IVA / VAT */}
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground uppercase">
+                  IVA (%) — opcional
+                </label>
+                <div className="flex gap-2 mt-1.5">
+                  <input
+                    type="number" step="0.01" min="0" max="100"
+                    value={draft.vatRate ?? ''}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        vatRate: e.target.value === '' ? undefined : Number(e.target.value),
+                      })
+                    }
+                    placeholder="Ex: 14"
+                    className="flex-1 bg-secondary border border-border rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  {[0, 5, 14].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setDraft({ ...draft, vatRate: r })}
+                      className="px-3 rounded-xl bg-secondary hover:bg-secondary/80 text-xs font-semibold"
+                    >
+                      {r}%
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Se preenchido, o IVA aparece descriminado na fatura. O preço de venda é tratado como valor com IVA incluído.
+                </p>
               </div>
             </div>
 

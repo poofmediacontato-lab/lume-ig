@@ -300,12 +300,16 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
       time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
       tableNumber: selectedTable.number,
       tableName: selectedTable.name || undefined,
-      items: items.map(i => ({
-        name: i.recipe_name,
-        quantity: i.quantity,
-        unitPrice: i.unit_price,
-        totalPrice: i.total_price,
-      })),
+      items: items.map(i => {
+        const recipe = recipes.find(r => r.id === i.recipe_id);
+        return {
+          name: i.recipe_name,
+          quantity: i.quantity,
+          unitPrice: i.unit_price,
+          totalPrice: i.total_price,
+          vatRate: recipe?.vatRate,
+        };
+      }),
       subtotal,
       total: subtotal,
       currency: config.currency,
@@ -338,12 +342,16 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
       time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
       tableNumber: selectedTable.number,
       tableName: selectedTable.name || undefined,
-      items: items.map(i => ({
-        name: i.recipe_name,
-        quantity: i.quantity,
-        unitPrice: i.unit_price,
-        totalPrice: i.total_price,
-      })),
+      items: items.map(i => {
+        const recipe = recipes.find(r => r.id === i.recipe_id);
+        return {
+          name: i.recipe_name,
+          quantity: i.quantity,
+          unitPrice: i.unit_price,
+          totalPrice: i.total_price,
+          vatRate: recipe?.vatRate,
+        };
+      }),
       subtotal: items.reduce((s, i) => s + i.total_price, 0),
       total: items.reduce((s, i) => s + i.total_price, 0),
       paymentMethod,

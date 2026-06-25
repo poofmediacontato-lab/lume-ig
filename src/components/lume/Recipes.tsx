@@ -688,6 +688,37 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                 <p className="text-xs text-muted-foreground">Se definido, este preço será usado ao invés do preço sugerido pela margem.</p>
               </div>
 
+              {/* IVA / VAT */}
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-muted-foreground uppercase">IVA (%) — opcional</label>
+                <div className="flex gap-2">
+                  <input
+                    type="number" step="0.01" min="0" max="100"
+                    className="flex-1 bg-secondary border border-border rounded-xl p-4 outline-none focus:ring-2 focus:ring-primary/50"
+                    placeholder="Ex: 14"
+                    value={modalState.recipe.vatRate ?? ''}
+                    onChange={(e) => setModalState({
+                      ...modalState,
+                      recipe: {
+                        ...modalState.recipe,
+                        vatRate: e.target.value === '' ? undefined : Number(e.target.value),
+                      },
+                    })}
+                  />
+                  {[0, 5, 14].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setModalState({ ...modalState, recipe: { ...modalState.recipe, vatRate: r } })}
+                      className="px-3 rounded-xl bg-secondary hover:bg-secondary/80 text-xs font-semibold"
+                    >
+                      {r}%
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">Se definido, o IVA será descriminado na fatura (preço tratado como IVA incluído).</p>
+              </div>
+
               {/* Preview */}
               {modalState.recipe.ingredients && modalState.recipe.ingredients.length > 0 &&
             <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4">
