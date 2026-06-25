@@ -106,12 +106,16 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
       invoiceNumber,
       date: now.toLocaleDateString('pt-AO'),
       time: now.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }),
-      items: cart.map(item => ({
-        name: item.name,
-        quantity: item.quantity,
-        unitPrice: item.price,
-        totalPrice: item.price * item.quantity,
-      })),
+      items: cart.map(item => {
+        const recipe = recipes.find(r => r.id === item.recipeId);
+        return {
+          name: item.name,
+          quantity: item.quantity,
+          unitPrice: item.price,
+          totalPrice: item.price * item.quantity,
+          vatRate: recipe?.vatRate,
+        };
+      }),
       subtotal: cartTotal,
       total: cartTotal,
       currency,
