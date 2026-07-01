@@ -122,10 +122,11 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
       total: cartTotal,
       currency,
       symbol,
+      paymentMethod,
     };
 
     cart.forEach(item => {
-      onConfirmSale(item.recipeId, item.quantity, { clientNIF: trimmedNIF, invoiceNumber });
+      onConfirmSale(item.recipeId, item.quantity, { clientNIF: trimmedNIF, invoiceNumber, paymentMethod });
     });
     setCart([]);
     setClientNIF('');
