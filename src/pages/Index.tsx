@@ -28,7 +28,6 @@ const Index: React.FC = () => {
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
   const [hydrated, setHydrated] = React.useState(false);
-  const [dataVersion, setDataVersion] = React.useState(0);
 
   // State
   const [config, setConfig] = React.useState<BusinessConfig>(() => {
