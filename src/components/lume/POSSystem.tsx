@@ -371,6 +371,33 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                 />
               </div>
 
+              {/* Payment Method */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Forma de Pagamento</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    { value: 'cash', label: 'Dinheiro', icon: Banknote },
+                    { value: 'card', label: 'Multicaixa', icon: CreditCard },
+                    { value: 'transfer', label: 'Transferência', icon: Receipt },
+                  ] as const).map(m => (
+                    <button
+                      key={m.value}
+                      type="button"
+                      onClick={() => setPaymentMethod(m.value)}
+                      className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                        paymentMethod === m.value
+                          ? 'bg-primary text-primary-foreground border-primary shadow'
+                          : 'bg-secondary/60 border-border text-foreground hover:bg-secondary'
+                      }`}
+                    >
+                      <m.icon size={16} />
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+
               {/* Checkout Button */}
               <button
                 onClick={handleCheckout}
