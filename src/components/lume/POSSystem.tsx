@@ -1,7 +1,8 @@
 import React from 'react';
 import { 
   ShoppingCart, Plus, Minus, Trash2, Search, X, 
-  Receipt, Zap, Package, ChevronRight, Tag, Printer, FileText
+  Receipt, Zap, Package, ChevronRight, Tag, Printer, FileText,
+  Banknote, CreditCard
 } from 'lucide-react';
 import { Recipe } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
