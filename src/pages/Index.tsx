@@ -22,10 +22,13 @@ import { hydrateFromCloud, schedulePush } from '@/lib/cloudSync';
 
 const Index: React.FC = () => {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = React.useState<TabType>('dashboard');
   const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history'>('restaurant');
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
+  const [hydrated, setHydrated] = React.useState(false);
+  const [dataVersion, setDataVersion] = React.useState(0);
 
   // State
   const [config, setConfig] = React.useState<BusinessConfig>(() => {
