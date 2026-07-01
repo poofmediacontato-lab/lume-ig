@@ -38,6 +38,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
   const [showInvoiceActions, setShowInvoiceActions] = React.useState(false);
   const [lastInvoiceData, setLastInvoiceData] = React.useState<InvoiceData | null>(null);
   const [clientNIF, setClientNIF] = React.useState('');
+  const [paymentMethod, setPaymentMethod] = React.useState<'cash' | 'card' | 'transfer'>('cash');
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
