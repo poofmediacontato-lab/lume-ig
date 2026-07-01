@@ -112,7 +112,7 @@ const Index: React.FC = () => {
   React.useEffect(() => {
     if (!user || !hydrated) return;
     schedulePush(user.id);
-  }, [user, hydrated, config, ingredients, recipes, sales, shoppingList, wasteRecords, dataVersion]);
+  }, [user, hydrated, config, ingredients, recipes, sales, shoppingList, wasteRecords]);
 
 
   // Handlers
