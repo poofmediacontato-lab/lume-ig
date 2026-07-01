@@ -17,13 +17,17 @@ import { generateInvoiceNumber } from '@/lib/invoice';
 
 import { INITIAL_CONFIG, MOCK_INGREDIENTS, MOCK_RECIPES, MOCK_SALES } from '@/constants';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { hydrateFromCloud, schedulePush } from '@/lib/cloudSync';
 
 const Index: React.FC = () => {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = React.useState<TabType>('dashboard');
   const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history'>('restaurant');
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
+  const [hydrated, setHydrated] = React.useState(false);
 
   // State
   const [config, setConfig] = React.useState<BusinessConfig>(() => {
@@ -76,6 +80,40 @@ const Index: React.FC = () => {
   React.useEffect(() => { safeSetItem('lume_sales', sales); }, [sales, safeSetItem]);
   React.useEffect(() => { safeSetItem('lume_shopping', shoppingList); }, [shoppingList, safeSetItem]);
   React.useEffect(() => { safeSetItem('lume_waste', wasteRecords); }, [wasteRecords, safeSetItem]);
+
+  // Cloud sync: hydrate from Supabase on login, then push changes.
+  React.useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      setSyncing(true);
+      const wasHydrated = await hydrateFromCloud(user.id);
+      if (cancelled) return;
+      if (wasHydrated) {
+        // Re-read localStorage into state after cloud restore
+        try {
+          const c = localStorage.getItem('lume_config'); if (c) setConfig(JSON.parse(c));
+          const i = localStorage.getItem('lume_ingredients'); if (i) setIngredients(JSON.parse(i));
+          const r = localStorage.getItem('lume_recipes'); if (r) setRecipes(JSON.parse(r));
+          const s = localStorage.getItem('lume_sales'); if (s) setSales(JSON.parse(s));
+          const sh = localStorage.getItem('lume_shopping'); if (sh) setShoppingList(JSON.parse(sh));
+          const w = localStorage.getItem('lume_waste'); if (w) setWasteRecords(JSON.parse(w));
+          toast({ title: 'Dados sincronizados', description: 'Os seus dados foram carregados da nuvem.' });
+        } catch (e) { console.error(e); }
+      }
+      setHydrated(true);
+      setSyncing(false);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // Push to cloud whenever any tracked slice changes (after hydration)
+  React.useEffect(() => {
+    if (!user || !hydrated) return;
+    schedulePush(user.id);
+  }, [user, hydrated, config, ingredients, recipes, sales, shoppingList, wasteRecords]);
+
 
   // Handlers
   const saveRecipe = (recipe: Recipe) => {
