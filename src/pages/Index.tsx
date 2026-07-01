@@ -17,6 +17,8 @@ import { generateInvoiceNumber } from '@/lib/invoice';
 
 import { INITIAL_CONFIG, MOCK_INGREDIENTS, MOCK_RECIPES, MOCK_SALES } from '@/constants';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { hydrateFromCloud, schedulePush } from '@/lib/cloudSync';
 
 const Index: React.FC = () => {
   const { toast } = useToast();
