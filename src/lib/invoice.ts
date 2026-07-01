@@ -360,10 +360,15 @@ export function downloadInvoicePDF(data: InvoiceData): void {
 }
 
 export function generateInvoiceNumber(): string {
-  const now = new Date();
-  const yy = String(now.getFullYear()).slice(-2);
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  const rand = String(Math.floor(Math.random() * 9999)).padStart(4, '0');
-  return `FT${yy}${mm}${dd}-${rand}`;
+  const KEY = 'lume_invoice_counter';
+  let next = 1;
+  try {
+    const raw = localStorage.getItem(KEY);
+    const current = raw ? parseInt(raw, 10) : 0;
+    next = (Number.isFinite(current) && current > 0 ? current : 0) + 1;
+    localStorage.setItem(KEY, String(next));
+  } catch {
+    next = Math.floor(Math.random() * 9999) + 1;
+  }
+  return `FT ${String(next).padStart(6, '0')}`;
 }

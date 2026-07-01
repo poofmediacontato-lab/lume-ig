@@ -1,7 +1,8 @@
 import React from 'react';
 import { 
   ShoppingCart, Plus, Minus, Trash2, Search, X, 
-  Receipt, Zap, Package, ChevronRight, Tag, Printer, FileText
+  Receipt, Zap, Package, ChevronRight, Tag, Printer, FileText,
+  Banknote, CreditCard
 } from 'lucide-react';
 import { Recipe } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
@@ -37,6 +38,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
   const [showInvoiceActions, setShowInvoiceActions] = React.useState(false);
   const [lastInvoiceData, setLastInvoiceData] = React.useState<InvoiceData | null>(null);
   const [clientNIF, setClientNIF] = React.useState('');
+  const [paymentMethod, setPaymentMethod] = React.useState<'cash' | 'card' | 'transfer'>('cash');
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
@@ -120,10 +122,11 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
       total: cartTotal,
       currency,
       symbol,
+      paymentMethod,
     };
 
     cart.forEach(item => {
-      onConfirmSale(item.recipeId, item.quantity, { clientNIF: trimmedNIF, invoiceNumber });
+      onConfirmSale(item.recipeId, item.quantity, { clientNIF: trimmedNIF, invoiceNumber, paymentMethod });
     });
     setCart([]);
     setClientNIF('');
@@ -368,6 +371,33 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                 />
               </div>
 
+              {/* Payment Method */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Forma de Pagamento</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    { value: 'cash', label: 'Dinheiro', icon: Banknote },
+                    { value: 'card', label: 'Multicaixa', icon: CreditCard },
+                    { value: 'transfer', label: 'Transferência', icon: Receipt },
+                  ] as const).map(m => (
+                    <button
+                      key={m.value}
+                      type="button"
+                      onClick={() => setPaymentMethod(m.value)}
+                      className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                        paymentMethod === m.value
+                          ? 'bg-primary text-primary-foreground border-primary shadow'
+                          : 'bg-secondary/60 border-border text-foreground hover:bg-secondary'
+                      }`}
+                    >
+                      <m.icon size={16} />
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+
               {/* Checkout Button */}
               <button
                 onClick={handleCheckout}
@@ -445,6 +475,30 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                   onChange={(e) => setClientNIF(e.target.value)}
                   className="w-full bg-secondary border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
                 />
+              </div>
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Forma de Pagamento</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    { value: 'cash', label: 'Dinheiro', icon: Banknote },
+                    { value: 'card', label: 'Multicaixa', icon: CreditCard },
+                    { value: 'transfer', label: 'Transferência', icon: Receipt },
+                  ] as const).map(m => (
+                    <button
+                      key={m.value}
+                      type="button"
+                      onClick={() => setPaymentMethod(m.value)}
+                      className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                        paymentMethod === m.value
+                          ? 'bg-primary text-primary-foreground border-primary shadow'
+                          : 'bg-secondary border-border text-foreground'
+                      }`}
+                    >
+                      <m.icon size={16} />
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <button
                 onClick={handleCheckout}
