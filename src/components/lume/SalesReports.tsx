@@ -88,8 +88,8 @@ const SalesReports: React.FC<Props> = ({ sales, recipes, currency }) => {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+    <div className="space-y-6" data-print-content>
+      <div className="flex items-center justify-between flex-wrap gap-3 no-print">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
             <BarChart3 size={22} />
