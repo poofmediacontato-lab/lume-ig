@@ -141,12 +141,20 @@ const CustomerCredit: React.FC<Props> = ({ currency }) => {
             <p className="text-sm text-muted-foreground">Adiantamentos, consumos e pagamentos por cliente</p>
           </div>
         </div>
-        <button
-          onClick={() => setShowNew(true)}
-          className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-semibold shadow-md shadow-primary/20 hover:opacity-90 transition"
-        >
-          <Plus size={18} /> Novo Cliente
-        </button>
+        <div className="flex gap-2 no-print">
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-semibold shadow-md shadow-primary/20 hover:opacity-90 transition"
+          >
+            <Printer size={18} /> Imprimir
+          </button>
+          <button
+            onClick={() => setShowNew(true)}
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-semibold shadow-md shadow-primary/20 hover:opacity-90 transition"
+          >
+            <Plus size={18} /> Novo Cliente
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

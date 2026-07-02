@@ -112,6 +112,12 @@ const SalesReports: React.FC<Props> = ({ sales, recipes, currency }) => {
             </button>
           ))}
         </div>
+        <button
+          onClick={() => window.print()}
+          className="no-print inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-xl font-semibold shadow hover:opacity-90 transition"
+        >
+          <Printer size={18} /> Imprimir Relatório
+        </button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
