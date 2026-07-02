@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, DollarSign, Receipt, Trophy, Calendar, BarChart3 } from 'lucide-react';
+import { TrendingUp, DollarSign, Receipt, Trophy, Calendar, BarChart3, Printer } from 'lucide-react';
 import { Sale, Recipe } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
 
@@ -88,8 +88,8 @@ const SalesReports: React.FC<Props> = ({ sales, recipes, currency }) => {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+    <div className="space-y-6" data-print-content>
+      <div className="flex items-center justify-between flex-wrap gap-3 no-print">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
             <BarChart3 size={22} />
@@ -112,6 +112,12 @@ const SalesReports: React.FC<Props> = ({ sales, recipes, currency }) => {
             </button>
           ))}
         </div>
+        <button
+          onClick={() => window.print()}
+          className="no-print inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-xl font-semibold shadow hover:opacity-90 transition"
+        >
+          <Printer size={18} /> Imprimir Relatório
+        </button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Plus, Trash2, ArrowUpCircle, ArrowDownCircle, Wallet, Search } from 'lucide-react';
+import { Users, Plus, Trash2, ArrowUpCircle, ArrowDownCircle, Wallet, Search, Printer } from 'lucide-react';
 import { CURRENCY_SYMBOLS } from '@/constants';
 import { useToast } from '@/hooks/use-toast';
 
@@ -130,8 +130,8 @@ const CustomerCredit: React.FC<Props> = ({ currency }) => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+    <div className="space-y-6" data-print-content>
+      <div className="flex items-center justify-between flex-wrap gap-3 no-print">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
             <Wallet size={22} />
@@ -141,12 +141,20 @@ const CustomerCredit: React.FC<Props> = ({ currency }) => {
             <p className="text-sm text-muted-foreground">Adiantamentos, consumos e pagamentos por cliente</p>
           </div>
         </div>
-        <button
-          onClick={() => setShowNew(true)}
-          className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-semibold shadow-md shadow-primary/20 hover:opacity-90 transition"
-        >
-          <Plus size={18} /> Novo Cliente
-        </button>
+        <div className="flex gap-2 no-print">
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-semibold shadow-md shadow-primary/20 hover:opacity-90 transition"
+          >
+            <Printer size={18} /> Imprimir
+          </button>
+          <button
+            onClick={() => setShowNew(true)}
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-xl font-semibold shadow-md shadow-primary/20 hover:opacity-90 transition"
+          >
+            <Plus size={18} /> Novo Cliente
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
