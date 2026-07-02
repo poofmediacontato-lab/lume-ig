@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, DollarSign, Receipt, Trophy, Calendar, BarChart3 } from 'lucide-react';
+import { TrendingUp, DollarSign, Receipt, Trophy, Calendar, BarChart3, Printer } from 'lucide-react';
 import { Sale, Recipe } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
 

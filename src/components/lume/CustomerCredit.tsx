@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Plus, Trash2, ArrowUpCircle, ArrowDownCircle, Wallet, Search } from 'lucide-react';
+import { Users, Plus, Trash2, ArrowUpCircle, ArrowDownCircle, Wallet, Search, Printer } from 'lucide-react';
 import { CURRENCY_SYMBOLS } from '@/constants';
 import { useToast } from '@/hooks/use-toast';
 
