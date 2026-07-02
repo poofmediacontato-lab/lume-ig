@@ -11,6 +11,7 @@ export const SYNC_KEYS = [
   'lume_waste',
   'lume_invoice_counter',
   'lume_taxonomy',
+  'lume_credits',
 ] as const;
 
 export type SyncKey = typeof SYNC_KEYS[number];

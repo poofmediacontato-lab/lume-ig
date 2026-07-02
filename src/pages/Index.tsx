@@ -9,6 +9,8 @@ import RestaurantPOS from '@/components/lume/RestaurantPOS';
 import Operations from '@/components/lume/Operations';
 import Settings from '@/components/lume/Settings';
 import Products from '@/components/lume/Products';
+import SalesReports from '@/components/lume/SalesReports';
+import CustomerCredit from '@/components/lume/CustomerCredit';
 
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
 import InstallAppButton from '@/components/lume/InstallAppButton';
@@ -24,7 +26,7 @@ const Index: React.FC = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = React.useState<TabType>('dashboard');
-  const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history'>('restaurant');
+  const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history' | 'reports' | 'credit'>('restaurant');
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
   const [hydrated, setHydrated] = React.useState(false);
@@ -291,37 +293,26 @@ const Index: React.FC = () => {
       {activeTab === 'sales' && (
         <div className="space-y-6">
           {/* Sub-tabs */}
-          <div className="flex gap-2">
-            <button
-              onClick={() => setSalesSubTab('restaurant')}
-              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                salesSubTab === 'restaurant'
-                  ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
-                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-              }`}
-            >
-              🍽️ Restaurante
-            </button>
-            <button
-              onClick={() => setSalesSubTab('pos')}
-              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                salesSubTab === 'pos'
-                  ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
-                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-              }`}
-            >
-              Venda Rápida
-            </button>
-            <button
-              onClick={() => setSalesSubTab('history')}
-              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                salesSubTab === 'history'
-                  ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
-                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-              }`}
-            >
-              Histórico
-            </button>
+          <div className="flex gap-2 flex-wrap">
+            {([
+              { id: 'restaurant', label: '🍽️ Restaurante' },
+              { id: 'pos', label: 'Venda Rápida' },
+              { id: 'history', label: 'Histórico' },
+              { id: 'reports', label: '📊 Relatórios' },
+              { id: 'credit', label: '💳 Crédito' },
+            ] as const).map(t => (
+              <button
+                key={t.id}
+                onClick={() => setSalesSubTab(t.id)}
+                className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                  salesSubTab === t.id
+                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
+                    : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
 
           {salesSubTab === 'restaurant' ? (
@@ -341,7 +332,7 @@ const Index: React.FC = () => {
                businessLogoUrl={config.logoUrl}
                onConfirmSale={handleConfirmSale}
             />
-          ) : (
+          ) : salesSubTab === 'history' ? (
             <SalesHistory 
               sales={sales} 
               recipes={recipes} 
@@ -349,6 +340,10 @@ const Index: React.FC = () => {
               config={config}
               onDelete={deleteSale} 
             />
+          ) : salesSubTab === 'reports' ? (
+            <SalesReports sales={sales} recipes={recipes} currency={config.currency} />
+          ) : (
+            <CustomerCredit currency={config.currency} />
           )}
         </div>
       )}
