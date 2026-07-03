@@ -27,6 +27,7 @@ const Index: React.FC = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = React.useState<TabType>('dashboard');
   const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history' | 'reports' | 'credit'>('restaurant');
+  const isSalesCollapsed = activeTab === 'sales' && (salesSubTab === 'restaurant' || salesSubTab === 'pos');
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
   const [hydrated, setHydrated] = React.useState(false);
