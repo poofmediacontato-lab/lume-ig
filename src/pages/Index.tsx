@@ -257,6 +257,7 @@ const Index: React.FC = () => {
       activeTab={activeTab} 
       setActiveTab={setActiveTab}
       syncing={syncing}
+      collapsed={isSalesCollapsed}
     >
       {activeTab === 'dashboard' && (
         <Dashboard 
