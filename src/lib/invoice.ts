@@ -46,8 +46,8 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
       <td colspan="4" style="padding:6px 0 2px;font-size:12px;font-weight:700;color:#111;font-family:${mono};text-transform:uppercase;letter-spacing:0.5px;">${item.name}</td>
     </tr>
     <tr>
-      <td style="padding:0 0 6px;font-size:11px;color:#555;font-family:${mono};border-bottom:1px dashed #d4d4d4;">${item.quantity} × ${data.symbol} ${item.unitPrice.toFixed(2)}</td>
-      <td colspan="3" style="padding:0 0 6px;font-size:12px;text-align:right;font-weight:700;color:#111;font-family:${mono};border-bottom:1px dashed #d4d4d4;">${data.symbol} ${item.totalPrice.toFixed(2)}</td>
+      <td style="padding:0 0 6px;font-size:11px;color:#555;font-family:${mono};border-bottom:1px dashed #d4d4d4;">${item.quantity} × ${data.symbol} ${item.unitPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td colspan="3" style="padding:0 0 6px;font-size:12px;text-align:right;font-weight:700;color:#111;font-family:${mono};border-bottom:1px dashed #d4d4d4;">${data.symbol} ${item.totalPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
     </tr>
   `).join('');
 
@@ -130,7 +130,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
         <div style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;font-size:12px;font-family:${mono};margin-bottom:4px;color:#555;">
             <span>SUBTOTAL</span>
-            <span>${data.symbol} ${data.subtotal.toFixed(2)}</span>
+            <span>${data.symbol} ${data.subtotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </div>
           ${(() => {
             // VAT breakdown — treats item totalPrice as VAT-inclusive
@@ -150,18 +150,18 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
               .map(([rate, v]) => `
                 <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin-bottom:2px;color:#555;">
                   <span>BASE IVA ${rate}%</span>
-                  <span>${data.symbol} ${v.base.toFixed(2)}</span>
+                  <span>${data.symbol} ${v.base.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin-bottom:4px;color:#111;font-weight:700;">
                   <span>IVA ${rate}%</span>
-                  <span>${data.symbol} ${v.vat.toFixed(2)}</span>
+                  <span>${data.symbol} ${v.vat.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               `).join('');
             return `<div style="padding:6px 0;border-top:1px dashed #d4d4d4;border-bottom:1px dashed #d4d4d4;margin-bottom:4px;">${rows}</div>`;
           })()}
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:10px 12px;background:#111;color:#fff;font-family:${mono};">
             <span style="font-size:13px;font-weight:800;letter-spacing:2px;">TOTAL</span>
-            <span style="font-size:18px;font-weight:900;">${data.symbol} ${data.total.toFixed(2)}</span>
+            <span style="font-size:18px;font-weight:900;">${data.symbol} ${data.total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </div>
         </div>
 

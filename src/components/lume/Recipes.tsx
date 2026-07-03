@@ -339,15 +339,15 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                   <div className="grid grid-cols-3 gap-3 pt-4 border-t border-border">
                     <div>
                       <p className="text-xs text-muted-foreground">Custo</p>
-                      <p className="font-bold text-lg">{symbol} {costs.costPerUnit.toFixed(2)}</p>
+                      <p className="font-bold text-lg">{symbol} {costs.costPerUnit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Sugestão</p>
-                      <p className={`font-bold text-lg ${costs.customPricePerUnit ? 'text-muted-foreground line-through text-base' : 'text-primary'}`}>{symbol} {costs.suggestedPricePerUnit.toFixed(2)}</p>
+                      <p className={`font-bold text-lg ${costs.customPricePerUnit ? 'text-muted-foreground line-through text-base' : 'text-primary'}`}>{symbol} {costs.suggestedPricePerUnit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Preço Final</p>
-                      <p className="font-bold text-lg text-primary">{symbol} {costs.sellingPrice.toFixed(2)}</p>
+                      <p className="font-bold text-lg text-primary">{symbol} {costs.sellingPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                   </div>
 
@@ -406,11 +406,11 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                 </button>
                 <div className="text-right hidden sm:block">
                   <p className="text-xs text-muted-foreground">Custo</p>
-                  <p className="font-bold">{symbol} {costs.costPerUnit.toFixed(2)}</p>
+                  <p className="font-bold">{symbol} {costs.costPerUnit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 </div>
                 <div className="text-right hidden sm:block">
                   <p className="text-xs text-muted-foreground">Preço</p>
-                  <p className="font-bold text-primary">{symbol} {costs.sellingPrice.toFixed(2)}</p>
+                  <p className="font-bold text-primary">{symbol} {costs.sellingPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => openModal(recipe)} className="p-2 bg-secondary rounded-lg hover:bg-secondary/80">
@@ -732,15 +732,15 @@ const Recipes: React.FC<RecipesProps> = ({ recipes, ingredients, currency, onSav
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <div>
                           <p className="text-xs text-muted-foreground">Custo Total</p>
-                          <p className="text-xl font-bold">{symbol} {costs.totalCost.toFixed(2)}</p>
+                          <p className="text-xl font-bold">{symbol} {costs.totalCost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Preço Sugerido</p>
-                          <p className={`text-xl font-bold ${costs.customPricePerUnit ? 'text-muted-foreground line-through text-base' : 'text-primary'}`}>{symbol} {costs.suggestedPricePerUnit.toFixed(2)}</p>
+                          <p className={`text-xl font-bold ${costs.customPricePerUnit ? 'text-muted-foreground line-through text-base' : 'text-primary'}`}>{symbol} {costs.suggestedPricePerUnit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Preço Final</p>
-                          <p className="text-xl font-bold text-primary">{symbol} {costs.sellingPrice.toFixed(2)}</p>
+                          <p className="text-xl font-bold text-primary">{symbol} {costs.sellingPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                           <p className="text-xs text-muted-foreground">Margem: {profitMargin.toFixed(1)}%</p>
                         </div>
                       </div>);

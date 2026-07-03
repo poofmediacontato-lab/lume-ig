@@ -134,7 +134,7 @@ const VisualShoppingList: React.FC<VisualShoppingListProps> = ({
                 <p className="text-xs text-gray-500 uppercase tracking-wide">Comprados</p>
               </div>
               <div>
-                <p className="text-2xl font-bold text-gray-900 print:text-xl">{symbol} {totalValue.toFixed(2)}</p>
+                <p className="text-2xl font-bold text-gray-900 print:text-xl">{symbol} {totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 <p className="text-xs text-gray-500 uppercase tracking-wide">Estimado</p>
               </div>
             </div>
@@ -205,7 +205,7 @@ const VisualShoppingList: React.FC<VisualShoppingListProps> = ({
                             {item.quantity} {item.unit}
                           </p>
                           <p className={`text-xs ${item.checked ? 'text-gray-400' : 'text-gray-500'}`}>
-                            {symbol} {(item.price * item.quantity).toFixed(2)}
+                            {symbol} {(item.price * item.quantity).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </p>
                         </div>
                       </motion.div>

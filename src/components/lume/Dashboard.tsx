@@ -203,7 +203,7 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
                   <Tooltip 
                     cursor={{ fill: 'transparent' }}
                     contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff' }}
-                    formatter={(value: number) => `${symbol} ${value.toFixed(2)}`}
+                    formatter={(value: number) => `${symbol} ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                   />
                   <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
                   <Bar dataKey="lucro" name="Lucro" stackId="a" fill="#f59e0b" radius={[0, 4, 4, 0]} barSize={20} />

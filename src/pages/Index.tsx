@@ -199,7 +199,7 @@ const Index: React.FC = () => {
       const symbol = config.currency === 'BRL' ? 'R$' : config.currency === 'AOA' ? 'Kz' : 'MT';
       toast({
         title: "Venda registrada!",
-        description: `${quantity}x ${recipe.name} — Lucro: ${symbol} ${(totalRevenue - totalCost).toFixed(2)}`,
+        description: `${quantity}x ${recipe.name} — Lucro: ${symbol} ${(totalRevenue - totalCost).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       });
       setTimeout(() => setSyncing(false), 500);
       return;
@@ -230,7 +230,7 @@ const Index: React.FC = () => {
     const symbol = config.currency === 'BRL' ? 'R$' : config.currency === 'AOA' ? 'Kz' : 'MT';
     toast({
       title: "Venda registrada!",
-      description: `${quantity}x ${recipe.name} - Lucro: ${symbol} ${(totalRevenue - totalCost).toFixed(2)}${deductions.length > 0 ? `\nEstoque deduzido: ${deductions.join(', ')}` : ''}`,
+      description: `${quantity}x ${recipe.name} - Lucro: ${symbol} ${(totalRevenue - totalCost).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${deductions.length > 0 ? `\nEstoque deduzido: ${deductions.join(', ')}` : ''}`,
     });
     setTimeout(() => setSyncing(false), 500);
   };

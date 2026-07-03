@@ -121,10 +121,10 @@ const SalesReports: React.FC<Props> = ({ sales, recipes, currency }) => {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {stat(<DollarSign size={18} />, 'Receita', `${symbol} ${totals.revenue.toFixed(2)}`, `${totals.count} vendas`)}
-        {stat(<TrendingUp size={18} />, 'Lucro', `${symbol} ${totals.profit.toFixed(2)}`, `Margem ${totals.margin.toFixed(1)}%`)}
-        {stat(<Receipt size={18} />, 'Ticket Médio', `${symbol} ${totals.avgTicket.toFixed(2)}`, `${totals.items} itens`)}
-        {stat(<Calendar size={18} />, 'Custo (CMV)', `${symbol} ${totals.cost.toFixed(2)}`, `${totals.revenue > 0 ? ((totals.cost / totals.revenue) * 100).toFixed(1) : 0}% da receita`)}
+        {stat(<DollarSign size={18} />, 'Receita', `${symbol} ${totals.revenue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, `${totals.count} vendas`)}
+        {stat(<TrendingUp size={18} />, 'Lucro', `${symbol} ${totals.profit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, `Margem ${totals.margin.toFixed(1)}%`)}
+        {stat(<Receipt size={18} />, 'Ticket Médio', `${symbol} ${totals.avgTicket.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, `${totals.items} itens`)}
+        {stat(<Calendar size={18} />, 'Custo (CMV)', `${symbol} ${totals.cost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, `${totals.revenue > 0 ? ((totals.cost / totals.revenue) * 100).toFixed(1) : 0}% da receita`)}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -144,7 +144,7 @@ const SalesReports: React.FC<Props> = ({ sales, recipes, currency }) => {
                       <span className="text-muted-foreground mr-2">#{idx + 1}</span>{p.name}
                     </span>
                     <span className="text-muted-foreground whitespace-nowrap ml-2">
-                      {p.qty}x · {symbol} {p.revenue.toFixed(2)}
+                      {p.qty}x · {symbol} {p.revenue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="h-2 bg-secondary rounded-full overflow-hidden">
@@ -174,7 +174,7 @@ const SalesReports: React.FC<Props> = ({ sales, recipes, currency }) => {
                     <div className="font-medium">{p.name}</div>
                     <div className="text-xs text-muted-foreground">{p.count} vendas</div>
                   </div>
-                  <div className="font-bold text-primary">{symbol} {p.revenue.toFixed(2)}</div>
+                  <div className="font-bold text-primary">{symbol} {p.revenue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                 </div>
               ))}
             </div>
