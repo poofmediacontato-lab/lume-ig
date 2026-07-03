@@ -160,12 +160,12 @@ const CustomerCredit: React.FC<Props> = ({ currency }) => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="glass rounded-2xl p-5 border border-border">
           <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Total em Crédito</div>
-          <div className="text-2xl font-bold text-emerald-600">{symbol} {totalCredit.toFixed(2)}</div>
+          <div className="text-2xl font-bold text-emerald-600">{symbol} {totalCredit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
           <div className="text-xs text-muted-foreground mt-1">Saldo positivo dos clientes</div>
         </div>
         <div className="glass rounded-2xl p-5 border border-border">
           <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Total em Dívida</div>
-          <div className="text-2xl font-bold text-destructive">{symbol} {totalDebt.toFixed(2)}</div>
+          <div className="text-2xl font-bold text-destructive">{symbol} {totalDebt.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
           <div className="text-xs text-muted-foreground mt-1">A receber dos clientes</div>
         </div>
         <div className="glass rounded-2xl p-5 border border-border">
@@ -226,7 +226,7 @@ const CustomerCredit: React.FC<Props> = ({ currency }) => {
                       <div className={`text-sm font-bold whitespace-nowrap ${
                         b > 0 ? 'text-emerald-600' : b < 0 ? 'text-destructive' : 'text-muted-foreground'
                       }`}>
-                        {symbol} {b.toFixed(2)}
+                        {symbol} {b.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>
                     </div>
                   </button>
@@ -256,7 +256,7 @@ const CustomerCredit: React.FC<Props> = ({ currency }) => {
                     <div className={`text-2xl font-bold ${
                       balance(selected) > 0 ? 'text-emerald-600' : balance(selected) < 0 ? 'text-destructive' : ''
                     }`}>
-                      {symbol} {balance(selected).toFixed(2)}
+                      {symbol} {balance(selected).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                   </div>
                 </div>
@@ -315,7 +315,7 @@ const CustomerCredit: React.FC<Props> = ({ currency }) => {
                           </div>
                           <div className="flex items-center gap-3">
                             <div className={`font-bold ${positive ? 'text-emerald-600' : 'text-destructive'}`}>
-                              {positive ? '+' : '-'}{symbol} {e.amount.toFixed(2)}
+                              {positive ? '+' : '-'}{symbol} {e.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </div>
                             <button onClick={() => deleteEntry(e.id)}
                               className="text-muted-foreground hover:text-destructive">

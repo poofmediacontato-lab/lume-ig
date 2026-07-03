@@ -150,7 +150,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
             className="lg:hidden relative bg-primary text-primary-foreground px-5 py-3 rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-primary/20 active:scale-95 transition-all"
           >
             <ShoppingCart size={20} />
-            <span>{symbol} {cartTotal.toFixed(2)}</span>
+            <span>{symbol} {cartTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             <span className="absolute -top-2 -right-2 w-6 h-6 bg-accent text-accent-foreground text-xs rounded-full flex items-center justify-center font-bold">
               {cartItemCount}
             </span>
@@ -235,7 +235,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                     <div className="p-3">
                       <p className="font-semibold text-sm truncate">{recipe.name}</p>
                       <div className="flex items-center justify-between mt-1">
-                        <span className="text-primary font-bold">{symbol} {price.toFixed(2)}</span>
+                        <span className="text-primary font-bold">{symbol} {price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                         <span className="text-[10px] bg-secondary px-2 py-0.5 rounded-full text-muted-foreground">{recipe.category}</span>
                       </div>
                     </div>
@@ -304,7 +304,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                   {/* Details */}
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm truncate">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">{symbol} {item.price.toFixed(2)} /un</p>
+                    <p className="text-xs text-muted-foreground">{symbol} {item.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} /un</p>
                     
                     {/* Quantity Controls */}
                     <div className="flex items-center gap-2 mt-1.5">
@@ -332,7 +332,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
 
                   {/* Line Total */}
                   <div className="text-right flex-shrink-0">
-                    <p className="font-bold text-sm">{symbol} {(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-bold text-sm">{symbol} {(item.price * item.quantity).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                   </div>
                 </div>
               ))
@@ -346,15 +346,15 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-medium">{symbol} {cartTotal.toFixed(2)}</span>
+                  <span className="font-medium">{symbol} {cartTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Custo</span>
-                  <span className="text-muted-foreground">- {symbol} {cartCost.toFixed(2)}</span>
+                  <span className="text-muted-foreground">- {symbol} {cartCost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-border">
                   <span className="font-bold">Lucro</span>
-                  <span className="font-bold text-primary text-lg">{symbol} {cartProfit.toFixed(2)}</span>
+                  <span className="font-bold text-primary text-lg">{symbol} {cartProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               </div>
 
@@ -439,7 +439,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm truncate">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">{item.quantity}x {symbol} {item.price.toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground">{item.quantity}x {symbol} {item.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button onClick={() => updateQuantity(item.recipeId, -1)} className="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center">
@@ -450,7 +450,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                       <Plus size={14} />
                     </button>
                   </div>
-                  <p className="font-bold text-sm flex-shrink-0">{symbol} {(item.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-bold text-sm flex-shrink-0">{symbol} {(item.price * item.quantity).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 </div>
               ))}
             </div>
@@ -459,11 +459,11 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
             <div className="space-y-3 pt-4 border-t border-border">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Total</span>
-                <span className="font-bold text-lg">{symbol} {cartTotal.toFixed(2)}</span>
+                <span className="font-bold text-lg">{symbol} {cartTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Lucro estimado</span>
-                <span className="font-bold text-primary">{symbol} {cartProfit.toFixed(2)}</span>
+                <span className="font-bold text-primary">{symbol} {cartProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
               <div className="space-y-1.5 pt-1">
                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">NIF do Cliente (opcional)</label>
@@ -522,7 +522,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
           </DialogHeader>
           <div className="space-y-3 py-2">
             <p className="text-sm text-muted-foreground">
-              Fatura <strong>{lastInvoiceData?.invoiceNumber}</strong> — Total: <strong>{lastInvoiceData?.symbol} {lastInvoiceData?.total.toFixed(2)}</strong>
+              Fatura <strong>{lastInvoiceData?.invoiceNumber}</strong> — Total: <strong>{lastInvoiceData?.symbol} {lastInvoiceData?.total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Button

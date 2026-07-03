@@ -233,10 +233,10 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
                       </span>
                     </td>
                     <td className="p-4 text-right font-medium">
-                      {symbol} {sale.totalRevenue.toFixed(2)}
+                      {symbol} {sale.totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                     <td className="p-4 text-right font-bold text-emerald-400">
-                      {symbol} {sale.profit.toFixed(2)}
+                      {symbol} {sale.profit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                     <td className="p-4 text-right text-sm text-muted-foreground">
                       <span className="flex items-center justify-end gap-1">

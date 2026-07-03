@@ -75,7 +75,7 @@ const RegisterSaleModal: React.FC<RegisterSaleModalProps> = ({
             >
               {recipes.map(r => (
                 <option key={r.id} value={r.id}>
-                  {r.name} - {symbol} {(r.suggestedPrice || 0).toFixed(2)}
+                  {r.name} - {symbol} {(r.suggestedPrice || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </option>
               ))}
             </select>
@@ -125,15 +125,15 @@ const RegisterSaleModal: React.FC<RegisterSaleModalProps> = ({
             <div className="bg-secondary/50 rounded-2xl p-4 space-y-3">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Receita Bruta</span>
-                <span className="font-bold">{symbol} {totalRevenue.toFixed(2)}</span>
+                <span className="font-bold">{symbol} {totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Custo Total</span>
-                <span className="font-medium text-muted-foreground">- {symbol} {totalCost.toFixed(2)}</span>
+                <span className="font-medium text-muted-foreground">- {symbol} {totalCost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
               <div className="flex justify-between pt-3 border-t border-border">
                 <span className="font-bold">Lucro Líquido</span>
-                <span className="font-bold text-primary text-xl">{symbol} {profit.toFixed(2)}</span>
+                <span className="font-bold text-primary text-xl">{symbol} {profit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             </div>
           )}

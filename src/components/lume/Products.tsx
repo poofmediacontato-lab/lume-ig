@@ -213,7 +213,7 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                     {p.category}
                   </p>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-primary font-bold">{symbol} {(p.customPrice || 0).toFixed(2)}</span>
+                    <span className="text-primary font-bold">{symbol} {(p.customPrice || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     <span className="text-xs text-muted-foreground">{p.stock ?? 0} un</span>
                   </div>
                   <div className="flex gap-1 pt-2">
@@ -249,7 +249,7 @@ const Products: React.FC<ProductsProps> = ({ recipes, currency, onSave, onDelete
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-primary">{symbol} {(p.customPrice || 0).toFixed(2)}</p>
+                  <p className="font-bold text-primary">{symbol} {(p.customPrice || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                   <p className={`text-xs ${lowStock ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}>
                     {p.stock ?? 0} un
                   </p>

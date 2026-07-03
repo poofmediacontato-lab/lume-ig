@@ -144,7 +144,7 @@ const ProductionPlan: React.FC<ProductionPlanProps> = ({ recipes, ingredients, c
             </h3>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Custo Total</p>
-              <p className="text-xl font-bold text-primary">{symbol} {totalCost.toFixed(2)}</p>
+              <p className="text-xl font-bold text-primary">{symbol} {totalCost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             </div>
           </div>
           
@@ -162,7 +162,7 @@ const ProductionPlan: React.FC<ProductionPlanProps> = ({ recipes, ingredients, c
                   <tr key={idx} className="border-b border-border/50">
                     <td className="py-3 px-2 font-medium">{ing.name}</td>
                     <td className="py-3 px-2 text-right">{ing.quantity.toFixed(1)} {ing.unit}</td>
-                    <td className="py-3 px-2 text-right">{symbol} {ing.cost.toFixed(2)}</td>
+                    <td className="py-3 px-2 text-right">{symbol} {ing.cost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                   </tr>
                 ))}
               </tbody>

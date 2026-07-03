@@ -199,7 +199,7 @@ const Operations: React.FC<OperationsProps> = ({
             </div>
             <div className="glass p-6 rounded-2xl">
               <p className="text-sm text-muted-foreground mb-1">Total Estimado</p>
-              <p className="text-2xl font-bold">{symbol} {totalEstimated.toFixed(2)}</p>
+              <p className="text-2xl font-bold">{symbol} {totalEstimated.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             </div>
           </div>
 
@@ -234,7 +234,7 @@ const Operations: React.FC<OperationsProps> = ({
                       <option value=""></option>
                       {ingredients.map(ing => (
                         <option key={ing.id} value={ing.id}>
-                          {ing.name} ({ing.unit}) - {symbol} {ing.packagePrice.toFixed(2)}
+                          {ing.name} ({ing.unit}) - {symbol} {ing.packagePrice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </option>
                       ))}
                     </select>
@@ -299,7 +299,7 @@ const Operations: React.FC<OperationsProps> = ({
                   <div className="flex-1 min-w-0">
                     <p className={`font-medium ${item.checked ? 'line-through' : ''}`}>{item.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      {item.quantity} {item.unit} • {symbol} {(item.price * item.quantity).toFixed(2)}
+                      {item.quantity} {item.unit} • {symbol} {(item.price * item.quantity).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </p>
                   </div>
                   

@@ -173,7 +173,7 @@ const ClientMenuViewer: React.FC<ClientMenuViewerProps> = ({
                               </h3>
                               <span className="flex-1 border-b border-dotted border-white/20 print:border-gray-400 translate-y-[-4px]" />
                               <span className="font-serif text-2xl print:text-base text-amber-400 print:text-amber-700 font-semibold whitespace-nowrap">
-                                {symbol} {calculateRecipePrice(recipe).toFixed(2)}
+                                {symbol} {calculateRecipePrice(recipe).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                               </span>
                             </div>
 

@@ -146,11 +146,11 @@ const WasteTracker: React.FC<WasteTrackerProps> = ({
         </div>
         <div className="glass p-6 rounded-2xl">
           <p className="text-sm text-muted-foreground mb-1">Custo Mensal</p>
-          <p className="text-2xl font-bold text-destructive">{symbol} {monthlyWasteCost.toFixed(2)}</p>
+          <p className="text-2xl font-bold text-destructive">{symbol} {monthlyWasteCost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
         </div>
         <div className="glass p-6 rounded-2xl">
           <p className="text-sm text-muted-foreground mb-1">Custo Total</p>
-          <p className="text-2xl font-bold">{symbol} {totalWasteCost.toFixed(2)}</p>
+          <p className="text-2xl font-bold">{symbol} {totalWasteCost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
         </div>
       </div>
 
@@ -238,7 +238,7 @@ const WasteTracker: React.FC<WasteTrackerProps> = ({
 
         {selectedId && (
           <p className="mt-2 text-sm text-muted-foreground">
-            Custo estimado: <span className="text-destructive font-medium">{symbol} {calculateCost().toFixed(2)}</span>
+            Custo estimado: <span className="text-destructive font-medium">{symbol} {calculateCost().toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </p>
         )}
       </div>
@@ -255,7 +255,7 @@ const WasteTracker: React.FC<WasteTrackerProps> = ({
               <div key={key} className="bg-secondary/50 rounded-xl p-3 text-center">
                 <p className="text-sm text-muted-foreground">{label}</p>
                 <p className="font-bold text-destructive">
-                  {symbol} {(reasonStats[key] || 0).toFixed(2)}
+                  {symbol} {(reasonStats[key] || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               </div>
             ))}
@@ -288,7 +288,7 @@ const WasteTracker: React.FC<WasteTrackerProps> = ({
                 {record.notes && <p className="text-xs text-muted-foreground mt-1">{record.notes}</p>}
               </div>
               
-              <p className="font-bold text-destructive">{symbol} {record.cost.toFixed(2)}</p>
+              <p className="font-bold text-destructive">{symbol} {record.cost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
               
               <button
                 onClick={() => removeRecord(record.id)}

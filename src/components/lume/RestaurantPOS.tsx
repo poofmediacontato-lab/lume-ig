@@ -385,7 +385,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
 
     toast({
       title: `Mesa ${selectedTable.number} fechada!`,
-      description: `Total: ${symbol} ${subtotal.toFixed(2)} | Lucro: ${symbol} ${profit.toFixed(2)}`,
+      description: `Total: ${symbol} ${subtotal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | Lucro: ${symbol} ${profit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     });
 
     // Clean up state
@@ -550,7 +550,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                     )}
                     <p className="text-sm font-semibold text-foreground truncate">{recipe.name}</p>
                     <p className="text-xs text-muted-foreground truncate">{recipe.category}</p>
-                    <p className="text-sm font-bold text-primary mt-1">{symbol} {price.toFixed(2)}</p>
+                    <p className="text-sm font-bold text-primary mt-1">{symbol} {price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                   </motion.button>
                 );
               })}
@@ -592,7 +592,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-foreground truncate">{item.recipe_name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {symbol} {item.unit_price.toFixed(2)} × {item.quantity}
+                          {symbol} {item.unit_price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} × {item.quantity}
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
@@ -611,7 +611,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                         </button>
                       </div>
                       <p className="text-sm font-bold text-foreground w-20 text-right">
-                        {symbol} {item.total_price.toFixed(2)}
+                        {symbol} {item.total_price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </p>
                     </motion.div>
                   ))}
@@ -626,13 +626,13 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="font-semibold text-foreground">
-                  {symbol} {currentItems.reduce((s, i) => s + i.total_price, 0).toFixed(2)}
+                  {symbol} {currentItems.reduce((s, i) => s + i.total_price, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Custo</span>
                 <span className="text-muted-foreground">
-                  {symbol} {currentItems.reduce((s, i) => s + (i.unit_cost * i.quantity), 0).toFixed(2)}
+                  {symbol} {currentItems.reduce((s, i) => s + (i.unit_cost * i.quantity), 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="flex justify-between text-base font-bold border-t border-border pt-2 mt-2">
@@ -641,7 +641,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                   {symbol} {(
                     currentItems.reduce((s, i) => s + i.total_price, 0) -
                     currentItems.reduce((s, i) => s + (i.unit_cost * i.quantity), 0)
-                  ).toFixed(2)}
+                  ).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
             </div>
@@ -694,13 +694,13 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                 {currentItems.map(item => (
                   <div key={item.id} className="flex justify-between text-sm">
                     <span>{item.quantity}× {item.recipe_name}</span>
-                    <span className="font-medium">{symbol} {item.total_price.toFixed(2)}</span>
+                    <span className="font-medium">{symbol} {item.total_price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
                 ))}
                 <div className="border-t border-border pt-2 mt-2 flex justify-between font-bold text-lg">
                   <span>Total</span>
                   <span className="text-primary">
-                    {symbol} {currentItems.reduce((s, i) => s + i.total_price, 0).toFixed(2)}
+                    {symbol} {currentItems.reduce((s, i) => s + i.total_price, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>
@@ -830,7 +830,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                   <div className="border-t border-border pt-2 mt-1">
                     <div className="flex justify-between items-baseline">
                       <span className="text-xs text-muted-foreground">{itemCount} itens</span>
-                      <span className="text-sm font-bold text-primary">{symbol} {total.toFixed(2)}</span>
+                      <span className="text-sm font-bold text-primary">{symbol} {total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 )}
@@ -932,7 +932,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
           </DialogHeader>
           <div className="space-y-3 py-2">
             <p className="text-sm text-muted-foreground">
-              Fatura <strong>{lastInvoiceData?.invoiceNumber}</strong> — Total: <strong>{lastInvoiceData?.symbol} {lastInvoiceData?.total.toFixed(2)}</strong>
+              Fatura <strong>{lastInvoiceData?.invoiceNumber}</strong> — Total: <strong>{lastInvoiceData?.symbol} {lastInvoiceData?.total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Button
