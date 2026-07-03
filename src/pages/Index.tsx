@@ -26,7 +26,7 @@ const Index: React.FC = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = React.useState<TabType>('dashboard');
-  const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history' | 'reports' | 'credit'>('restaurant');
+  const [salesSubTab, setSalesSubTab] = React.useState<'restaurant' | 'pos' | 'history' | 'reports' | 'credit'>('pos');
   const isSalesCollapsed = activeTab === 'sales' && (salesSubTab === 'restaurant' || salesSubTab === 'pos');
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
@@ -297,8 +297,8 @@ const Index: React.FC = () => {
           {/* Sub-tabs */}
           <div className="flex gap-2 flex-wrap">
             {([
-              { id: 'restaurant', label: '🍽️ Restaurante' },
               { id: 'pos', label: 'Venda Rápida' },
+              { id: 'restaurant', label: '🍽️ Restaurante' },
               { id: 'history', label: 'Histórico' },
               { id: 'reports', label: '📊 Relatórios' },
               { id: 'credit', label: '💳 Crédito' },
