@@ -28,6 +28,9 @@ export const loadTaxonomy = (): Taxonomy => {
 
 export const saveTaxonomy = (t: Taxonomy) => {
   localStorage.setItem(KEY, JSON.stringify(t));
+  try {
+    window.dispatchEvent(new CustomEvent('lume:taxonomy-updated'));
+  } catch {}
 };
 
 export const addCategory = (t: Taxonomy, category: string): Taxonomy => {
