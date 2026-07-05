@@ -117,6 +117,14 @@ const Index: React.FC = () => {
     schedulePush(user.id);
   }, [user, hydrated, config, ingredients, recipes, sales, shoppingList, wasteRecords]);
 
+  // Also push when taxonomy (categories/subcategories) changes in localStorage
+  React.useEffect(() => {
+    if (!user || !hydrated) return;
+    const handler = () => schedulePush(user.id);
+    window.addEventListener('lume:taxonomy-updated', handler);
+    return () => window.removeEventListener('lume:taxonomy-updated', handler);
+  }, [user, hydrated]);
+
 
   // Handlers
   const saveRecipe = (recipe: Recipe) => {
