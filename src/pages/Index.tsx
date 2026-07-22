@@ -436,7 +436,8 @@ const Index: React.FC = () => {
               recipes={recipes} 
               currency={config.currency} 
               config={config}
-              onDelete={deleteSale} 
+              onDelete={deleteSale}
+              onCancel={cancelSale}
             />
           ) : salesSubTab === 'reports' ? (
             <SalesReports sales={sales} recipes={recipes} currency={config.currency} />
