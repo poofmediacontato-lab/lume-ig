@@ -58,6 +58,14 @@ export interface Sale {
   invoiceNumber?: string;
   clientNIF?: string;
   paymentMethod?: string;
+  /** Tipo de documento fiscal: FT (Fatura) ou NC (Nota de Crédito) */
+  docType?: 'FT' | 'NC';
+  /** Se este registo é uma NC, referência à fatura original anulada */
+  originalInvoice?: string;
+  /** Motivo da anulação (obrigatório na NC segundo AGT) */
+  cancelReason?: string;
+  /** Marca fatura original como anulada (quando existe NC associada) */
+  canceledByNC?: string;
 }
 
 export interface ShoppingItem {
