@@ -16,7 +16,9 @@ export interface InvoiceData {
   businessAddress?: string;
   businessNIF?: string;
   businessLogoUrl?: string;
+  clientName?: string;
   clientNIF?: string;
+  clientAddress?: string;
   invoiceNumber: string;
   date: string;
   time: string;
@@ -29,11 +31,17 @@ export interface InvoiceData {
   currency: string;
   symbol: string;
   isPreview?: boolean;
+  /** Tipo de documento: FT (Fatura), NC (Nota de Crédito), PC (Pré-Conta) */
+  docType?: 'FT' | 'NC' | 'PC';
+  /** Nº da fatura original a que a NC se refere */
+  originalInvoice?: string;
+  /** Motivo da anulação (obrigatório em NC segundo AGT) */
+  cancelReason?: string;
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
   cash: 'Dinheiro',
-  card: 'Cartão',
+  card: 'Multicaixa',
   transfer: 'Transferência',
 };
 
