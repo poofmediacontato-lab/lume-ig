@@ -197,6 +197,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
 
         <div style="text-align:center;margin-top:10px;">
           <p style="margin:0;font-size:10px;color:#444;font-family:${mono};letter-spacing:1px;">★ OBRIGADO PELA PREFERÊNCIA ★</p>
+          ${(data.docType === 'FT' || data.docType === 'NC') ? `<p style="margin:6px 0 0;font-size:8px;color:#555;font-family:${mono};letter-spacing:1px;">Processado por programa validado — Lume · AGT</p>` : ''}
           <p style="margin:4px 0 0;font-size:8px;color:#aaa;font-family:${mono};letter-spacing:2px;">POWERED BY LUME</p>
         </div>
       </div>
