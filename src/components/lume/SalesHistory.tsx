@@ -10,6 +10,7 @@ import {
   FileDown,
   X,
   Receipt,
+  Ban,
 } from 'lucide-react';
 import { Sale, Recipe, BusinessConfig } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
@@ -21,9 +22,10 @@ interface SalesHistoryProps {
   currency: string;
   config?: BusinessConfig;
   onDelete: (id: string) => void;
+  onCancel?: (id: string, reason: string) => void;
 }
 
-const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, config, onDelete }) => {
+const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, config, onDelete, onCancel }) => {
   const symbol = CURRENCY_SYMBOLS[currency];
   const [search, setSearch] = React.useState('');
   const [dateFrom, setDateFrom] = React.useState('');
@@ -73,7 +75,9 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
 
   const buildInvoice = (sale: Sale): InvoiceData => {
     const recipe = recipes.find(r => r.id === sale.recipeId);
-    const unitPrice = sale.quantity > 0 ? sale.totalRevenue / sale.quantity : sale.totalRevenue;
+    const qty = Math.abs(sale.quantity) || 1;
+    const revenue = Math.abs(sale.totalRevenue);
+    const unitPrice = qty > 0 ? revenue / qty : revenue;
     const d = new Date(sale.timestamp);
     return {
       businessName: config?.name || 'Lume',
@@ -86,15 +90,19 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
       time: d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
       items: [{
         name: recipe?.name || 'Produto',
-        quantity: sale.quantity,
+        quantity: qty,
         unitPrice,
-        totalPrice: sale.totalRevenue,
+        totalPrice: revenue,
+        vatRate: recipe?.vatRate,
       }],
-      subtotal: sale.totalRevenue,
-      total: sale.totalRevenue,
+      subtotal: revenue,
+      total: revenue,
       paymentMethod: sale.paymentMethod,
       currency,
       symbol,
+      docType: sale.docType || 'FT',
+      originalInvoice: sale.originalInvoice,
+      cancelReason: sale.cancelReason,
     };
   };
 
@@ -214,17 +222,34 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
                 </tr>
               </thead>
               <tbody>
-                {filteredSales.map((sale) => (
-                  <tr key={sale.id} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
+                {filteredSales.map((sale) => {
+                  const isNC = sale.docType === 'NC';
+                  const isCanceled = !!sale.canceledByNC;
+                  return (
+                  <tr key={sale.id} className={`border-b border-border/50 hover:bg-secondary/30 transition-colors ${isCanceled ? 'opacity-60' : ''}`}>
                     <td className="p-4">
-                      <span className="font-mono text-xs bg-secondary px-2 py-1 rounded-md">
-                        {sale.invoiceNumber || '—'}
-                      </span>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`font-mono text-xs px-2 py-1 rounded-md ${isNC ? 'bg-red-500/10 text-red-500 border border-red-500/30' : 'bg-secondary'}`}>
+                          {sale.invoiceNumber || '—'}
+                        </span>
+                        {isNC && (
+                          <span className="text-[10px] font-bold text-red-500 uppercase tracking-wider">NC</span>
+                        )}
+                        {isCanceled && (
+                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider line-through">Anulada</span>
+                        )}
+                      </div>
+                      {sale.originalInvoice && (
+                        <p className="text-[10px] text-muted-foreground mt-1">Ref: <span className="font-mono">{sale.originalInvoice}</span></p>
+                      )}
                     </td>
                     <td className="p-4">
                       <p className="font-medium">{getRecipeName(sale.recipeId)}</p>
                       {sale.clientNIF && (
                         <p className="text-xs text-muted-foreground mt-0.5">NIF Cliente: <span className="font-mono">{sale.clientNIF}</span></p>
+                      )}
+                      {sale.cancelReason && (
+                        <p className="text-xs text-red-500 mt-0.5">Motivo: {sale.cancelReason}</p>
                       )}
                     </td>
                     <td className="p-4 text-center">
@@ -232,10 +257,10 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
                         {sale.quantity}x
                       </span>
                     </td>
-                    <td className="p-4 text-right font-medium">
+                    <td className={`p-4 text-right font-medium ${isNC ? 'text-red-500' : ''}`}>
                       {symbol} {sale.totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
-                    <td className="p-4 text-right font-bold text-emerald-400">
+                    <td className={`p-4 text-right font-bold ${sale.profit < 0 ? 'text-red-500' : 'text-emerald-400'}`}>
                       {symbol} {sale.profit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                     <td className="p-4 text-right text-sm text-muted-foreground">
@@ -248,7 +273,7 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => printInvoice(buildInvoice(sale))}
-                          title="Imprimir fatura"
+                          title="Imprimir"
                           className="p-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-all"
                         >
                           <Printer size={16} />
@@ -260,9 +285,25 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
                         >
                           <FileDown size={16} />
                         </button>
+                        {onCancel && !isNC && !isCanceled && (
+                          <button
+                            onClick={() => {
+                              const reason = window.prompt('Motivo da anulação (obrigatório — AGT):\nEx: Erro de faturação, devolução, engano no NIF...');
+                              if (reason && reason.trim().length >= 3) {
+                                onCancel(sale.id, reason.trim());
+                              } else if (reason !== null) {
+                                alert('É obrigatório indicar o motivo (mín. 3 caracteres).');
+                              }
+                            }}
+                            title="Emitir Nota de Crédito (anular)"
+                            className="p-2 bg-red-500/10 text-red-500 rounded-lg hover:bg-red-500/20 transition-all"
+                          >
+                            <Ban size={16} />
+                          </button>
+                        )}
                         <button
                           onClick={() => onDelete(sale.id)}
-                          title="Excluir"
+                          title="Excluir do histórico"
                           className="p-2 bg-destructive/10 text-destructive rounded-lg hover:bg-destructive/20 transition-all"
                         >
                           <Trash2 size={16} />
@@ -270,7 +311,8 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

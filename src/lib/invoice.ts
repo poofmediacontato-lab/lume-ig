@@ -16,7 +16,9 @@ export interface InvoiceData {
   businessAddress?: string;
   businessNIF?: string;
   businessLogoUrl?: string;
+  clientName?: string;
   clientNIF?: string;
+  clientAddress?: string;
   invoiceNumber: string;
   date: string;
   time: string;
@@ -29,11 +31,17 @@ export interface InvoiceData {
   currency: string;
   symbol: string;
   isPreview?: boolean;
+  /** Tipo de documento: FT (Fatura), NC (Nota de Crédito), PC (Pré-Conta) */
+  docType?: 'FT' | 'NC' | 'PC';
+  /** Nº da fatura original a que a NC se refere */
+  originalInvoice?: string;
+  /** Motivo da anulação (obrigatório em NC segundo AGT) */
+  cancelReason?: string;
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
   cash: 'Dinheiro',
-  card: 'Cartão',
+  card: 'Multicaixa',
   transfer: 'Transferência',
 };
 
@@ -67,9 +75,16 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
     ? `<p style="margin:2px 0 0;font-size:10px;color:#666;font-family:${mono};">NIF: ${data.businessNIF}</p>`
     : '';
 
-  const clientNIFLine = data.clientNIF
-    ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">NIF CLIENTE</span><span style="color:#111;font-weight:700;">${data.clientNIF}</span></div>`
-    : '';
+  const clientBlock = (data.clientNIF || data.clientName || data.clientAddress)
+    ? `<div style="margin:10px 0;padding:8px 0;border-top:1px dashed #999;">
+        <div style="font-size:9px;color:#777;letter-spacing:2px;font-family:${mono};margin-bottom:4px;">CLIENTE</div>
+        ${data.clientName ? `<div style="font-size:11px;font-family:${mono};color:#111;font-weight:700;">${data.clientName}</div>` : ''}
+        ${data.clientNIF ? `<div style="font-size:11px;font-family:${mono};color:#111;">NIF: ${data.clientNIF}</div>` : `<div style="font-size:10px;font-family:${mono};color:#777;">Consumidor Final</div>`}
+        ${data.clientAddress ? `<div style="font-size:10px;font-family:${mono};color:#555;">${data.clientAddress}</div>` : ''}
+      </div>`
+    : `<div style="margin:10px 0;padding:8px 0;border-top:1px dashed #999;"><div style="font-size:9px;color:#777;letter-spacing:2px;font-family:${mono};margin-bottom:4px;">CLIENTE</div><div style="font-size:10px;font-family:${mono};color:#777;">Consumidor Final</div></div>`;
+
+  const clientNIFLine = '';
 
   // Config persistido (por dispositivo ou por loja)
   const pos = getPosConfig();
@@ -100,19 +115,27 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
           ${businessNIFLine}
         </div>
 
-        <div style="text-align:center;margin:10px 0;">
-          <span style="display:inline-block;padding:4px 14px;border:1.5px solid ${data.isPreview ? '#FCA311' : '#111'};color:${data.isPreview ? '#FCA311' : '#111'};font-size:10px;font-weight:800;letter-spacing:3px;font-family:${mono};">${data.isPreview ? 'CONSULTA DA MESA' : 'RECIBO DE VENDA'}</span>
-          ${data.isPreview ? `<p style="margin:6px 0 0;font-size:9px;color:#999;font-family:${mono};letter-spacing:1.5px;">NÃO É DOCUMENTO FISCAL</p>` : ''}
-        </div>
+        ${(() => {
+          const dt = data.docType || (data.isPreview ? 'PC' : 'FT');
+          const label = dt === 'NC' ? 'NOTA DE CRÉDITO' : dt === 'PC' ? 'CONSULTA DA MESA' : 'FATURA';
+          const color = dt === 'NC' ? '#B91C1C' : dt === 'PC' ? '#FCA311' : '#111';
+          const sub = dt === 'PC' ? `<p style="margin:6px 0 0;font-size:9px;color:#999;font-family:${mono};letter-spacing:1.5px;">NÃO É DOCUMENTO FISCAL</p>` : '';
+          return `<div style="text-align:center;margin:10px 0;">
+            <span style="display:inline-block;padding:4px 14px;border:1.5px solid ${color};color:${color};font-size:10px;font-weight:800;letter-spacing:3px;font-family:${mono};">${label}</span>
+            ${sub}
+          </div>`;
+        })()}
 
         <!-- Invoice Info -->
         <div style="margin:12px 0;padding:10px 0;border-top:1px dashed #999;border-bottom:1px dashed #999;">
           <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">Nº</span><span style="color:#111;font-weight:700;">${data.invoiceNumber}</span></div>
           <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">DATA</span><span style="color:#111;font-weight:700;">${data.date} ${data.time}</span></div>
+          ${data.originalInvoice ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">REF. FATURA</span><span style="color:#B91C1C;font-weight:700;">${data.originalInvoice}</span></div>` : ''}
+          ${data.cancelReason ? `<div style="font-size:10px;font-family:${mono};margin:4px 0 0;color:#555;"><span style="color:#777;">MOTIVO: </span>${data.cancelReason}</div>` : ''}
           ${tableInfo}
           ${paymentInfo}
-          ${clientNIFLine}
         </div>
+        ${clientBlock}
 
         <!-- Items -->
         <table style="width:100%;border-collapse:collapse;margin-bottom:6px;">
@@ -174,6 +197,7 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
 
         <div style="text-align:center;margin-top:10px;">
           <p style="margin:0;font-size:10px;color:#444;font-family:${mono};letter-spacing:1px;">★ OBRIGADO PELA PREFERÊNCIA ★</p>
+          ${(data.docType === 'FT' || data.docType === 'NC') ? `<p style="margin:6px 0 0;font-size:8px;color:#555;font-family:${mono};letter-spacing:1px;">Processado por programa validado — Lume · AGT</p>` : ''}
           <p style="margin:4px 0 0;font-size:8px;color:#aaa;font-family:${mono};letter-spacing:2px;">POWERED BY LUME</p>
         </div>
       </div>
@@ -371,4 +395,18 @@ export function generateInvoiceNumber(): string {
     next = Math.floor(Math.random() * 9999) + 1;
   }
   return `FT ${String(next).padStart(6, '0')}`;
+}
+
+export function generateCreditNoteNumber(): string {
+  const KEY = 'lume_credit_note_counter';
+  let next = 1;
+  try {
+    const raw = localStorage.getItem(KEY);
+    const current = raw ? parseInt(raw, 10) : 0;
+    next = (Number.isFinite(current) && current > 0 ? current : 0) + 1;
+    localStorage.setItem(KEY, String(next));
+  } catch {
+    next = Math.floor(Math.random() * 9999) + 1;
+  }
+  return `NC ${String(next).padStart(6, '0')}`;
 }
