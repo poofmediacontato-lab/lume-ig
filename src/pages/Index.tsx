@@ -252,6 +252,93 @@ const Index: React.FC = () => {
     });
   };
 
+  const cancelSale = (id: string, reason: string) => {
+    const original = sales.find(s => s.id === id);
+    if (!original || original.docType === 'NC' || original.canceledByNC) return;
+    const recipe = recipes.find(r => r.id === original.recipeId);
+    const ncNumber = generateCreditNoteNumber();
+    const now = new Date();
+
+    const ncSale: Sale = {
+      id: 'nc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      recipeId: original.recipeId,
+      quantity: -Math.abs(original.quantity),
+      totalRevenue: -Math.abs(original.totalRevenue),
+      totalCost: -Math.abs(original.totalCost),
+      profit: -Math.abs(original.profit),
+      timestamp: now.toISOString(),
+      invoiceNumber: ncNumber,
+      clientNIF: original.clientNIF,
+      paymentMethod: original.paymentMethod,
+      docType: 'NC',
+      originalInvoice: original.invoiceNumber,
+      cancelReason: reason,
+    };
+
+    setSales(prev => [
+      ncSale,
+      ...prev.map(s => s.id === id ? { ...s, canceledByNC: ncNumber } : s),
+    ]);
+
+    // Repor stock (quick product) ou insumos (receita)
+    if (recipe?.isQuickProduct) {
+      setRecipes(prev => prev.map(r =>
+        r.id === recipe.id
+          ? { ...r, stock: (Number(r.stock) || 0) + Math.abs(original.quantity) }
+          : r
+      ));
+    } else if (recipe) {
+      const recipeYield = recipe.yield || 1;
+      recipe.ingredients.forEach(ri => {
+        const ing = ingredients.find(i => i.id === ri.ingredientId);
+        if (!ing) return;
+        const isMetric = ing.unit === 'kg' || ing.unit === 'l';
+        const divisor = isMetric ? 1000 : 1;
+        const perUnit = ri.quantity / divisor / recipeYield;
+        const restore = perUnit * Math.abs(original.quantity);
+        setIngredients(prev => prev.map(i =>
+          i.id === ing.id ? { ...i, stock: Number(i.stock) + restore } : i
+        ));
+      });
+    }
+
+    // Imprimir automaticamente a NC
+    const symbol = CURRENCY_SYMBOLS[config.currency];
+    const qty = Math.abs(original.quantity);
+    const revenue = Math.abs(original.totalRevenue);
+    const nc: InvoiceData = {
+      businessName: config.name || 'Lume',
+      businessAddress: config.address,
+      businessNIF: config.nif,
+      businessLogoUrl: config.logoUrl,
+      clientNIF: original.clientNIF,
+      invoiceNumber: ncNumber,
+      date: now.toLocaleDateString('pt-BR'),
+      time: now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      items: [{
+        name: recipe?.name || 'Produto',
+        quantity: qty,
+        unitPrice: qty > 0 ? revenue / qty : revenue,
+        totalPrice: revenue,
+        vatRate: recipe?.vatRate,
+      }],
+      subtotal: revenue,
+      total: revenue,
+      paymentMethod: original.paymentMethod,
+      currency: config.currency,
+      symbol,
+      docType: 'NC',
+      originalInvoice: original.invoiceNumber,
+      cancelReason: reason,
+    };
+    printInvoice(nc);
+
+    toast({
+      title: `Nota de Crédito ${ncNumber} emitida`,
+      description: `Fatura ${original.invoiceNumber} anulada. Stock reposto.`,
+    });
+  };
+
   const saveConfig = (newConfig: BusinessConfig) => {
     setConfig(newConfig);
     toast({
