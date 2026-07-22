@@ -396,3 +396,17 @@ export function generateInvoiceNumber(): string {
   }
   return `FT ${String(next).padStart(6, '0')}`;
 }
+
+export function generateCreditNoteNumber(): string {
+  const KEY = 'lume_credit_note_counter';
+  let next = 1;
+  try {
+    const raw = localStorage.getItem(KEY);
+    const current = raw ? parseInt(raw, 10) : 0;
+    next = (Number.isFinite(current) && current > 0 ? current : 0) + 1;
+    localStorage.setItem(KEY, String(next));
+  } catch {
+    next = Math.floor(Math.random() * 9999) + 1;
+  }
+  return `NC ${String(next).padStart(6, '0')}`;
+}
