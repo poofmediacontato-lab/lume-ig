@@ -25,7 +25,7 @@ interface SalesHistoryProps {
   onCancel?: (id: string, reason: string) => void;
 }
 
-const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, config, onDelete }) => {
+const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, config, onDelete, onCancel }) => {
   const symbol = CURRENCY_SYMBOLS[currency];
   const [search, setSearch] = React.useState('');
   const [dateFrom, setDateFrom] = React.useState('');
