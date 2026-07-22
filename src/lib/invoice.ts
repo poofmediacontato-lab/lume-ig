@@ -75,9 +75,16 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
     ? `<p style="margin:2px 0 0;font-size:10px;color:#666;font-family:${mono};">NIF: ${data.businessNIF}</p>`
     : '';
 
-  const clientNIFLine = data.clientNIF
-    ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">NIF CLIENTE</span><span style="color:#111;font-weight:700;">${data.clientNIF}</span></div>`
-    : '';
+  const clientBlock = (data.clientNIF || data.clientName || data.clientAddress)
+    ? `<div style="margin:10px 0;padding:8px 0;border-top:1px dashed #999;">
+        <div style="font-size:9px;color:#777;letter-spacing:2px;font-family:${mono};margin-bottom:4px;">CLIENTE</div>
+        ${data.clientName ? `<div style="font-size:11px;font-family:${mono};color:#111;font-weight:700;">${data.clientName}</div>` : ''}
+        ${data.clientNIF ? `<div style="font-size:11px;font-family:${mono};color:#111;">NIF: ${data.clientNIF}</div>` : `<div style="font-size:10px;font-family:${mono};color:#777;">Consumidor Final</div>`}
+        ${data.clientAddress ? `<div style="font-size:10px;font-family:${mono};color:#555;">${data.clientAddress}</div>` : ''}
+      </div>`
+    : `<div style="margin:10px 0;padding:8px 0;border-top:1px dashed #999;"><div style="font-size:9px;color:#777;letter-spacing:2px;font-family:${mono};margin-bottom:4px;">CLIENTE</div><div style="font-size:10px;font-family:${mono};color:#777;">Consumidor Final</div></div>`;
+
+  const clientNIFLine = '';
 
   // Config persistido (por dispositivo ou por loja)
   const pos = getPosConfig();
