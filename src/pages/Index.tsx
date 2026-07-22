@@ -15,7 +15,8 @@ import CustomerCredit from '@/components/lume/CustomerCredit';
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
 import InstallAppButton from '@/components/lume/InstallAppButton';
 import { Recipe, Ingredient, Sale, BusinessConfig, ShoppingItem, TabType, WasteRecord } from '@/types';
-import { generateInvoiceNumber } from '@/lib/invoice';
+import { generateInvoiceNumber, generateCreditNoteNumber, printInvoice, InvoiceData } from '@/lib/invoice';
+import { CURRENCY_SYMBOLS } from '@/constants';
 
 import { INITIAL_CONFIG, MOCK_INGREDIENTS, MOCK_RECIPES, MOCK_SALES } from '@/constants';
 import { useToast } from '@/hooks/use-toast';
