@@ -115,19 +115,27 @@ function generateInvoiceHTML(data: InvoiceData, forPDF = false): string {
           ${businessNIFLine}
         </div>
 
-        <div style="text-align:center;margin:10px 0;">
-          <span style="display:inline-block;padding:4px 14px;border:1.5px solid ${data.isPreview ? '#FCA311' : '#111'};color:${data.isPreview ? '#FCA311' : '#111'};font-size:10px;font-weight:800;letter-spacing:3px;font-family:${mono};">${data.isPreview ? 'CONSULTA DA MESA' : 'RECIBO DE VENDA'}</span>
-          ${data.isPreview ? `<p style="margin:6px 0 0;font-size:9px;color:#999;font-family:${mono};letter-spacing:1.5px;">NÃO É DOCUMENTO FISCAL</p>` : ''}
-        </div>
+        ${(() => {
+          const dt = data.docType || (data.isPreview ? 'PC' : 'FT');
+          const label = dt === 'NC' ? 'NOTA DE CRÉDITO' : dt === 'PC' ? 'CONSULTA DA MESA' : 'FATURA';
+          const color = dt === 'NC' ? '#B91C1C' : dt === 'PC' ? '#FCA311' : '#111';
+          const sub = dt === 'PC' ? `<p style="margin:6px 0 0;font-size:9px;color:#999;font-family:${mono};letter-spacing:1.5px;">NÃO É DOCUMENTO FISCAL</p>` : '';
+          return `<div style="text-align:center;margin:10px 0;">
+            <span style="display:inline-block;padding:4px 14px;border:1.5px solid ${color};color:${color};font-size:10px;font-weight:800;letter-spacing:3px;font-family:${mono};">${label}</span>
+            ${sub}
+          </div>`;
+        })()}
 
         <!-- Invoice Info -->
         <div style="margin:12px 0;padding:10px 0;border-top:1px dashed #999;border-bottom:1px dashed #999;">
           <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">Nº</span><span style="color:#111;font-weight:700;">${data.invoiceNumber}</span></div>
           <div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">DATA</span><span style="color:#111;font-weight:700;">${data.date} ${data.time}</span></div>
+          ${data.originalInvoice ? `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:${mono};margin:2px 0;"><span style="color:#777;">REF. FATURA</span><span style="color:#B91C1C;font-weight:700;">${data.originalInvoice}</span></div>` : ''}
+          ${data.cancelReason ? `<div style="font-size:10px;font-family:${mono};margin:4px 0 0;color:#555;"><span style="color:#777;">MOTIVO: </span>${data.cancelReason}</div>` : ''}
           ${tableInfo}
           ${paymentInfo}
-          ${clientNIFLine}
         </div>
+        ${clientBlock}
 
         <!-- Items -->
         <table style="width:100%;border-collapse:collapse;margin-bottom:6px;">
