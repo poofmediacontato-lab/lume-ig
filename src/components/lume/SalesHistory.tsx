@@ -75,7 +75,9 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
 
   const buildInvoice = (sale: Sale): InvoiceData => {
     const recipe = recipes.find(r => r.id === sale.recipeId);
-    const unitPrice = sale.quantity > 0 ? sale.totalRevenue / sale.quantity : sale.totalRevenue;
+    const qty = Math.abs(sale.quantity) || 1;
+    const revenue = Math.abs(sale.totalRevenue);
+    const unitPrice = qty > 0 ? revenue / qty : revenue;
     const d = new Date(sale.timestamp);
     return {
       businessName: config?.name || 'Lume',
@@ -88,15 +90,19 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
       time: d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
       items: [{
         name: recipe?.name || 'Produto',
-        quantity: sale.quantity,
+        quantity: qty,
         unitPrice,
-        totalPrice: sale.totalRevenue,
+        totalPrice: revenue,
+        vatRate: recipe?.vatRate,
       }],
-      subtotal: sale.totalRevenue,
-      total: sale.totalRevenue,
+      subtotal: revenue,
+      total: revenue,
       paymentMethod: sale.paymentMethod,
       currency,
       symbol,
+      docType: sale.docType || 'FT',
+      originalInvoice: sale.originalInvoice,
+      cancelReason: sale.cancelReason,
     };
   };
 
