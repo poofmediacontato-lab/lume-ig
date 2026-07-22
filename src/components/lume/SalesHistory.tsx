@@ -10,6 +10,7 @@ import {
   FileDown,
   X,
   Receipt,
+  Ban,
 } from 'lucide-react';
 import { Sale, Recipe, BusinessConfig } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
@@ -21,6 +22,7 @@ interface SalesHistoryProps {
   currency: string;
   config?: BusinessConfig;
   onDelete: (id: string) => void;
+  onCancel?: (id: string, reason: string) => void;
 }
 
 const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, config, onDelete }) => {
