@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   History,
-  Trash2,
   Calendar,
   TrendingUp,
   DollarSign,
