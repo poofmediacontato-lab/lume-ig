@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   History,
-  Trash2,
   Calendar,
   TrendingUp,
   DollarSign,
@@ -302,13 +301,6 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
                             <Ban size={16} />
                           </button>
                         )}
-                        <button
-                          onClick={() => onDelete(sale.id)}
-                          title="Excluir do histórico"
-                          className="p-2 bg-destructive/10 text-destructive rounded-lg hover:bg-destructive/20 transition-all"
-                        >
-                          <Trash2 size={16} />
-                        </button>
                       </div>
                     </td>
                   </tr>
