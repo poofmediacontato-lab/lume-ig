@@ -395,7 +395,7 @@ const Index: React.FC = () => {
             {([
               { id: 'pos', label: 'Venda Rápida' },
               { id: 'restaurant', label: '🍽️ Restaurante' },
-              { id: 'history', label: 'Histórico' },
+              { id: 'history', label: '🧾 Histórico / Anular (NC)' },
               { id: 'reports', label: '📊 Relatórios' },
               { id: 'credit', label: '💳 Crédito' },
             ] as const).map(t => (

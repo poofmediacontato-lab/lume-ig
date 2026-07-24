@@ -119,7 +119,20 @@ const SalesHistory: React.FC<SalesHistoryProps> = ({ sales, recipes, currency, c
       {/* Header */}
       <div>
         <h2 className="text-3xl font-bold">Histórico de Faturas</h2>
-        <p className="text-muted-foreground mt-1">Pesquise, reimprima e gerencie todas as faturas emitidas.</p>
+        <p className="text-muted-foreground mt-1">Pesquise, reimprima e emita Notas de Crédito conforme a AGT.</p>
+      </div>
+
+      {/* AGT banner */}
+      <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 flex items-start gap-3">
+        <div className="w-9 h-9 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center shrink-0">
+          <Ban size={18} />
+        </div>
+        <div className="text-sm">
+          <p className="font-semibold text-foreground">Como anular uma fatura (AGT)</p>
+          <p className="text-muted-foreground mt-0.5">
+            Segundo a legislação angolana, uma fatura emitida <strong>não pode ser apagada</strong>. Para a anular, clique no botão vermelho <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 font-mono text-xs"><Ban size={11}/> NC</span> na linha da fatura, indique o motivo e será emitida automaticamente uma <strong>Nota de Crédito</strong> com numeração própria (NC 000001…), reposição de stock e impressão para o cliente.
+          </p>
+        </div>
       </div>
 
       {/* Filters */}
