@@ -45,8 +45,12 @@ const CustomerCredit: React.FC<Props> = ({ currency }) => {
   });
 
   React.useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customers)); } catch {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+      window.dispatchEvent(new CustomEvent('lume:data-updated'));
+    } catch {}
   }, [customers]);
+
 
   const balance = (c: Customer) =>
     c.entries.reduce((s, e) => {

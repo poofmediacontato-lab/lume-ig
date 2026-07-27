@@ -123,8 +123,13 @@ const Index: React.FC = () => {
     if (!user || !hydrated) return;
     const handler = () => schedulePush(user.id);
     window.addEventListener('lume:taxonomy-updated', handler);
-    return () => window.removeEventListener('lume:taxonomy-updated', handler);
+    window.addEventListener('lume:data-updated', handler);
+    return () => {
+      window.removeEventListener('lume:taxonomy-updated', handler);
+      window.removeEventListener('lume:data-updated', handler);
+    };
   }, [user, hydrated]);
+
 
 
   // Handlers
