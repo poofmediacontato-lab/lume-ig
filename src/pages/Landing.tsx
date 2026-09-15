@@ -321,7 +321,7 @@ const Landing: React.FC = () => {
               viewport={{ once: true }}
               variants={fadeUp}
             >
-              <div className="text-3xl md:text-4xl font-extrabold text-[#FCA311] mb-1">{stat.value}</div>
+              <div className="font-display text-4xl md:text-5xl font-extrabold text-gradient-amber mb-1">{stat.value}</div>
               <div className="text-white/40 text-sm">{stat.label}</div>
             </motion.div>
           ))}
@@ -332,8 +332,8 @@ const Landing: React.FC = () => {
       <section id="testimonials" className="py-20 px-6 bg-white">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#14213D] mb-4">
-              Quem usa, recomenda
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-[#14213D] mb-4 tracking-tight">
+              Quem usa, <span className="text-[#FCA311]">recomenda</span>
             </h2>
             <p className="text-[#14213D]/50 text-lg">
               Veja o que nossos clientes dizem sobre o Lume.
@@ -344,7 +344,7 @@ const Landing: React.FC = () => {
             {testimonials.map((t, i) => (
               <motion.div
                 key={t.name}
-                className="bg-[#E5E5E5]/30 border border-[#E5E5E5] rounded-2xl p-7"
+                className="bg-[#E5E5E5]/30 border border-[#E5E5E5] rounded-2xl p-7 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-[#14213D]/10 hover:bg-white transition-all duration-300"
                 custom={i}
                 initial="hidden"
                 whileInView="visible"
@@ -371,8 +371,8 @@ const Landing: React.FC = () => {
       <section id="pricing" className="py-20 px-6 bg-[#E5E5E5]/30">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#14213D] mb-4">
-              Planos para cada momento do seu negócio
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-[#14213D] mb-4 tracking-tight">
+              Planos para cada momento do seu <span className="text-[#FCA311]">negócio</span>
             </h2>
             <p className="text-[#14213D]/50 text-lg">
               Comece grátis e evolua conforme cresce.
@@ -435,7 +435,7 @@ const Landing: React.FC = () => {
             <div className="w-12 h-12 rounded-xl bg-[#FCA311]/15 flex items-center justify-center text-[#FCA311] mx-auto mb-4">
               <HelpCircle className="w-7 h-7" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-[#14213D] mb-4">
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-[#14213D] mb-4 tracking-tight">
               Perguntas Frequentes
             </h2>
             <p className="text-[#14213D]/50 text-lg">
@@ -474,7 +474,7 @@ const Landing: React.FC = () => {
             <div className="w-12 h-12 rounded-xl bg-[#FCA311]/15 flex items-center justify-center text-[#FCA311] mx-auto mb-4">
               <MessageSquare className="w-7 h-7" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-[#14213D] mb-4">
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-[#14213D] mb-4 tracking-tight">
               Fale Conosco
             </h2>
             <p className="text-[#14213D]/50 text-lg">
