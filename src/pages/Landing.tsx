@@ -155,7 +155,7 @@ const Landing: React.FC = () => {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img src={lumeLogo} alt="Lume" className="w-9 h-9 rounded-lg" />
-            <span className="text-xl font-bold text-[#14213D]">Lume</span>
+            <span className="font-display text-xl font-bold text-[#14213D] tracking-tight">Lume</span>
           </div>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-[#14213D]/70">
             <a href="#features" className="hover:text-[#FCA311] transition-colors">Funcionalidades</a>
@@ -296,7 +296,7 @@ const Landing: React.FC = () => {
                 <div className="w-12 h-12 rounded-xl bg-[#FCA311]/15 flex items-center justify-center text-[#FCA311] mb-5 group-hover:bg-[#FCA311]/25 transition-colors">
                   {feature.icon}
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">{feature.title}</h3>
+                <h3 className="font-display text-lg font-bold text-white mb-2">{feature.title}</h3>
                 <p className="text-white/50 text-sm leading-relaxed">{feature.description}</p>
               </motion.div>
             ))}
