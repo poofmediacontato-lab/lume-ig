@@ -209,14 +209,14 @@ const Landing: React.FC = () => {
           </motion.div>
 
           <motion.h1
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-6"
+            className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.05] tracking-tight mb-6"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1 }}
           >
             Pare de perder dinheiro.
             <br />
-            <span className="text-[#FCA311]">Lucre com precisão.</span>
+            <span className="text-gradient-amber">Lucre com precisão.</span>
           </motion.h1>
 
           <motion.p
@@ -274,8 +274,8 @@ const Landing: React.FC = () => {
       <section id="features" className="py-20 px-6 bg-[#14213D]">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Tudo o que você precisa em um só lugar
+            <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight">
+              Tudo o que você precisa em <span className="text-gradient-amber">um só lugar</span>
             </h2>
             <p className="text-white/50 text-lg max-w-xl mx-auto">
               Ferramentas poderosas para transformar seu negócio gastronômico.
@@ -286,7 +286,7 @@ const Landing: React.FC = () => {
             {features.map((feature, i) => (
               <motion.div
                 key={feature.title}
-                className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-7 hover:bg-white/10 transition-all duration-300 group"
+                className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-7 hover:bg-white/10 hover:-translate-y-1.5 hover:border-[#FCA311]/40 hover:shadow-xl hover:shadow-[#FCA311]/10 transition-all duration-300 group"
                 custom={i}
                 initial="hidden"
                 whileInView="visible"
