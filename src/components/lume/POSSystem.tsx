@@ -137,12 +137,13 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
   };
 
   return (
-    <div className="space-y-6 pb-10 animate-fade-in">
+    <div className="space-y-5 pb-10 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold">Ponto de Venda</h2>
-          <p className="text-muted-foreground mt-1">Registre vendas de forma rápida e intuitiva.</p>
+          <p className="mb-1 text-xs font-bold uppercase text-primary">Atendimento de balcão</p>
+          <h2 className="font-display text-[28px] font-bold leading-tight text-foreground md:text-[32px]">Ponto de Venda</h2>
+          <p className="mt-1 text-sm font-medium leading-relaxed text-muted-foreground">Registe produtos e finalize a venda com rapidez.</p>
         </div>
         {cart.length > 0 && (
           <button 
@@ -167,7 +168,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
             <input 
               type="text"
               placeholder="Pesquisar produto..."
-              className="w-full bg-card border border-border rounded-2xl pl-11 pr-4 py-3.5 outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+              className="w-full bg-card border border-border rounded-xl pl-11 pr-4 py-3.5 text-[15px] font-medium outline-none placeholder:font-normal focus:ring-2 focus:ring-primary/50 transition-all"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -184,7 +185,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+                className={`px-4 py-2 rounded-lg text-[13px] font-bold whitespace-nowrap transition-all ${
                   activeCategory === cat 
                     ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20' 
                     : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
@@ -212,7 +213,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                   <button
                     key={recipe.id}
                     onClick={() => addToCart(recipe)}
-                    className={`group relative glass rounded-2xl overflow-hidden text-left transition-all active:scale-[0.97] hover:shadow-lg ${
+                    className={`group relative glass rounded-xl overflow-hidden text-left transition-all active:scale-[0.98] hover:shadow-lg ${
                       cartItem ? 'ring-2 ring-primary shadow-md shadow-primary/10' : ''
                     }`}
                   >
@@ -232,11 +233,11 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                     </div>
 
                     {/* Info */}
-                    <div className="p-3">
-                      <p className="font-semibold text-sm truncate">{recipe.name}</p>
-                      <div className="flex items-center justify-between mt-1">
-                        <span className="text-primary font-bold">{symbol} {price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                        <span className="text-[10px] bg-secondary px-2 py-0.5 rounded-full text-muted-foreground">{recipe.category}</span>
+                    <div className="flex min-h-[76px] flex-col p-3">
+                      <p className="line-clamp-2 text-[14px] font-bold leading-[1.3] text-foreground">{recipe.name}</p>
+                      <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+                        <span className="text-[15px] font-extrabold tabular-nums text-primary">{symbol} {price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span className="max-w-[42%] truncate rounded bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">{recipe.category}</span>
                       </div>
                     </div>
 
@@ -269,8 +270,8 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                 <ShoppingCart size={20} />
               </div>
               <div>
-                <h3 className="font-bold">Carrinho</h3>
-                <p className="text-xs text-muted-foreground">{cartItemCount} {cartItemCount === 1 ? 'item' : 'itens'}</p>
+                <h3 className="font-display text-base font-bold leading-tight">Carrinho</h3>
+                <p className="mt-0.5 text-xs font-medium text-muted-foreground">{cartItemCount} {cartItemCount === 1 ? 'item' : 'itens'}</p>
               </div>
             </div>
             {cart.length > 0 && (
@@ -303,8 +304,8 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
 
                   {/* Details */}
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">{symbol} {item.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} /un</p>
+                    <p className="truncate text-sm font-bold leading-snug">{item.name}</p>
+                    <p className="text-xs font-medium tabular-nums text-muted-foreground">{symbol} {item.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} /un</p>
                     
                     {/* Quantity Controls */}
                     <div className="flex items-center gap-2 mt-1.5">
@@ -332,7 +333,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
 
                   {/* Line Total */}
                   <div className="text-right flex-shrink-0">
-                    <p className="font-bold text-sm">{symbol} {(item.price * item.quantity).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                    <p className="text-sm font-extrabold tabular-nums">{symbol} {(item.price * item.quantity).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                   </div>
                 </div>
               ))
@@ -354,7 +355,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
                 </div>
                 <div className="flex justify-between pt-2 border-t border-border">
                   <span className="font-bold">Lucro</span>
-                  <span className="font-bold text-primary text-lg">{symbol} {cartProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className="text-lg font-extrabold tabular-nums text-primary">{symbol} {cartProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               </div>
 

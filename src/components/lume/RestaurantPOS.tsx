@@ -482,11 +482,11 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
-              <h2 className="text-lg font-bold text-foreground">
+              <h2 className="font-display text-xl font-bold leading-tight text-foreground">
                 Mesa {selectedTable.number}
                 {selectedTable.name && <span className="text-muted-foreground font-normal ml-1">({selectedTable.name})</span>}
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {activeOrder ? `Pedido aberto às ${new Date(activeOrder.created_at).toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })}` : 'Sem pedido'}
               </p>
             </div>
@@ -500,7 +500,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                 placeholder="Buscar item..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="pl-9 h-9"
+                className="h-10 pl-9 text-sm font-medium placeholder:font-normal"
               />
             </div>
           </div>
@@ -508,7 +508,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
           <div className="flex gap-1.5 mb-3 flex-wrap">
             <button
               onClick={() => setCategoryFilter('all')}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
+               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 categoryFilter === 'all'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
@@ -520,7 +520,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
+                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   categoryFilter === cat
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
@@ -541,16 +541,16 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                     key={recipe.id}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => addItemToOrder(recipe)}
-                    className="bg-card border border-border rounded-xl p-3 text-left hover:border-primary/50 hover:shadow-md transition-all group"
+                    className="bg-card border border-border rounded-lg p-3 text-left hover:border-primary/50 hover:shadow-md transition-all group"
                   >
                     {recipe.imageUrl && (
                       <div className="w-full aspect-square rounded-lg mb-2 overflow-hidden bg-muted">
                         <img src={recipe.imageUrl} alt={recipe.name} className="w-full h-full object-cover" />
                       </div>
                     )}
-                    <p className="text-sm font-semibold text-foreground truncate">{recipe.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">{recipe.category}</p>
-                    <p className="text-sm font-bold text-primary mt-1">{symbol} {price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                    <p className="line-clamp-2 min-h-9 text-sm font-bold leading-[1.3] text-foreground">{recipe.name}</p>
+                    <p className="mt-1 truncate text-[11px] font-semibold text-muted-foreground">{recipe.category}</p>
+                    <p className="mt-1 text-[15px] font-extrabold tabular-nums text-primary">{symbol} {price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                   </motion.button>
                 );
               })}
@@ -564,7 +564,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Receipt className="h-5 w-5 text-primary" />
-                <span className="font-bold text-foreground">Comanda</span>
+                <span className="font-display text-base font-bold text-foreground">Comanda</span>
               </div>
               <Badge variant="outline" className="text-xs">
                 {currentItems.reduce((s, i) => s + i.quantity, 0)} itens
@@ -590,8 +590,8 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                       className="flex items-center gap-2 bg-background rounded-xl p-2.5 border border-border"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">{item.recipe_name}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="truncate text-sm font-bold leading-snug text-foreground">{item.recipe_name}</p>
+                        <p className="text-xs font-medium tabular-nums text-muted-foreground">
                           {symbol} {item.unit_price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} × {item.quantity}
                         </p>
                       </div>
@@ -610,7 +610,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                           <Plus className="h-3.5 w-3.5" />
                         </button>
                       </div>
-                      <p className="text-sm font-bold text-foreground w-20 text-right">
+                      <p className="w-20 text-right text-sm font-extrabold tabular-nums text-foreground">
                         {symbol} {item.total_price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </p>
                     </motion.div>
@@ -637,7 +637,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
               </div>
               <div className="flex justify-between text-base font-bold border-t border-border pt-2 mt-2">
                 <span className="text-foreground">Lucro Estimado</span>
-                <span className="text-emerald-600">
+                <span className="tabular-nums text-emerald-600">
                   {symbol} {(
                     currentItems.reduce((s, i) => s + i.total_price, 0) -
                     currentItems.reduce((s, i) => s + (i.unit_cost * i.quantity), 0)
@@ -759,11 +759,11 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+          <h2 className="font-display text-2xl font-bold leading-tight text-foreground flex items-center gap-2">
             <LayoutGrid className="h-6 w-6 text-primary" />
             Mapa de Mesas
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm font-medium text-muted-foreground">
             {tables.filter(t => t.status === 'occupied').length} ocupada(s) · {tables.filter(t => t.status === 'available').length} livre(s)
           </p>
         </div>
@@ -811,7 +811,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                 }`}
               >
                 <div className="flex items-start justify-between mb-3">
-                  <span className="text-2xl font-black text-foreground">{table.number}</span>
+                  <span className="font-display text-2xl font-extrabold tabular-nums text-foreground">{table.number}</span>
                   <Badge variant="outline" className={`text-[10px] px-1.5 ${statusColors[table.status]}`}>
                     {statusLabels[table.status]}
                   </Badge>
@@ -830,7 +830,7 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
                   <div className="border-t border-border pt-2 mt-1">
                     <div className="flex justify-between items-baseline">
                       <span className="text-xs text-muted-foreground">{itemCount} itens</span>
-                      <span className="text-sm font-bold text-primary">{symbol} {total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="text-sm font-extrabold tabular-nums text-primary">{symbol} {total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 )}

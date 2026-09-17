@@ -11,6 +11,8 @@ import Settings from '@/components/lume/Settings';
 import Products from '@/components/lume/Products';
 import SalesReports from '@/components/lume/SalesReports';
 import CustomerCredit from '@/components/lume/CustomerCredit';
+import { Button } from '@/components/ui/button';
+import { BarChart3, CreditCard, History, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 
 import RegisterSaleModal from '@/components/lume/RegisterSaleModal';
 import InstallAppButton from '@/components/lume/InstallAppButton';
@@ -394,27 +396,32 @@ const Index: React.FC = () => {
         />
       )}
       {activeTab === 'sales' && (
-        <div className="space-y-6">
+        <div className="sales-workspace space-y-5">
           {/* Sub-tabs */}
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap border-b border-border/70 pb-4" role="tablist" aria-label="Áreas de vendas">
             {([
-              { id: 'pos', label: 'Venda Rápida' },
-              { id: 'restaurant', label: '🍽️ Restaurante' },
-              { id: 'history', label: '🧾 Histórico / Anular (NC)' },
-              { id: 'reports', label: '📊 Relatórios' },
-              { id: 'credit', label: '💳 Crédito' },
+              { id: 'pos', label: 'Venda Rápida', icon: ShoppingBag },
+              { id: 'restaurant', label: 'Restaurante', icon: UtensilsCrossed },
+              { id: 'history', label: 'Histórico / Anular (NC)', icon: History },
+              { id: 'reports', label: 'Relatórios', icon: BarChart3 },
+              { id: 'credit', label: 'Crédito', icon: CreditCard },
             ] as const).map(t => (
-              <button
+              <Button
                 key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={salesSubTab === t.id}
                 onClick={() => setSalesSubTab(t.id)}
-                className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                variant={salesSubTab === t.id ? 'default' : 'secondary'}
+                className={`h-10 rounded-lg px-4 text-[13px] font-bold ${
                   salesSubTab === t.id
-                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
-                    : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                    ? 'shadow-sm shadow-primary/20'
+                    : 'text-secondary-foreground'
                 }`}
               >
+                <t.icon className="h-4 w-4" />
                 {t.label}
-              </button>
+              </Button>
             ))}
           </div>
 
