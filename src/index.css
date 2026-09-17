@@ -64,6 +64,8 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.5;
+    letter-spacing: 0;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -71,7 +73,8 @@
 
   h1, h2, h3, .font-display {
     font-family: 'Sora', 'Inter', sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
+    font-feature-settings: 'ss01', 'cv11';
   }
 
   h1, h2 {
@@ -80,6 +83,26 @@
 
   p {
     text-wrap: pretty;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: 0;
+  }
+}
+
+@layer components {
+  .sales-workspace {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sales-workspace button,
+  .sales-workspace input,
+  .sales-workspace select {
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 }
 
