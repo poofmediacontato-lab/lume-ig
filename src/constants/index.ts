@@ -5,10 +5,13 @@ export const INITIAL_CONFIG: BusinessConfig = {
   address: "",
   nif: "",
   logoUrl: "",
-  whatsapp: "5511999999999",
-  monthlyGoal: 5000,
-  currency: 'BRL'
+  whatsapp: "244957523104",
+  monthlyGoal: 500000,
+  currency: 'AOA',
+  onboardingCompleted: false,
 };
+
+export const DIAGNOSTIC_WHATSAPP = '244957523104';
 
 export const MOCK_INGREDIENTS: Ingredient[] = [
   {

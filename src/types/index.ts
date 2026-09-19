@@ -103,6 +103,7 @@ export interface BusinessConfig {
   whatsapp: string;
   monthlyGoal: number;
   currency: 'BRL' | 'AOA' | 'MZN';
+  onboardingCompleted?: boolean;
 }
 
 export type TabType = 'dashboard' | 'recipes' | 'products' | 'inventory' | 'sales' | 'operations' | 'settings';
