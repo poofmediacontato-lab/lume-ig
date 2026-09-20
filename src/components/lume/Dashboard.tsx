@@ -184,7 +184,6 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, wasteReco
           title="Margem Média" 
           value={`${avgMargin.toFixed(1)}%`} 
           icon={PieChart} 
-          positive={avgMargin > 50}
         />
         <KPICard 
           title="Desperdício" 
