@@ -24,6 +24,7 @@ import { INITIAL_CONFIG, MOCK_INGREDIENTS, MOCK_RECIPES, MOCK_SALES } from '@/co
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { hydrateFromCloud, schedulePush } from '@/lib/cloudSync';
+import OnboardingWizard from '@/components/lume/OnboardingWizard';
 
 const Index: React.FC = () => {
   const { toast } = useToast();
@@ -34,6 +35,8 @@ const Index: React.FC = () => {
   const [syncing, setSyncing] = React.useState(false);
   const [isSaleModalOpen, setIsSaleModalOpen] = React.useState(false);
   const [hydrated, setHydrated] = React.useState(false);
+  const isFirstRun = React.useRef(!localStorage.getItem('lume_config'));
+  const [showOnboarding, setShowOnboarding] = React.useState(false);
 
   // State
   const [config, setConfig] = React.useState<BusinessConfig>(() => {
@@ -43,17 +46,17 @@ const Index: React.FC = () => {
 
   const [ingredients, setIngredients] = React.useState<Ingredient[]>(() => {
     const saved = localStorage.getItem('lume_ingredients');
-    return saved ? JSON.parse(saved) : MOCK_INGREDIENTS;
+    return saved ? JSON.parse(saved) : isFirstRun.current ? [] : MOCK_INGREDIENTS;
   });
 
   const [recipes, setRecipes] = React.useState<Recipe[]>(() => {
     const saved = localStorage.getItem('lume_recipes');
-    return saved ? JSON.parse(saved) : MOCK_RECIPES;
+    return saved ? JSON.parse(saved) : isFirstRun.current ? [] : MOCK_RECIPES;
   });
 
   const [sales, setSales] = React.useState<Sale[]>(() => {
     const saved = localStorage.getItem('lume_sales');
-    return saved ? JSON.parse(saved) : MOCK_SALES;
+    return saved ? JSON.parse(saved) : isFirstRun.current ? [] : MOCK_SALES;
   });
 
   const [shoppingList, setShoppingList] = React.useState<ShoppingItem[]>(() => {
@@ -98,7 +101,12 @@ const Index: React.FC = () => {
       if (wasHydrated) {
         // Re-read localStorage into state after cloud restore
         try {
-          const c = localStorage.getItem('lume_config'); if (c) setConfig(JSON.parse(c));
+          const c = localStorage.getItem('lume_config');
+          if (c) {
+            const cloudConfig = JSON.parse(c) as BusinessConfig;
+            setConfig(cloudConfig.onboardingCompleted === undefined ? { ...cloudConfig, onboardingCompleted: true } : cloudConfig);
+            isFirstRun.current = false;
+          }
           const i = localStorage.getItem('lume_ingredients'); if (i) setIngredients(JSON.parse(i));
           const r = localStorage.getItem('lume_recipes'); if (r) setRecipes(JSON.parse(r));
           const s = localStorage.getItem('lume_sales'); if (s) setSales(JSON.parse(s));
@@ -108,6 +116,7 @@ const Index: React.FC = () => {
         } catch (e) { console.error(e); }
       }
       setHydrated(true);
+      setShowOnboarding(isFirstRun.current);
       setSyncing(false);
     })();
     return () => { cancelled = true; };
@@ -354,6 +363,13 @@ const Index: React.FC = () => {
     });
   };
 
+  const completeOnboarding = (newConfig: BusinessConfig, createRecipe: boolean) => {
+    setConfig(newConfig);
+    setShowOnboarding(false);
+    if (createRecipe) setActiveTab('recipes');
+    toast({ title: 'Negócio configurado', description: createRecipe ? 'Agora registe a receita que mais vende.' : 'O seu painel está pronto.' });
+  };
+
 
   return (
     <Layout 
@@ -367,7 +383,9 @@ const Index: React.FC = () => {
           config={config} 
           recipes={recipes} 
           sales={sales} 
+          wasteRecords={wasteRecords}
           onQuickSale={() => setIsSaleModalOpen(true)}
+          onNavigate={setActiveTab}
         />
       )}
       {activeTab === 'recipes' && (
@@ -485,6 +503,9 @@ const Index: React.FC = () => {
         onConfirm={handleConfirmSale}
       />
       <InstallAppButton />
+      {hydrated && showOnboarding && (
+        <OnboardingWizard config={config} onComplete={completeOnboarding} />
+      )}
     </Layout>
   );
 };
