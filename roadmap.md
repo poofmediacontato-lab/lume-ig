@@ -9,4 +9,4 @@
 - [x] Remover preços e provas sociais não documentadas
 - [x] Criar onboarding inicial com AOA e primeira ficha técnica
 - [x] Priorizar lucro, custos, margem e desperdício no dashboard
-- [ ] Validar Landing, onboarding e dashboard em computador e telemóvel
+- [x] Validar Landing, onboarding e dashboard em computador e telemóvel

@@ -158,11 +158,11 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, wasteReco
               { title: 'Criar primeira ficha', text: 'Ingredientes, custos e preço', icon: ClipboardList, tab: 'recipes' as TabType },
               { title: 'Registar primeira venda', text: 'Validar a margem na prática', icon: CircleDollarSign, tab: 'sales' as TabType },
             ].map((step, index) => (
-              <button key={step.title} onClick={() => onNavigate(step.tab)} className="group flex items-center gap-4 border border-border bg-secondary/35 p-4 text-left transition-colors hover:border-primary/60 hover:bg-primary/5">
+              <Button key={step.title} variant="ghost" onClick={() => onNavigate(step.tab)} className="group h-auto justify-start gap-4 rounded-none border border-border bg-secondary/35 p-4 text-left transition-colors hover:border-primary/60 hover:bg-primary/5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-card text-primary"><step.icon className="h-5 w-5" /></span>
                 <span className="min-w-0 flex-1"><span className="block text-xs font-bold text-primary">0{index + 1}</span><span className="block font-semibold">{step.title}</span><span className="block text-xs text-muted-foreground">{step.text}</span></span>
                 <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
-              </button>
+              </Button>
             ))}
           </div>
         </section>
@@ -227,16 +227,16 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, wasteReco
                     axisLine={false} 
                     tickLine={false} 
                     width={120} 
-                    tick={{ fill: '#94a3b8', fontSize: 12 }} 
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
                   />
                   <Tooltip 
                     cursor={{ fill: 'transparent' }}
-                    contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff' }}
+                    contentStyle={{ backgroundColor: 'hsl(var(--accent))', border: 'none', borderRadius: '8px', color: 'hsl(var(--accent-foreground))' }}
                     formatter={(value: number) => `${symbol} ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                   />
                   <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
-                  <Bar dataKey="lucro" name="Lucro" stackId="a" fill="#f59e0b" radius={[0, 4, 4, 0]} barSize={20} />
-                  <Bar dataKey="custo" name="Custo" stackId="a" fill="#334155" radius={[0, 4, 4, 0]} barSize={20} />
+                  <Bar dataKey="lucro" name="Lucro" stackId="a" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} barSize={20} />
+                  <Bar dataKey="custo" name="Custo" stackId="a" fill="hsl(var(--accent))" radius={[0, 4, 4, 0]} barSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
