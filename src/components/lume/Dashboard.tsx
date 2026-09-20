@@ -1,11 +1,14 @@
 import React from 'react';
 import { 
   TrendingUp, 
-  DollarSign, 
-  Target, 
+  CircleDollarSign,
+  ClipboardList,
   PieChart, 
   Zap, 
-  Sparkles
+  Sparkles,
+  Trash2,
+  ArrowRight,
+  Settings,
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -16,17 +19,20 @@ import {
   ResponsiveContainer, 
   Legend
 } from 'recharts';
-import { Recipe, Sale, BusinessConfig } from '@/types';
+import { Recipe, Sale, BusinessConfig, WasteRecord, TabType } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
+import { Button } from '@/components/ui/button';
 
 interface DashboardProps {
   config: BusinessConfig;
   recipes: Recipe[];
   sales: Sale[];
+  wasteRecords: WasteRecord[];
   onQuickSale: () => void;
+  onNavigate: (tab: TabType) => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSale }) => {
+const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, wasteRecords, onQuickSale, onNavigate }) => {
   // Filtra vendas do mês corrente (Restaurante + Venda Rápida partilham o mesmo array `sales`)
   const now = new Date();
   const currentMonth = now.getMonth();
@@ -41,7 +47,12 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
 
   const totalRevenue = monthlySales.reduce((acc, s) => acc + s.totalRevenue, 0);
   const totalProfit = monthlySales.reduce((acc, s) => acc + s.profit, 0);
+  const totalCost = monthlySales.reduce((acc, s) => acc + s.totalCost, 0);
   const avgMargin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
+  const monthlyWaste = wasteRecords.filter((record) => {
+    const date = new Date(record.timestamp);
+    return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+  }).reduce((sum, record) => sum + Number(record.cost || 0), 0);
   const monthlyGoal = Number(config.monthlyGoal) || 0;
   const progressToGoal = monthlyGoal > 0 ? Math.min((totalProfit / monthlyGoal) * 100, 100) : 0;
 
@@ -123,18 +134,39 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
             <img src={config.logoUrl} alt="Logo" className="w-14 h-14 rounded-2xl object-cover shadow-lg border border-border" />
           )}
           <div>
-            <h2 className="text-3xl font-bold">Olá, {config.name.split(' ')[0]}</h2>
-            <p className="text-muted-foreground mt-1">Veja como sua operação está performando hoje.</p>
+            <h2 className="font-display text-3xl font-bold">{config.name || 'O seu negócio'}</h2>
+            <p className="text-muted-foreground mt-1">Custos, margem e desperdício do mês actual.</p>
           </div>
         </div>
-        <button 
+        <Button 
           onClick={onQuickSale}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-primary/20 active:scale-95"
+          className="h-12 px-6 font-bold shadow-lg shadow-primary/20"
         >
           <Zap size={20} fill="currentColor" />
-          Registrar Venda
-        </button>
+          Registar venda
+        </Button>
       </div>
+
+      {recipes.length === 0 && sales.length === 0 && (
+        <section className="border border-border bg-card p-6 shadow-sm md:p-8">
+          <p className="text-xs font-bold uppercase text-primary">Primeiros passos</p>
+          <h3 className="mt-2 font-display text-2xl font-bold">Transforme uma receita em clareza de lucro</h3>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Configure o negócio, registe a receita que mais vende e depois acompanhe a margem com vendas reais.</p>
+          <div className="mt-6 grid gap-3 md:grid-cols-3">
+            {[
+              { title: 'Confirmar negócio', text: 'Dados, moeda e meta mensal', icon: Settings, tab: 'settings' as TabType },
+              { title: 'Criar primeira ficha', text: 'Ingredientes, custos e preço', icon: ClipboardList, tab: 'recipes' as TabType },
+              { title: 'Registar primeira venda', text: 'Validar a margem na prática', icon: CircleDollarSign, tab: 'sales' as TabType },
+            ].map((step, index) => (
+              <Button key={step.title} variant="ghost" onClick={() => onNavigate(step.tab)} className="group h-auto justify-start gap-4 rounded-none border border-border bg-secondary/35 p-4 text-left transition-colors hover:border-primary/60 hover:bg-primary/5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-card text-primary"><step.icon className="h-5 w-5" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-xs font-bold text-primary">0{index + 1}</span><span className="block font-semibold">{step.title}</span><span className="block text-xs text-muted-foreground">{step.text}</span></span>
+                <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -142,24 +174,21 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
           title="Lucro Real" 
           value={`${symbol} ${totalProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} 
           icon={TrendingUp} 
-          trend="+12%" 
-          positive
         />
         <KPICard 
-          title="Faturamento" 
-          value={`${symbol} ${totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} 
-          icon={DollarSign} 
+          title="Custo das Vendas" 
+          value={`${symbol} ${totalCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} 
+          icon={CircleDollarSign} 
         />
         <KPICard 
           title="Margem Média" 
           value={`${avgMargin.toFixed(1)}%`} 
           icon={PieChart} 
-          positive={avgMargin > 50}
         />
         <KPICard 
-          title="Fichas Ativas" 
-          value={recipes.length.toString()} 
-          icon={Target} 
+          title="Desperdício" 
+          value={`${symbol} ${monthlyWaste.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} 
+          icon={Trash2} 
         />
       </div>
 
@@ -198,16 +227,16 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
                     axisLine={false} 
                     tickLine={false} 
                     width={120} 
-                    tick={{ fill: '#94a3b8', fontSize: 12 }} 
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
                   />
                   <Tooltip 
                     cursor={{ fill: 'transparent' }}
-                    contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff' }}
+                    contentStyle={{ backgroundColor: 'hsl(var(--accent))', border: 'none', borderRadius: '8px', color: 'hsl(var(--accent-foreground))' }}
                     formatter={(value: number) => `${symbol} ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                   />
                   <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
-                  <Bar dataKey="lucro" name="Lucro" stackId="a" fill="#f59e0b" radius={[0, 4, 4, 0]} barSize={20} />
-                  <Bar dataKey="custo" name="Custo" stackId="a" fill="#334155" radius={[0, 4, 4, 0]} barSize={20} />
+                  <Bar dataKey="lucro" name="Lucro" stackId="a" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} barSize={20} />
+                  <Bar dataKey="custo" name="Custo" stackId="a" fill="hsl(var(--accent))" radius={[0, 4, 4, 0]} barSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -233,23 +262,16 @@ const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, onQuickSa
   );
 };
 
-const KPICard = ({ title, value, icon: Icon, trend, positive }: {
+const KPICard = ({ title, value, icon: Icon }: {
   title: string;
   value: string;
   icon: React.ElementType;
-  trend?: string;
-  positive?: boolean;
 }) => (
   <div className="glass p-6 rounded-[2rem] border border-border/50 hover:border-border transition-all group">
     <div className="flex justify-between items-start mb-4">
       <div className="w-12 h-12 bg-secondary rounded-2xl flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
         <Icon size={24} />
       </div>
-      {trend && (
-        <span className={`text-xs font-bold px-2 py-1 rounded-lg ${positive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-destructive/10 text-destructive'}`}>
-          {trend}
-        </span>
-      )}
     </div>
     <div className="space-y-1">
       <p className="text-sm font-medium text-muted-foreground">{title}</p>

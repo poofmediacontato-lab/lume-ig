@@ -1,595 +1,176 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { 
-  ChefHat, TrendingUp, Package, Calculator, 
-  BarChart3, Sparkles, ArrowRight, CheckCircle2,
-  Star, Zap, Shield, HelpCircle, MessageSquare, Send
-} from 'lucide-react';
+import { ArrowRight, BarChart3, Check, ChefHat, Clock3, MessageCircle, PackageCheck, Send, ShieldCheck, TrendingDown } from 'lucide-react';
 import lumeLogo from '@/assets/lume-logo.png';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import ProfitCalculator from '@/components/lume/ProfitCalculator';
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { DIAGNOSTIC_WHATSAPP } from '@/constants';
+
+const diagnosticMessage = encodeURIComponent('Olá! Gostaria de marcar um Diagnóstico de Lucro gratuito para o meu negócio de alimentação.');
+const whatsappUrl = `https://wa.me/${DIAGNOSTIC_WHATSAPP}?text=${diagnosticMessage}`;
+
+const reveal = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: 'easeOut' as const } },
+};
 
 const Landing: React.FC = () => {
-  const [contactForm, setContactForm] = useState({ name: '', email: '', whatsapp: '', message: '' });
-  const [sending, setSending] = useState(false);
+  const [contactForm, setContactForm] = React.useState({ name: '', email: '', whatsapp: '', message: '' });
+  const [sending, setSending] = React.useState(false);
 
-  const handleContactSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleContactSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!contactForm.name || !contactForm.email || !contactForm.message) {
-      toast.error('Preencha todos os campos obrigatórios.');
+      toast.error('Preencha os campos obrigatórios.');
       return;
     }
     setSending(true);
     try {
-      const { error } = await supabase.functions.invoke('send-contact', {
-        body: {
-          name: contactForm.name,
-          email: contactForm.email,
-          whatsapp: contactForm.whatsapp,
-          message: contactForm.message,
-        },
-      });
+      const { error } = await supabase.functions.invoke('send-contact', { body: contactForm });
       if (error) throw error;
-      toast.success('Mensagem enviada com sucesso! Entraremos em contato em breve.');
+      toast.success('Mensagem enviada. Entraremos em contacto consigo em breve.');
       setContactForm({ name: '', email: '', whatsapp: '', message: '' });
     } catch {
-      toast.error('Erro ao enviar. Tente novamente.');
+      toast.error('Não foi possível enviar. Tente novamente ou fale connosco pelo WhatsApp.');
     } finally {
       setSending(false);
     }
   };
 
-  const faqs = [
-    {
-      q: 'Posso testar o Lume antes de assinar?',
-      a: 'Sim! Oferecemos um plano gratuito que permite criar até 2 fichas técnicas, controlar estoque básico e acessar relatórios mensais. Você pode experimentar todas as funcionalidades essenciais sem compromisso e sem necessidade de cartão de crédito.',
-    },
-    {
-      q: 'Como o Lume calcula o preço dos meus produtos?',
-      a: 'O Lume calcula o custo de produção somando o valor de cada ingrediente utilizado na ficha técnica, considerando as quantidades exatas. A partir do custo total, você define a margem de lucro desejada e o sistema sugere o preço de venda ideal, garantindo que você nunca venda abaixo do custo.',
-    },
-    {
-      q: 'O sistema funciona em dispositivos móveis?',
-      a: 'Sim! O Lume é totalmente responsivo e funciona como um aplicativo no seu celular ou tablet. Você pode acessar fichas técnicas, registrar vendas e controlar estoque diretamente do seu smartphone, esteja na cozinha ou em qualquer lugar.',
-    },
-    {
-      q: 'Posso cancelar minha assinatura a qualquer momento?',
-      a: 'Sim, você pode cancelar sua assinatura a qualquer momento, sem taxas ou multas. Ao cancelar, você mantém acesso até o fim do período já pago e pode voltar ao plano gratuito quando quiser.',
-    },
-    {
-      q: 'Há suporte disponível para me ajudar a começar?',
-      a: 'Com certeza! Oferecemos suporte via WhatsApp para todos os planos. Nosso time está pronto para ajudar com configuração inicial, dúvidas sobre funcionalidades e otimização do seu uso da plataforma. Clientes dos planos pagos têm acesso a suporte prioritário.',
-    },
-  ];
-
-  const features = [
-    {
-      icon: <ChefHat className="w-7 h-7" />,
-      title: 'Fichas Técnicas',
-      description: 'Crie e gerencie fichas técnicas com cálculo automático de custo por porção.',
-    },
-    {
-      icon: <Calculator className="w-7 h-7" />,
-      title: 'Precificação Inteligente',
-      description: 'Defina preços com margens ideais e nunca mais perca dinheiro nas vendas.',
-    },
-    {
-      icon: <Package className="w-7 h-7" />,
-      title: 'Controle de Estoque',
-      description: 'Monitore insumos em tempo real com alertas de estoque baixo.',
-    },
-    {
-      icon: <BarChart3 className="w-7 h-7" />,
-      title: 'Relatórios de Vendas',
-      description: 'Acompanhe faturamento, lucro e desempenho com dashboards visuais.',
-    },
-    {
-      icon: <Sparkles className="w-7 h-7" />,
-      title: 'IA Gastronômica',
-      description: 'Gere receitas com inteligência artificial e otimize seus processos.',
-    },
-    {
-      icon: <TrendingUp className="w-7 h-7" />,
-      title: 'Gestão Operacional',
-      description: 'Lista de compras, controle de desperdício e plano de produção integrados.',
-    },
-  ];
-
-  const testimonials = [
-    {
-      name: 'Mariana Silva',
-      role: 'Confeiteira',
-      text: 'O Lume transformou meu negócio. Antes eu perdia dinheiro sem saber, agora tenho controle total dos meus custos.',
-      stars: 5,
-    },
-    {
-      name: 'Carlos Mendes',
-      role: 'Chef Executivo',
-      text: 'A funcionalidade de fichas técnicas é incrível. Economizo horas de trabalho toda semana.',
-      stars: 5,
-    },
-    {
-      name: 'Ana Beatriz',
-      role: 'Dona de Padaria',
-      text: 'Finalmente consigo precificar corretamente meus produtos. Meu lucro aumentou 40% em 3 meses.',
-      stars: 5,
-    },
-  ];
-
-  const plans = [
-    {
-      name: 'Gratuito',
-      price: '0',
-      features: ['Até 2 fichas técnicas', 'Controle básico de estoque', 'Relatório mensal'],
-      highlighted: false,
-    },
-    {
-      name: 'Profissional',
-      price: '49',
-      features: ['Fichas ilimitadas', 'IA Gastronômica', 'Relatórios avançados', 'Suporte prioritário'],
-      highlighted: true,
-    },
-    {
-      name: 'Empresarial',
-      price: '99',
-      features: ['Tudo do Profissional', 'Multi-unidades', 'API de integração', 'Consultoria mensal'],
-      highlighted: false,
-    },
-  ];
-
-  const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: { delay: i * 0.1, duration: 0.5, ease: 'easeOut' as const },
-    }),
-  };
-
   return (
-    <div className="min-h-screen bg-white text-[#000000] font-sans overflow-x-hidden">
-      {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#E5E5E5]">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/80 bg-background/95 backdrop-blur-lg">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+          <a href="#inicio" className="flex items-center gap-3" aria-label="Lume — início">
+            <img src={lumeLogo} alt="" className="h-9 w-9 rounded-lg" />
+            <span className="font-display text-xl font-bold text-accent">Lume</span>
+          </a>
+          <nav className="hidden items-center gap-7 text-sm font-semibold text-muted-foreground md:flex" aria-label="Navegação principal">
+            <a href="#calculo" className="transition-colors hover:text-foreground">Calcular margem</a>
+            <a href="#diagnostico" className="transition-colors hover:text-foreground">O diagnóstico</a>
+            <a href="#produto" className="transition-colors hover:text-foreground">Como o Lume ajuda</a>
+          </nav>
           <div className="flex items-center gap-3">
-            <img src={lumeLogo} alt="Lume" className="w-9 h-9 rounded-lg" />
-            <span className="font-display text-xl font-bold text-[#14213D] tracking-tight">Lume</span>
-          </div>
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-[#14213D]/70">
-            <a href="#features" className="hover:text-[#FCA311] transition-colors">Funcionalidades</a>
-            <a href="#testimonials" className="hover:text-[#FCA311] transition-colors">Depoimentos</a>
-            <a href="#pricing" className="hover:text-[#FCA311] transition-colors">Planos</a>
-            <a href="#faq" className="hover:text-[#FCA311] transition-colors">FAQ</a>
-            <a href="#contact" className="hover:text-[#FCA311] transition-colors">Contato</a>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/auth"
-              className="text-sm font-medium text-[#14213D] hover:text-[#FCA311] transition-colors"
-            >
-              Entrar
-            </Link>
-            <Link
-              to="/auth"
-              className="bg-[#FCA311] hover:bg-[#e5940f] text-[#000000] font-semibold text-sm px-5 py-2.5 rounded-full transition-all duration-200 shadow-lg shadow-[#FCA311]/25"
-            >
-              Começar Grátis
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero */}
-      <section className="relative pt-32 pb-20 px-6 min-h-[90vh] flex items-center overflow-hidden">
-        {/* Video Background */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-        >
-          <source src="/videos/hero-bg.mp4" type="video/mp4" />
-        </video>
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-[#14213D]/75" />
-        
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="inline-flex items-center gap-2 bg-[#FCA311]/10 text-[#FCA311] text-sm font-semibold px-4 py-1.5 rounded-full mb-6">
-              <Zap className="w-4 h-4" />
-              Inteligência Gastronômica & Gestão
-            </span>
-          </motion.div>
-
-          <motion.h1
-            className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.05] tracking-tight mb-6"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-          >
-            Pare de perder dinheiro.
-            <br />
-            <span className="text-gradient-amber">Lucre com precisão.</span>
-          </motion.h1>
-
-          <motion.p
-            className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-10"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            O Lume é a plataforma completa para profissionais da gastronomia que querem 
-            controlar custos, precificar corretamente e aumentar o lucro do seu negócio.
-          </motion.p>
-
-          <motion.div
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
-            <Link
-              to="/auth"
-              className="group bg-[#FCA311] hover:bg-[#e5940f] text-[#000000] font-bold text-base px-8 py-4 rounded-full transition-all duration-300 shadow-xl shadow-[#FCA311]/30 hover:shadow-[#FCA311]/50 flex items-center gap-2"
-            >
-              Experimentar Grátis
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <a
-              href="#features"
-              className="text-white font-medium text-base px-8 py-4 rounded-full border-2 border-white/30 hover:border-white transition-all duration-200"
-            >
-              Ver Funcionalidades
+            <Link to="/auth" className="text-sm font-semibold text-accent hover:text-primary">Entrar</Link>
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="hidden h-10 items-center gap-2 bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:flex">
+              <MessageCircle className="h-4 w-4" /> Diagnóstico gratuito
             </a>
-          </motion.div>
-
-          {/* Social proof */}
-          <motion.div
-            className="mt-12 flex items-center justify-center gap-3 text-sm text-white/60"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
-            <div className="flex -space-x-2">
-              {[...Array(4)].map((_, i) => (
-                <div
-                  key={i}
-                  className="w-8 h-8 rounded-full bg-gradient-to-br from-[#FCA311] to-[#14213D] border-2 border-white"
-                />
-              ))}
-            </div>
-            <span>+500 profissionais já utilizam o Lume</span>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section id="features" className="py-20 px-6 bg-[#14213D]">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight">
-              Tudo o que você precisa em <span className="text-gradient-amber">um só lugar</span>
-            </h2>
-            <p className="text-white/50 text-lg max-w-xl mx-auto">
-              Ferramentas poderosas para transformar seu negócio gastronômico.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, i) => (
-              <motion.div
-                key={feature.title}
-                className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-7 hover:bg-white/10 hover:-translate-y-1.5 hover:border-[#FCA311]/40 hover:shadow-xl hover:shadow-[#FCA311]/10 transition-all duration-300 group"
-                custom={i}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-50px' }}
-                variants={fadeUp}
-              >
-                <div className="w-12 h-12 rounded-xl bg-[#FCA311]/15 flex items-center justify-center text-[#FCA311] mb-5 group-hover:bg-[#FCA311]/25 transition-colors">
-                  {feature.icon}
-                </div>
-                <h3 className="font-display text-lg font-bold text-white mb-2">{feature.title}</h3>
-                <p className="text-white/50 text-sm leading-relaxed">{feature.description}</p>
-              </motion.div>
-            ))}
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* Stats */}
-      <section className="py-16 px-6 bg-[#000000]">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          {[
-            { value: '500+', label: 'Profissionais' },
-            { value: '10k+', label: 'Fichas Criadas' },
-            { value: '40%', label: 'Aumento no Lucro' },
-            { value: '4.9', label: 'Avaliação Média' },
-          ].map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              custom={i}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeUp}
-            >
-              <div className="font-display text-4xl md:text-5xl font-extrabold text-gradient-amber mb-1">{stat.value}</div>
-              <div className="text-white/40 text-sm">{stat.label}</div>
+      <main>
+        <section id="inicio" className="border-b border-border bg-background px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-36">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+            <motion.div initial="hidden" animate="visible" variants={reveal}>
+              <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase text-primary">
+                <span className="h-px w-8 bg-primary" /> Consultoria de lucros para restauração
+              </p>
+              <h1 className="max-w-2xl font-display text-4xl font-bold leading-[1.12] text-accent sm:text-5xl lg:text-[56px]">
+                Sabe quanto realmente sobra em cada prato?
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+                O Lume ajuda negócios de alimentação em Angola a descobrir o custo real de cada receita, a margem que sobra e onde o dinheiro se perde.
+              </p>
+              <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex h-13 items-center gap-2 bg-primary px-6 py-3.5 font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-transform hover:-translate-y-0.5">
+                  <MessageCircle className="h-5 w-5" /> Marcar diagnóstico gratuito
+                </a>
+                <a href="#calculo" className="inline-flex items-center gap-2 py-3 font-semibold text-accent">Ver um cálculo real <ArrowRight className="h-4 w-4" /></a>
+              </div>
+              <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
+                {['20 minutos', '1–3 receitas', 'Sem compromisso'].map((item) => <span key={item} className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />{item}</span>)}
+              </div>
             </motion.div>
-          ))}
-        </div>
-      </section>
 
-      {/* Testimonials */}
-      <section id="testimonials" className="py-20 px-6 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold text-[#14213D] mb-4 tracking-tight">
-              Quem usa, <span className="text-[#FCA311]">recomenda</span>
-            </h2>
-            <p className="text-[#14213D]/50 text-lg">
-              Veja o que nossos clientes dizem sobre o Lume.
-            </p>
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.65, delay: 0.12 }} className="relative">
+              <div className="absolute -left-4 top-10 hidden h-24 w-1 bg-primary lg:block" />
+              <ProfitCalculator />
+            </motion.div>
           </div>
+        </section>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
-              <motion.div
-                key={t.name}
-                className="bg-[#E5E5E5]/30 border border-[#E5E5E5] rounded-2xl p-7 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-[#14213D]/10 hover:bg-white transition-all duration-300"
-                custom={i}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-              >
-                <div className="flex gap-1 mb-4">
-                  {[...Array(t.stars)].map((_, j) => (
-                    <Star key={j} className="w-4 h-4 fill-[#FCA311] text-[#FCA311]" />
-                  ))}
-                </div>
-                <p className="text-[#14213D]/70 text-sm leading-relaxed mb-5">"{t.text}"</p>
-                <div>
-                  <p className="font-bold text-[#14213D] text-sm">{t.name}</p>
-                  <p className="text-[#14213D]/40 text-xs">{t.role}</p>
-                </div>
+        <section id="calculo" className="bg-accent px-5 py-20 text-accent-foreground sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
+              <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} variants={reveal}>
+                <p className="text-xs font-bold uppercase text-primary">O problema não aparece na facturação</p>
+                <h2 className="mt-4 font-display text-3xl font-bold leading-tight sm:text-4xl">15.000 Kz de venda não são 15.000 Kz de lucro.</h2>
+                <p className="mt-5 leading-relaxed text-accent-foreground/70">Ingredientes são apenas uma parte do custo. Embalagem, gás, energia, salários, renda e desperdício também reduzem o que realmente sobra.</p>
               </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing */}
-      <section id="pricing" className="py-20 px-6 bg-[#E5E5E5]/30">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold text-[#14213D] mb-4 tracking-tight">
-              Planos para cada momento do seu <span className="text-[#FCA311]">negócio</span>
-            </h2>
-            <p className="text-[#14213D]/50 text-lg">
-              Comece grátis e evolua conforme cresce.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {plans.map((plan, i) => (
-              <motion.div
-                key={plan.name}
-                className={`rounded-2xl p-8 border-2 transition-all duration-300 ${
-                  plan.highlighted
-                    ? 'bg-[#14213D] border-[#FCA311] text-white scale-105 shadow-2xl shadow-[#FCA311]/20'
-                    : 'bg-white border-[#E5E5E5] text-[#14213D] hover:border-[#14213D]/30'
-                }`}
-                custom={i}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-              >
-                {plan.highlighted && (
-                  <span className="inline-block bg-[#FCA311] text-[#000000] text-xs font-bold px-3 py-1 rounded-full mb-4">
-                    Mais Popular
-                  </span>
-                )}
-                <h3 className="text-xl font-bold mb-2">{plan.name}</h3>
-                <div className="mb-6">
-                  <span className="text-4xl font-extrabold">R${plan.price}</span>
-                  <span className={`text-sm ${plan.highlighted ? 'text-white/50' : 'text-[#14213D]/40'}`}>/mês</span>
-                </div>
-                <ul className="space-y-3 mb-8">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm">
-                      <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${plan.highlighted ? 'text-[#FCA311]' : 'text-[#FCA311]'}`} />
-                      <span className={plan.highlighted ? 'text-white/80' : 'text-[#14213D]/70'}>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/auth"
-                  className={`block text-center font-semibold py-3 rounded-full transition-all duration-200 ${
-                    plan.highlighted
-                      ? 'bg-[#FCA311] text-[#000000] hover:bg-[#e5940f] shadow-lg shadow-[#FCA311]/30'
-                      : 'bg-[#14213D] text-white hover:bg-[#14213D]/90'
-                  }`}
-                >
-                  Começar Agora
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="py-20 px-6 bg-white">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12">
-            <div className="w-12 h-12 rounded-xl bg-[#FCA311]/15 flex items-center justify-center text-[#FCA311] mx-auto mb-4">
-              <HelpCircle className="w-7 h-7" />
-            </div>
-            <h2 className="font-display text-3xl md:text-5xl font-bold text-[#14213D] mb-4 tracking-tight">
-              Perguntas Frequentes
-            </h2>
-            <p className="text-[#14213D]/50 text-lg">
-              Tire suas dúvidas sobre o Lume.
-            </p>
-          </div>
-
-          <Accordion type="single" collapsible className="space-y-3">
-            {faqs.map((faq, i) => (
-              <motion.div
-                key={i}
-                custom={i}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-              >
-                <AccordionItem value={`faq-${i}`} className="border border-[#E5E5E5] rounded-xl px-6 data-[state=open]:bg-[#FCA311]/5 transition-colors">
-                  <AccordionTrigger className="text-left text-[#14213D] font-semibold hover:no-underline">
-                    {faq.q}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-[#14213D]/70 leading-relaxed">
-                    {faq.a}
-                  </AccordionContent>
-                </AccordionItem>
-              </motion.div>
-            ))}
-          </Accordion>
-        </div>
-      </section>
-
-      {/* Fale Conosco */}
-      <section id="contact" className="py-20 px-6 bg-[#E5E5E5]/30">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-12">
-            <div className="w-12 h-12 rounded-xl bg-[#FCA311]/15 flex items-center justify-center text-[#FCA311] mx-auto mb-4">
-              <MessageSquare className="w-7 h-7" />
-            </div>
-            <h2 className="font-display text-3xl md:text-5xl font-bold text-[#14213D] mb-4 tracking-tight">
-              Fale Conosco
-            </h2>
-            <p className="text-[#14213D]/50 text-lg">
-              Tem alguma dúvida ou sugestão? Envie sua mensagem.
-            </p>
-          </div>
-
-          <motion.form
-            onSubmit={handleContactSubmit}
-            className="bg-white rounded-2xl border border-[#E5E5E5] p-8 space-y-5 shadow-sm"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <div>
-              <label className="block text-sm font-semibold text-[#14213D] mb-1.5">Nome *</label>
-              <input
-                type="text"
-                value={contactForm.name}
-                onChange={(e) => setContactForm(p => ({ ...p, name: e.target.value }))}
-                placeholder="Seu nome completo"
-                className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-[#E5E5E5]/20 text-[#14213D] placeholder:text-[#14213D]/30 focus:outline-none focus:ring-2 focus:ring-[#FCA311]/50 focus:border-[#FCA311] transition-all"
-                maxLength={100}
-                required
-              />
-            </div>
-            <div className="grid sm:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-sm font-semibold text-[#14213D] mb-1.5">Email *</label>
-                <input
-                  type="email"
-                  value={contactForm.email}
-                  onChange={(e) => setContactForm(p => ({ ...p, email: e.target.value }))}
-                  placeholder="seu@email.com"
-                  className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-[#E5E5E5]/20 text-[#14213D] placeholder:text-[#14213D]/30 focus:outline-none focus:ring-2 focus:ring-[#FCA311]/50 focus:border-[#FCA311] transition-all"
-                  maxLength={255}
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-[#14213D] mb-1.5">WhatsApp</label>
-                <input
-                  type="tel"
-                  value={contactForm.whatsapp}
-                  onChange={(e) => setContactForm(p => ({ ...p, whatsapp: e.target.value }))}
-                  placeholder="+244 9XX XXX XXX"
-                  className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-[#E5E5E5]/20 text-[#14213D] placeholder:text-[#14213D]/30 focus:outline-none focus:ring-2 focus:ring-[#FCA311]/50 focus:border-[#FCA311] transition-all"
-                  maxLength={20}
-                />
+              <div className="grid border-y border-accent-foreground/20 sm:grid-cols-3">
+                {[
+                  { value: '8.000 Kz', label: 'Custo total estimado', icon: TrendingDown },
+                  { value: '7.000 Kz', label: 'Margem antes de outros efeitos', icon: BarChart3 },
+                  { value: '46,7%', label: 'Margem estimada', icon: ShieldCheck },
+                ].map((item) => <div key={item.label} className="border-b border-accent-foreground/20 py-8 sm:border-b-0 sm:border-r sm:px-7 last:border-0"><item.icon className="mb-5 h-5 w-5 text-primary" /><p className="text-2xl font-bold tabular-nums">{item.value}</p><p className="mt-2 text-sm leading-relaxed text-accent-foreground/60">{item.label}</p></div>)}
               </div>
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-[#14213D] mb-1.5">Mensagem *</label>
-              <textarea
-                value={contactForm.message}
-                onChange={(e) => setContactForm(p => ({ ...p, message: e.target.value }))}
-                placeholder="Escreva sua mensagem aqui..."
-                rows={4}
-                className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-[#E5E5E5]/20 text-[#14213D] placeholder:text-[#14213D]/30 focus:outline-none focus:ring-2 focus:ring-[#FCA311]/50 focus:border-[#FCA311] transition-all resize-none"
-                maxLength={1000}
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={sending}
-              className="w-full bg-[#FCA311] hover:bg-[#e5940f] text-[#000000] font-bold py-3.5 rounded-full transition-all duration-200 shadow-lg shadow-[#FCA311]/25 flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              <Send className="w-4 h-4" />
-              {sending ? 'Enviando...' : 'Enviar Mensagem'}
-            </button>
-          </motion.form>
-        </div>
-      </section>
-
-      {/* CTA Final */}
-      <section className="py-20 px-6 bg-[#14213D]">
-        <div className="max-w-3xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <Shield className="w-12 h-12 text-[#FCA311] mx-auto mb-6" />
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Pronto para transformar seu negócio?
-            </h2>
-            <p className="text-white/50 text-lg mb-8">
-              Junte-se a centenas de profissionais que já estão lucrando mais com o Lume. 
-              Comece grátis, sem cartão de crédito.
-            </p>
-            <Link
-              to="/auth"
-              className="group inline-flex items-center gap-2 bg-[#FCA311] hover:bg-[#e5940f] text-[#000000] font-bold text-lg px-10 py-4 rounded-full transition-all duration-300 shadow-xl shadow-[#FCA311]/30 hover:shadow-[#FCA311]/50"
-            >
-              Criar Minha Conta Grátis
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-10 px-6 bg-[#000000] border-t border-white/10">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src={lumeLogo} alt="Lume" className="w-7 h-7 rounded-md" />
-            <span className="text-white font-bold">Lume</span>
           </div>
-          <p className="text-white/30 text-sm">
-            © {new Date().getFullYear()} Lume. Todos os direitos reservados.
-          </p>
-        </div>
+        </section>
+
+        <section id="diagnostico" className="px-5 py-20 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase text-primary">Diagnóstico de Lucro</p>
+              <h2 className="mt-3 font-display text-3xl font-bold text-accent sm:text-4xl">Primeiro medimos. Depois mostramos o Lume.</h2>
+              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Uma conversa de negócio com os seus números — não uma demonstração genérica de software.</p>
+            </div>
+            <div className="mt-12 grid border border-border bg-card lg:grid-cols-3">
+              {[
+                { n: '01', title: 'Conversa de 20 minutos', text: 'Percebemos o preço, volume de vendas, custos e desperdícios que hoje entram na sua decisão.', icon: Clock3 },
+                { n: '02', title: 'Análise de 1–3 receitas', text: 'Reconstruímos o custo das receitas mais relevantes com ingredientes, quantidades e custos esquecidos.', icon: ChefHat },
+                { n: '03', title: 'Controlo sempre actualizado', text: 'O Lume organiza fichas, stock, desperdício e vendas para manter a margem visível.', icon: PackageCheck },
+              ].map((step) => <motion.div key={step.n} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="border-b border-border p-7 last:border-0 lg:border-b-0 lg:border-r lg:p-9"><div className="mb-10 flex items-start justify-between"><span className="text-xs font-bold text-primary">{step.n}</span><step.icon className="h-6 w-6 text-accent" /></div><h3 className="font-display text-xl font-bold text-accent">{step.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.text}</p></motion.div>)}
+            </div>
+          </div>
+        </section>
+
+        <section id="produto" className="border-y border-border bg-secondary/35 px-5 py-20 sm:px-8 sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:gap-20">
+            <div>
+              <p className="text-xs font-bold uppercase text-primary">O produto por trás da promessa</p>
+              <h2 className="mt-3 font-display text-3xl font-bold text-accent sm:text-4xl">O cálculo deixa de depender de folhas soltas e memória.</h2>
+              <p className="mt-5 leading-relaxed text-muted-foreground">O que fazemos manualmente no diagnóstico passa a ser organizado e actualizado no Lume.</p>
+              <a href={whatsappUrl} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 font-bold text-accent hover:text-primary">Analisar o meu negócio <ArrowRight className="h-4 w-4" /></a>
+            </div>
+            <div className="divide-y divide-border border-y border-border">
+              {[
+                ['Ficha Técnica', 'Padroniza ingredientes, quantidades e o custo de cada receita.'],
+                ['Margem e lucro', 'Mostra quanto sobra com base no preço e nos custos registados.'],
+                ['Stock e desperdício', 'Transforma consumo e perdas em valores visíveis para decidir melhor.'],
+                ['Vendas e indicadores', 'Liga a operação diária à leitura do resultado real do negócio.'],
+              ].map(([title, text], index) => <div key={title} className="grid grid-cols-[40px_1fr] gap-4 py-5"><span className="text-sm font-bold text-primary">0{index + 1}</span><div><h3 className="font-display font-bold text-accent">{title}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p></div></div>)}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-primary px-5 py-16 sm:px-8">
+          <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+            <div><p className="text-xs font-bold uppercase text-primary-foreground/70">Oferta inicial</p><h2 className="mt-2 max-w-2xl font-display text-3xl font-bold text-primary-foreground">Descubra onde o seu negócio ganha — e onde perde.</h2></div>
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-2 bg-accent px-6 py-4 font-bold text-accent-foreground transition-transform hover:-translate-y-0.5"><MessageCircle className="h-5 w-5" /> Marcar no WhatsApp</a>
+          </div>
+        </section>
+
+        <section id="contacto" className="px-5 py-20 sm:px-8 sm:py-24">
+          <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+            <div><p className="text-xs font-bold uppercase text-primary">Contacto alternativo</p><h2 className="mt-3 font-display text-3xl font-bold text-accent">Prefere deixar uma mensagem?</h2><p className="mt-4 leading-relaxed text-muted-foreground">Diga-nos qual é o seu negócio e que receita gostaria de analisar. Entraremos em contacto consigo.</p></div>
+            <form onSubmit={handleContactSubmit} className="grid gap-5 border border-border bg-card p-6 shadow-sm sm:grid-cols-2 sm:p-8">
+              <label className="space-y-2"><span className="text-sm font-semibold">Nome *</span><input required maxLength={100} value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /></label>
+              <label className="space-y-2"><span className="text-sm font-semibold">Email *</span><input required type="email" maxLength={255} value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /></label>
+              <label className="space-y-2"><span className="text-sm font-semibold">WhatsApp</span><input type="tel" placeholder="+244 9XX XXX XXX" maxLength={24} value={contactForm.whatsapp} onChange={(e) => setContactForm({ ...contactForm, whatsapp: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /></label>
+              <label className="space-y-2 sm:col-span-2"><span className="text-sm font-semibold">Mensagem *</span><textarea required rows={4} maxLength={1000} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} className="w-full resize-none border border-input bg-background p-4 outline-none focus:ring-2 focus:ring-ring" placeholder="Gostaria de analisar a receita..." /></label>
+              <Button type="submit" disabled={sending} className="h-12 sm:col-span-2"><Send className="h-4 w-4" />{sending ? 'A enviar...' : 'Enviar mensagem'}</Button>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border bg-accent px-5 py-9 text-accent-foreground sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-3"><img src={lumeLogo} alt="" className="h-8 w-8 rounded-md" /><div><p className="font-display font-bold">Lume</p><p className="text-xs text-accent-foreground/55">Inteligência Gastronómica</p></div></div><p className="text-xs text-accent-foreground/50">© {new Date().getFullYear()} Lume. Clareza de lucro para negócios de alimentação.</p></div>
       </footer>
     </div>
   );

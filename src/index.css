@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@400;500;600;700;800&display=swap');
-
 @layer base {
   :root {
     /* Palette: #FFFFFF, #E5E5E5, #FCA311, #14213D, #000000 */
@@ -72,9 +70,9 @@
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Sora', 'Inter', sans-serif;
+    font-family: 'Avenir Next', 'Segoe UI', 'Inter', system-ui, sans-serif;
     letter-spacing: 0;
-    font-feature-settings: 'ss01', 'cv11';
+    font-feature-settings: 'cv11';
   }
 
   h1, h2 {
