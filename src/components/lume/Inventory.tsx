@@ -27,10 +27,14 @@ const UNITS: { value: Unit; label: string }[] = [
   { value: 'pct', label: 'Pacote (pct)' },
 ];
 
+const baseFactor = (unit: Unit) => (unit === 'kg' || unit === 'l' ? 1000 : 1);
+
 const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, onDelete }) => {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [isAdding, setIsAdding] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [purchaseFor, setPurchaseFor] = React.useState<Ingredient | null>(null);
+  const [purchase, setPurchase] = React.useState({ quantity: '', totalPaid: '', supplier: '' });
   const [form, setForm] = React.useState<Partial<Ingredient>>({
     name: '',
     unit: 'kg',
@@ -41,6 +45,46 @@ const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, on
   });
 
   const symbol = CURRENCY_SYMBOLS[currency];
+  const fmt = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const openPurchase = (ing: Ingredient) => {
+    setPurchaseFor(ing);
+    setPurchase({ quantity: '', totalPaid: '', supplier: ing.supplier || '' });
+  };
+
+  const savePurchase = () => {
+    if (!purchaseFor) return;
+    const qty = Number(purchase.quantity);
+    const paid = Number(purchase.totalPaid);
+    if (!(qty > 0) || !(paid > 0)) return;
+    const f = baseFactor(purchaseFor.unit);
+    const currentStock = Math.max(Number(purchaseFor.stock) || 0, 0);
+    const oldCost = Number(purchaseFor.costPerUnit) || 0;
+    const purchaseCost = paid / (qty * f);
+    // Custo médio ponderado entre o stock existente e a nova compra
+    const newCost = (currentStock * f * oldCost + paid) / ((currentStock + qty) * f);
+    const record = {
+      id: 'pur-' + Date.now(),
+      date: new Date().toISOString(),
+      supplier: purchase.supplier.trim() || undefined,
+      quantity: qty,
+      totalPaid: paid,
+      previousCostPerUnit: oldCost,
+      newCostPerUnit: newCost,
+      purchaseCostPerUnit: purchaseCost,
+    };
+    onSave({
+      ...purchaseFor,
+      stock: currentStock + qty,
+      costPerUnit: newCost,
+      packageSize: qty,
+      packagePrice: paid,
+      supplier: record.supplier || purchaseFor.supplier,
+      purchases: [...(purchaseFor.purchases || []), record].slice(-50),
+      updatedAt: record.date,
+    });
+    setPurchaseFor(null);
+  };
 
   const filteredIngredients = ingredients.filter(i => 
     i.name.toLowerCase().includes(searchTerm.toLowerCase())
