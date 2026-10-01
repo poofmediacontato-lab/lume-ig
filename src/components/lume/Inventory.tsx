@@ -128,6 +128,8 @@ const Inventory: React.FC<InventoryProps> = ({ ingredients, currency, onSave, on
       costPerUnit,
       stock: Number(form.stock),
       minStock: Number(form.minStock),
+      supplier: form.supplier,
+      purchases: form.purchases,
       updatedAt: new Date().toISOString(),
     });
     setIsAdding(false);
