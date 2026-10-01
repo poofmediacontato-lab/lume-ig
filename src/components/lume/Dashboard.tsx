@@ -19,20 +19,76 @@ import {
   ResponsiveContainer, 
   Legend
 } from 'recharts';
-import { Recipe, Sale, BusinessConfig, WasteRecord, TabType } from '@/types';
+import { Recipe, Sale, BusinessConfig, WasteRecord, TabType, Ingredient } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/constants';
 import { Button } from '@/components/ui/button';
+import { AlertTriangle } from 'lucide-react';
 
 interface DashboardProps {
   config: BusinessConfig;
   recipes: Recipe[];
   sales: Sale[];
+  ingredients?: Ingredient[];
   wasteRecords: WasteRecord[];
   onQuickSale: () => void;
   onNavigate: (tab: TabType) => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, wasteRecords, onQuickSale, onNavigate }) => {
+type Alert = { title: string; detail: string; tab: TabType };
+
+const Dashboard: React.FC<DashboardProps> = ({ config, recipes, sales, ingredients = [], wasteRecords, onQuickSale, onNavigate }) => {
+  const alerts = React.useMemo<Alert[]>(() => {
+    const list: Alert[] = [];
+    const sym = CURRENCY_SYMBOLS[config.currency];
+    const recipeCost = (r: Recipe, costOf: (id: string) => number | undefined) => {
+      let c = 0;
+      r.ingredients?.forEach((ri) => { const v = costOf(ri.ingredientId); if (v !== undefined) c += v * Number(ri.quantity); });
+      return (c + (Number(r.packagingCost) || 0) + (Number(r.extraCost) || 0)) / (Number(r.yield) || 1);
+    };
+    const current = (id: string) => ingredients.find((i) => i.id === id)?.costPerUnit;
+    const previous = (id: string) => {
+      const ing = ingredients.find((i) => i.id === id);
+      const last = ing?.purchases?.[ing.purchases.length - 1];
+      return last ? last.previousCostPerUnit : ing?.costPerUnit;
+    };
+    const sheets = recipes.filter((r) => !r.isQuickProduct && r.ingredients?.length);
+
+    // Aumentos de custo na última compra e impacto nas fichas
+    ingredients.forEach((ing) => {
+      const last = ing.purchases?.[ing.purchases.length - 1];
+      if (!last || last.previousCostPerUnit <= 0) return;
+      const pct = ((last.newCostPerUnit - last.previousCostPerUnit) / last.previousCostPerUnit) * 100;
+      if (pct < 5) return;
+      const affected = sheets.filter((r) => r.ingredients.some((ri) => ri.ingredientId === ing.id));
+      list.push({
+        title: `${ing.name} aumentou ${pct.toFixed(1)}%`,
+        detail: affected.length ? `Afecta ${affected.length} ficha(s): ${affected.slice(0, 3).map((r) => r.name).join(', ')}.` : 'Nenhuma ficha técnica usa este ingrediente.',
+        tab: 'inventory',
+      });
+    });
+
+    // Fichas abaixo da margem desejada, com o custo actual dos ingredientes
+    sheets.forEach((r) => {
+      const price = Number(r.customPrice) || 0;
+      if (price <= 0) return;
+      const cost = recipeCost(r, current);
+      const margin = ((price - cost) / price) * 100;
+      const target = (Number(r.desiredMargin) || 0.5) * 100;
+      if (margin < target - 0.5) {
+        const before = recipeCost(r, previous);
+        const beforeMargin = ((price - before) / price) * 100;
+        list.push({
+          title: `${r.name} abaixo da margem`,
+          detail: `Margem actual ${margin.toFixed(1)}% (objectivo ${target.toFixed(0)}%)${Math.abs(beforeMargin - margin) >= 0.5 ? `, antes ${beforeMargin.toFixed(1)}%` : ''}. Custo ${sym} ${cost.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`,
+          tab: 'recipes',
+        });
+      }
+    });
+
+    const low = ingredients.filter((i) => i.stock <= i.minStock);
+    if (low.length) list.push({ title: `${low.length} ingrediente(s) abaixo do stock mínimo`, detail: low.slice(0, 4).map((i) => i.name).join(', '), tab: 'inventory' });
+    return list.slice(0, 6);
+  }, [ingredients, recipes, config.currency]);
   // Filtra vendas do mês corrente (Restaurante + Venda Rápida partilham o mesmo array `sales`)
   const now = new Date();
   const currentMonth = now.getMonth();

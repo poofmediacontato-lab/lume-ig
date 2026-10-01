@@ -1,5 +1,16 @@
 export type Unit = 'g' | 'kg' | 'ml' | 'l' | 'un' | 'pct';
 
+export interface PurchaseRecord {
+  id: string;
+  date: string;
+  supplier?: string;
+  quantity: number;
+  totalPaid: number;
+  previousCostPerUnit: number;
+  newCostPerUnit: number;
+  purchaseCostPerUnit: number;
+}
+
 export interface Ingredient {
   id: string;
   name: string;
@@ -10,6 +21,8 @@ export interface Ingredient {
   stock: number;
   minStock: number;
   updatedAt: string;
+  supplier?: string;
+  purchases?: PurchaseRecord[];
 }
 
 export interface RecipeIngredient {

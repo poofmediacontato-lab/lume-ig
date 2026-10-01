@@ -383,6 +383,7 @@ const Index: React.FC = () => {
           config={config} 
           recipes={recipes} 
           sales={sales} 
+          ingredients={ingredients}
           wasteRecords={wasteRecords}
           onQuickSale={() => setIsSaleModalOpen(true)}
           onNavigate={setActiveTab}

@@ -10,3 +10,8 @@
 - [x] Criar onboarding inicial com AOA e primeira ficha técnica
 - [x] Priorizar lucro, custos, margem e desperdício no dashboard
 - [x] Validar Landing, onboarding e dashboard em computador e telemóvel
+- [x] Registar compras no stock com custo médio ponderado e histórico por fornecedor
+- [x] Alertas no painel: aumento de custo, fichas abaixo da margem, stock mínimo
+- [ ] Contagem física (stock teórico vs físico)
+- [ ] Pedidos de compra e ficha de fornecedores
+- [ ] Engenharia de menu (popularidade × margem)
