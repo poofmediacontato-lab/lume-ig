@@ -1,5 +1,6 @@
 import React from 'react';
-import { Calculator, Equal, Minus } from 'lucide-react';
+import { Calculator, Equal, Minus, ScanLine } from 'lucide-react';
+import feijoadaAsset from '@/assets/feijoada-ficha-tecnica.jpeg.asset.json';
 
 const formatKz = (value: number) => `${value.toLocaleString('pt-AO')} Kz`;
 
@@ -21,59 +22,79 @@ const ProfitCalculator: React.FC = () => {
   ];
 
   return (
-    <div className="border border-border bg-card shadow-xl shadow-accent/5">
-      <div className="border-b border-border bg-accent p-5 text-accent-foreground sm:p-7">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center bg-primary text-primary-foreground">
-            <Calculator className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="text-xs font-bold uppercase text-primary">Exemplo do diagnóstico</p>
-            <h2 className="font-display text-xl font-bold sm:text-2xl">Veja o que realmente sobra</h2>
+    <div className="profit-visual overflow-hidden border border-accent/20 bg-accent shadow-2xl shadow-accent/15">
+      <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="group relative min-h-[320px] overflow-hidden lg:min-h-full">
+          <img
+            src={feijoadaAsset.url}
+            alt="Ingredientes da feijoada identificados sobre o prato pronto"
+            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.03]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-accent via-accent/10 to-accent/45" />
+          <div className="profit-hud-grid absolute inset-0 opacity-40" aria-hidden="true" />
+          <div className="profit-scan-line absolute inset-y-0 z-10 w-px bg-primary shadow-glow" aria-hidden="true" />
+          <div className="absolute left-5 top-5 flex items-center gap-2 border border-accent-foreground/25 bg-accent/70 px-3 py-2 text-[10px] font-bold uppercase text-accent-foreground backdrop-blur-md">
+            <ScanLine className="h-3.5 w-3.5 text-primary" />
+            Ficha técnica em análise
+          </div>
+          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+            <p className="mb-2 text-[10px] font-bold uppercase text-primary">Ingredientes → custo → margem</p>
+            <h2 className="max-w-xs font-display text-3xl font-bold leading-tight text-accent-foreground">
+              Veja o que <span className="text-primary">realmente</span> sobra
+            </h2>
           </div>
         </div>
-      </div>
 
-      <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="space-y-5 p-5 sm:p-7">
-          {fields.map((field, index) => (
-            <label key={field.label} className="block">
-              <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
-                {index > 0 && <Minus className="h-3.5 w-3.5 text-muted-foreground" />}
-                {field.label}
-              </span>
-              <div className="flex h-12 items-center border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
-                <input
-                  type="number"
-                  min="0"
-                  value={field.value}
-                  onChange={(event) => field.setter(Math.max(0, Number(event.target.value)))}
-                  className="min-w-0 flex-1 bg-transparent text-base font-semibold tabular-nums outline-none"
-                  aria-label={field.label}
-                />
-                <span className="text-sm font-bold text-muted-foreground">Kz</span>
-              </div>
-            </label>
-          ))}
-        </div>
-
-        <div className="flex flex-col justify-between border-t border-border bg-secondary/45 p-5 sm:p-7 lg:border-l lg:border-t-0">
-          <div>
-            <p className="text-sm font-semibold text-muted-foreground">Custo total estimado</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{formatKz(totalCost)}</p>
-          </div>
-          <div className="my-6 h-px bg-border" />
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-sm font-bold text-primary">
-              <Equal className="h-4 w-4" />
-              Margem estimada
+        <div className="bg-card">
+          <div className="flex items-center gap-3 border-b border-border bg-accent px-5 py-4 text-accent-foreground sm:px-6">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-primary text-primary-foreground">
+              <Calculator className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-[10px] font-bold uppercase text-primary">Exemplo do diagnóstico</p>
+              <p className="text-sm font-semibold">Cálculo em tempo real</p>
             </div>
-            <p className="font-display text-4xl font-bold tabular-nums text-foreground">{formatKz(estimatedMargin)}</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {marginPercent.toLocaleString('pt-AO', { maximumFractionDigits: 1 })}% do preço de venda, antes de outros efeitos.
-            </p>
           </div>
-          <p className="mt-8 border-l-2 border-primary pl-3 text-xs leading-relaxed text-muted-foreground">
+
+          <div className="space-y-3 p-5 sm:p-6">
+            {fields.map((field, index) => (
+              <label key={field.label} className="block">
+                <span className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-foreground">
+                  {index > 0 && <Minus className="h-3 w-3 text-primary" />}
+                  {field.label}
+                </span>
+                <div className="flex h-10 items-center border border-input bg-background px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/25">
+                  <input
+                    type="number"
+                    min="0"
+                    value={field.value}
+                    onChange={(event) => field.setter(Math.max(0, Number(event.target.value)))}
+                    className="min-w-0 flex-1 bg-transparent text-sm font-bold tabular-nums outline-none"
+                    aria-label={field.label}
+                  />
+                  <span className="text-xs font-bold text-muted-foreground">Kz</span>
+                </div>
+              </label>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 border-t border-border bg-secondary/45">
+            <div className="p-4 sm:p-5">
+              <p className="text-[10px] font-bold uppercase text-muted-foreground">Custo total</p>
+              <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{formatKz(totalCost)}</p>
+            </div>
+            <div className="border-l border-border bg-primary/10 p-4 sm:p-5">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-primary">
+                <Equal className="h-3.5 w-3.5" /> Margem
+              </div>
+              <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{formatKz(estimatedMargin)}</p>
+              <p className="mt-1 text-xs font-bold tabular-nums text-muted-foreground">
+                {marginPercent.toLocaleString('pt-AO', { maximumFractionDigits: 1 })}% da venda
+              </p>
+            </div>
+          </div>
+
+          <p className="border-t border-border px-5 py-3 text-[10px] leading-relaxed text-muted-foreground sm:px-6">
             Este é um exemplo comercial. O valor real depende dos dados do seu negócio.
           </p>
         </div>
