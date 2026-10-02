@@ -64,7 +64,7 @@ const Landing: React.FC = () => {
 
       <main>
         <section id="inicio" className="border-b border-border bg-background px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-36">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-12">
             <motion.div initial="hidden" animate="visible" variants={reveal}>
               <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase text-primary">
                 <span className="h-px w-8 bg-primary" /> Consultoria de lucros para restauração
@@ -86,7 +86,7 @@ const Landing: React.FC = () => {
               </div>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.65, delay: 0.12 }} className="relative">
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.65, delay: 0.12 }} className="relative min-w-0">
               <div className="absolute -left-4 top-10 hidden h-24 w-1 bg-primary lg:block" />
               <ProfitCalculator />
             </motion.div>

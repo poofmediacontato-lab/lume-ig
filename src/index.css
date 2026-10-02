@@ -144,6 +144,17 @@
   .card-hover {
     @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10;
   }
+
+  .profit-hud-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--accent-foreground) / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--accent-foreground) / 0.08) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .profit-scan-line {
+    animation: profit-scan 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
 }
 
 @layer utilities {
@@ -185,12 +196,38 @@
     }
   }
 
+  @keyframes profit-scan {
+    0% {
+      left: 0;
+      opacity: 0;
+    }
+    12%, 88% {
+      opacity: 0.9;
+    }
+    100% {
+      left: 100%;
+      opacity: 0;
+    }
+  }
+
   .animate-fade-in {
     animation: fade-in 0.5s ease-out;
   }
 
   .animate-slide-in-left {
     animation: slide-in-left 0.3s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profit-scan-line {
+    animation: none;
+    left: 50%;
+    opacity: 0.35;
+  }
+
+  .profit-visual img {
+    transition: none;
   }
 }
 
