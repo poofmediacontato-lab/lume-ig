@@ -23,7 +23,7 @@ const ProfitCalculator: React.FC = () => {
 
   return (
     <div className="profit-visual overflow-hidden border border-accent/20 bg-accent shadow-2xl shadow-accent/15">
-      <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
         <div className="group relative min-h-[320px] overflow-hidden lg:min-h-full">
           <img
             src={feijoadaAsset.url}
@@ -33,8 +33,8 @@ const ProfitCalculator: React.FC = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-accent via-accent/10 to-accent/45" />
           <div className="profit-hud-grid absolute inset-0 opacity-40" aria-hidden="true" />
           <div className="profit-scan-line absolute inset-y-0 z-10 w-px bg-primary shadow-glow" aria-hidden="true" />
-          <div className="absolute left-5 top-5 flex items-center gap-2 border border-accent-foreground/25 bg-accent/70 px-3 py-2 text-[10px] font-bold uppercase text-accent-foreground backdrop-blur-md">
-            <ScanLine className="h-3.5 w-3.5 text-primary" />
+          <div className="absolute left-4 top-4 flex items-center gap-2.5 border border-accent-foreground/25 bg-accent/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-accent-foreground backdrop-blur-md sm:left-5 sm:top-5 sm:px-5 sm:py-3 sm:text-sm">
+            <ScanLine className="h-4 w-4 shrink-0 text-primary sm:h-5 sm:w-5" />
             Ficha técnica em análise
           </div>
           <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
