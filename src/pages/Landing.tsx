@@ -160,7 +160,18 @@ const Landing: React.FC = () => {
                 ['Margem e lucro', 'Mostra quanto sobra com base no preço e nos custos registados.'],
                 ['Stock e desperdício', 'Transforma consumo e perdas em valores visíveis para decidir melhor.'],
                 ['Vendas e indicadores', 'Liga a operação diária à leitura do resultado real do negócio.'],
-              ].map(([title, text], index) => <div key={title} className="grid grid-cols-[40px_1fr] gap-4 py-5"><span className="text-sm font-bold text-primary">0{index + 1}</span><div><h3 className="font-display font-bold text-accent">{title}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p></div></div>)}
+              ].map(([title, text], index) => (
+                <div key={title} className="group grid cursor-default grid-cols-[40px_1fr] gap-4 py-5 transition-all duration-300 hover:translate-x-2 hover:bg-card/60 sm:px-4">
+                  <span className="flex h-7 w-7 items-center justify-center text-sm font-bold text-primary transition-transform duration-300 group-hover:scale-110">0{index + 1}</span>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="font-display font-bold text-accent transition-colors duration-300 group-hover:text-primary">{title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+                    </div>
+                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 -translate-x-2 text-primary opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
