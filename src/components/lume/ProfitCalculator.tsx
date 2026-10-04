@@ -46,8 +46,8 @@ const ProfitCalculator: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-card">
-          <div className="flex items-center gap-3 border-b border-border bg-accent px-5 py-4 text-accent-foreground sm:px-6">
+        <div className="bg-accent text-accent-foreground">
+          <div className="flex items-center gap-3 border-b border-accent-foreground/15 bg-[hsl(var(--lume-navy-light))] px-5 py-4 sm:px-6">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-primary text-primary-foreground">
               <Calculator className="h-4 w-4" />
             </span>
@@ -60,42 +60,42 @@ const ProfitCalculator: React.FC = () => {
           <div className="space-y-3 p-5 sm:p-6">
             {fields.map((field, index) => (
               <label key={field.label} className="block">
-                <span className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-foreground">
+                <span className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-accent-foreground/85">
                   {index > 0 && <Minus className="h-3 w-3 text-primary" />}
                   {field.label}
                 </span>
-                <div className="flex h-10 items-center border border-input bg-background px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/25">
+                <div className="flex h-10 items-center border border-accent-foreground/20 bg-white/5 px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40">
                   <input
                     type="number"
                     min="0"
                     value={field.value}
                     onChange={(event) => field.setter(Math.max(0, Number(event.target.value)))}
-                    className="min-w-0 flex-1 bg-transparent text-sm font-bold tabular-nums outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-sm font-bold tabular-nums text-accent-foreground outline-none placeholder:text-accent-foreground/40"
                     aria-label={field.label}
                   />
-                  <span className="text-xs font-bold text-muted-foreground">Kz</span>
+                  <span className="text-xs font-bold text-accent-foreground/55">Kz</span>
                 </div>
               </label>
             ))}
           </div>
 
-          <div className="grid grid-cols-2 border-t border-border bg-secondary/45">
+          <div className="grid grid-cols-2 border-t border-accent-foreground/15 bg-[hsl(var(--lume-navy-light))]">
             <div className="p-4 sm:p-5">
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">Custo total</p>
-              <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{formatKz(totalCost)}</p>
+              <p className="text-[10px] font-bold uppercase text-accent-foreground/60">Custo total</p>
+              <p className="mt-1 text-xl font-bold tabular-nums text-accent-foreground">{formatKz(totalCost)}</p>
             </div>
-            <div className="border-l border-border bg-primary/10 p-4 sm:p-5">
+            <div className="border-l border-accent-foreground/15 bg-primary/15 p-4 sm:p-5">
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-primary">
                 <Equal className="h-3.5 w-3.5" /> Margem
               </div>
-              <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{formatKz(estimatedMargin)}</p>
-              <p className="mt-1 text-xs font-bold tabular-nums text-muted-foreground">
+              <p className="mt-1 text-xl font-bold tabular-nums text-accent-foreground">{formatKz(estimatedMargin)}</p>
+              <p className="mt-1 text-xs font-bold tabular-nums text-accent-foreground/60">
                 {marginPercent.toLocaleString('pt-AO', { maximumFractionDigits: 1 })}% da venda
               </p>
             </div>
           </div>
 
-          <p className="border-t border-border px-5 py-3 text-[10px] leading-relaxed text-muted-foreground sm:px-6">
+          <p className="border-t border-accent-foreground/15 px-5 py-3 text-[10px] leading-relaxed text-accent-foreground/55 sm:px-6">
             Este é um exemplo comercial. O valor real depende dos dados do seu negócio.
           </p>
         </div>
