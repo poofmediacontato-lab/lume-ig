@@ -229,6 +229,14 @@
   .profit-visual img {
     transition: none;
   }
+
+  /* Desliga deslocamentos/escala no hover da landing */
+  .group.hover\:-translate-y-1,
+  .group.hover\:-translate-y-1\.5,
+  .group.hover\:translate-x-2 {
+    transition: none;
+    transform: none;
+  }
 }
 
 /* Scrollbar styling */

@@ -106,7 +106,14 @@ const Landing: React.FC = () => {
                   { value: '8.000 Kz', label: 'Custo total estimado', icon: TrendingDown },
                   { value: '7.000 Kz', label: 'Margem antes de outros efeitos', icon: BarChart3 },
                   { value: '46,7%', label: 'Margem estimada', icon: ShieldCheck },
-                ].map((item) => <div key={item.label} className="border-b border-accent-foreground/20 py-8 sm:border-b-0 sm:border-r sm:px-7 last:border-0"><item.icon className="mb-5 h-5 w-5 text-primary" /><p className="text-2xl font-bold tabular-nums">{item.value}</p><p className="mt-2 text-sm leading-relaxed text-accent-foreground/60">{item.label}</p></div>)}
+                ].map((item) => (
+                  <div key={item.label} className="group relative border-b border-accent-foreground/20 py-8 transition-all duration-300 hover:-translate-y-1 hover:bg-accent-foreground/5 sm:border-b-0 sm:border-r sm:px-7 last:border-0">
+                    <span className="absolute left-0 top-0 h-0 w-0.5 bg-primary transition-all duration-300 group-hover:h-full" />
+                    <item.icon className="mb-5 h-5 w-5 text-primary transition-transform duration-300 group-hover:scale-110" />
+                    <p className="text-2xl font-bold tabular-nums transition-colors duration-300 group-hover:text-primary">{item.value}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-accent-foreground/60">{item.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -124,7 +131,17 @@ const Landing: React.FC = () => {
                 { n: '01', title: 'Conversa de 20 minutos', text: 'Percebemos o preço, volume de vendas, custos e desperdícios que hoje entram na sua decisão.', icon: Clock3 },
                 { n: '02', title: 'Análise de 1–3 receitas', text: 'Reconstruímos o custo das receitas mais relevantes com ingredientes, quantidades e custos esquecidos.', icon: ChefHat },
                 { n: '03', title: 'Controlo sempre actualizado', text: 'O Lume organiza fichas, stock, desperdício e vendas para manter a margem visível.', icon: PackageCheck },
-              ].map((step) => <motion.div key={step.n} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="border-b border-border p-7 last:border-0 lg:border-b-0 lg:border-r lg:p-9"><div className="mb-10 flex items-start justify-between"><span className="text-xs font-bold text-primary">{step.n}</span><step.icon className="h-6 w-6 text-accent" /></div><h3 className="font-display text-xl font-bold text-accent">{step.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.text}</p></motion.div>)}
+              ].map((step) => (
+                <motion.div key={step.n} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="group relative overflow-hidden border-b border-border p-7 transition-all duration-300 last:border-0 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-accent/5 lg:border-b-0 lg:border-r lg:p-9">
+                  <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100" />
+                  <div className="mb-10 flex items-start justify-between">
+                    <span className="text-xs font-bold text-primary transition-transform duration-300 group-hover:-translate-y-0.5">{step.n}</span>
+                    <step.icon className="h-6 w-6 text-accent transition-all duration-300 group-hover:scale-110 group-hover:text-primary" />
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-accent">{step.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
@@ -143,7 +160,18 @@ const Landing: React.FC = () => {
                 ['Margem e lucro', 'Mostra quanto sobra com base no preço e nos custos registados.'],
                 ['Stock e desperdício', 'Transforma consumo e perdas em valores visíveis para decidir melhor.'],
                 ['Vendas e indicadores', 'Liga a operação diária à leitura do resultado real do negócio.'],
-              ].map(([title, text], index) => <div key={title} className="grid grid-cols-[40px_1fr] gap-4 py-5"><span className="text-sm font-bold text-primary">0{index + 1}</span><div><h3 className="font-display font-bold text-accent">{title}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p></div></div>)}
+              ].map(([title, text], index) => (
+                <div key={title} className="group grid cursor-default grid-cols-[40px_1fr] gap-4 py-5 transition-all duration-300 hover:translate-x-2 hover:bg-card/60 sm:px-4">
+                  <span className="flex h-7 w-7 items-center justify-center text-sm font-bold text-primary transition-transform duration-300 group-hover:scale-110">0{index + 1}</span>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="font-display font-bold text-accent transition-colors duration-300 group-hover:text-primary">{title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+                    </div>
+                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 -translate-x-2 text-primary opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -158,11 +186,11 @@ const Landing: React.FC = () => {
         <section id="contacto" className="px-5 py-20 sm:px-8 sm:py-24">
           <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
             <div><p className="text-xs font-bold uppercase text-primary">Contacto alternativo</p><h2 className="mt-3 font-display text-3xl font-bold text-accent">Prefere deixar uma mensagem?</h2><p className="mt-4 leading-relaxed text-muted-foreground">Diga-nos qual é o seu negócio e que receita gostaria de analisar. Entraremos em contacto consigo.</p></div>
-            <form onSubmit={handleContactSubmit} className="grid gap-5 border border-border bg-card p-6 shadow-sm sm:grid-cols-2 sm:p-8">
-              <label className="space-y-2"><span className="text-sm font-semibold">Nome *</span><input required maxLength={100} value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /></label>
-              <label className="space-y-2"><span className="text-sm font-semibold">Email *</span><input required type="email" maxLength={255} value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /></label>
-              <label className="space-y-2"><span className="text-sm font-semibold">WhatsApp</span><input type="tel" placeholder="+244 9XX XXX XXX" maxLength={24} value={contactForm.whatsapp} onChange={(e) => setContactForm({ ...contactForm, whatsapp: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /></label>
-              <label className="space-y-2 sm:col-span-2"><span className="text-sm font-semibold">Mensagem *</span><textarea required rows={4} maxLength={1000} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} className="w-full resize-none border border-input bg-background p-4 outline-none focus:ring-2 focus:ring-ring" placeholder="Gostaria de analisar a receita..." /></label>
+            <form onSubmit={handleContactSubmit} className="grid gap-5 border border-border bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-accent/5 sm:grid-cols-2 sm:p-8">
+              <label className="space-y-2"><span className="text-sm font-semibold">Nome *</span><input required maxLength={100} value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none transition-colors duration-300 focus:border-primary/50 focus:ring-2 focus:ring-ring" /></label>
+              <label className="space-y-2"><span className="text-sm font-semibold">Email *</span><input required type="email" maxLength={255} value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none transition-colors duration-300 focus:border-primary/50 focus:ring-2 focus:ring-ring" /></label>
+              <label className="space-y-2"><span className="text-sm font-semibold">WhatsApp</span><input type="tel" placeholder="+244 9XX XXX XXX" maxLength={24} value={contactForm.whatsapp} onChange={(e) => setContactForm({ ...contactForm, whatsapp: e.target.value })} className="h-12 w-full border border-input bg-background px-4 outline-none transition-colors duration-300 focus:border-primary/50 focus:ring-2 focus:ring-ring" /></label>
+              <label className="space-y-2 sm:col-span-2"><span className="text-sm font-semibold">Mensagem *</span><textarea required rows={4} maxLength={1000} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} className="w-full resize-none border border-input bg-background p-4 outline-none transition-colors duration-300 focus:border-primary/50 focus:ring-2 focus:ring-ring" placeholder="Gostaria de analisar a receita..." /></label>
               <Button type="submit" disabled={sending} className="h-12 sm:col-span-2"><Send className="h-4 w-4" />{sending ? 'A enviar...' : 'Enviar mensagem'}</Button>
             </form>
           </div>
