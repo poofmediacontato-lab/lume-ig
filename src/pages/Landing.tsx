@@ -131,7 +131,17 @@ const Landing: React.FC = () => {
                 { n: '01', title: 'Conversa de 20 minutos', text: 'Percebemos o preço, volume de vendas, custos e desperdícios que hoje entram na sua decisão.', icon: Clock3 },
                 { n: '02', title: 'Análise de 1–3 receitas', text: 'Reconstruímos o custo das receitas mais relevantes com ingredientes, quantidades e custos esquecidos.', icon: ChefHat },
                 { n: '03', title: 'Controlo sempre actualizado', text: 'O Lume organiza fichas, stock, desperdício e vendas para manter a margem visível.', icon: PackageCheck },
-              ].map((step) => <motion.div key={step.n} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="border-b border-border p-7 last:border-0 lg:border-b-0 lg:border-r lg:p-9"><div className="mb-10 flex items-start justify-between"><span className="text-xs font-bold text-primary">{step.n}</span><step.icon className="h-6 w-6 text-accent" /></div><h3 className="font-display text-xl font-bold text-accent">{step.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.text}</p></motion.div>)}
+              ].map((step) => (
+                <motion.div key={step.n} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="group relative overflow-hidden border-b border-border p-7 transition-all duration-300 last:border-0 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-accent/5 lg:border-b-0 lg:border-r lg:p-9">
+                  <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100" />
+                  <div className="mb-10 flex items-start justify-between">
+                    <span className="text-xs font-bold text-primary transition-transform duration-300 group-hover:-translate-y-0.5">{step.n}</span>
+                    <step.icon className="h-6 w-6 text-accent transition-all duration-300 group-hover:scale-110 group-hover:text-primary" />
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-accent">{step.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
