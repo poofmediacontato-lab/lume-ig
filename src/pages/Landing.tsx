@@ -106,7 +106,14 @@ const Landing: React.FC = () => {
                   { value: '8.000 Kz', label: 'Custo total estimado', icon: TrendingDown },
                   { value: '7.000 Kz', label: 'Margem antes de outros efeitos', icon: BarChart3 },
                   { value: '46,7%', label: 'Margem estimada', icon: ShieldCheck },
-                ].map((item) => <div key={item.label} className="border-b border-accent-foreground/20 py-8 sm:border-b-0 sm:border-r sm:px-7 last:border-0"><item.icon className="mb-5 h-5 w-5 text-primary" /><p className="text-2xl font-bold tabular-nums">{item.value}</p><p className="mt-2 text-sm leading-relaxed text-accent-foreground/60">{item.label}</p></div>)}
+                ].map((item) => (
+                  <div key={item.label} className="group relative border-b border-accent-foreground/20 py-8 transition-all duration-300 hover:-translate-y-1 hover:bg-accent-foreground/5 sm:border-b-0 sm:border-r sm:px-7 last:border-0">
+                    <span className="absolute left-0 top-0 h-0 w-0.5 bg-primary transition-all duration-300 group-hover:h-full" />
+                    <item.icon className="mb-5 h-5 w-5 text-primary transition-transform duration-300 group-hover:scale-110" />
+                    <p className="text-2xl font-bold tabular-nums transition-colors duration-300 group-hover:text-primary">{item.value}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-accent-foreground/60">{item.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
