@@ -3,6 +3,7 @@ import { Calculator, Equal, Minus, ScanLine } from 'lucide-react';
 import feijoadaAsset from '@/assets/feijoada-ficha-tecnica.jpeg.asset.json';
 
 const formatKz = (value: number) => `${value.toLocaleString('pt-AO')} Kz`;
+const technicalSheetImageUrl = `https://lumeig.lovable.app${feijoadaAsset.url}`;
 
 const ProfitCalculator: React.FC = () => {
   const [salePrice, setSalePrice] = React.useState(15000);
@@ -26,7 +27,7 @@ const ProfitCalculator: React.FC = () => {
       <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
         <div className="group relative min-h-[320px] overflow-hidden lg:min-h-full">
           <img
-            src={feijoadaAsset.url}
+            src={technicalSheetImageUrl}
             alt="Ingredientes da feijoada identificados sobre o prato pronto"
             className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.03]"
           />
