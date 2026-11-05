@@ -54,7 +54,9 @@ const Landing: React.FC = () => {
             <a href="#produto" className="transition-colors hover:text-foreground">Como o Lume ajuda</a>
           </nav>
           <div className="flex items-center gap-3">
-            <Link to="/auth" className="text-sm font-semibold text-accent hover:text-primary">Entrar</Link>
+            <Button asChild variant="outline" className="h-10 border-accent/20 px-3 text-sm font-semibold text-accent hover:border-primary hover:text-accent sm:px-4">
+              <Link to="/auth">Aceder ao Lume <ArrowRight className="h-4 w-4" /></Link>
+            </Button>
             <a href={whatsappUrl} target="_blank" rel="noreferrer" className="hidden h-10 items-center gap-2 bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:flex">
               <MessageCircle className="h-4 w-4" /> Diagnóstico gratuito
             </a>
