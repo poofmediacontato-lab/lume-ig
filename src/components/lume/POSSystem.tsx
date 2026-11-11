@@ -7,6 +7,7 @@ import {
 import { Recipe } from '@/types';
 import { CURRENCY_SYMBOLS, CATEGORIES } from '@/constants';
 import { Button } from '@/components/ui/button';
+import ProductMovementCarousel from '@/components/lume/ProductMovementCarousel';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { CheckCircle2 } from 'lucide-react';
 import { printInvoice, downloadInvoicePDF, generateInvoiceNumber, type InvoiceData } from '@/lib/invoice';
@@ -94,6 +95,7 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
   const cartCost = cart.reduce((sum, item) => sum + item.cost * item.quantity, 0);
   const cartProfit = cartTotal - cartCost;
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartQuantities = Object.fromEntries(cart.map(item => [item.recipeId, item.quantity]));
 
   const handleCheckout = () => {
     const now = new Date();
@@ -196,69 +198,12 @@ const POSSystem: React.FC<POSSystemProps> = ({ recipes, currency, businessName, 
             ))}
           </div>
 
-          {/* Product Grid */}
-          {filteredRecipes.length === 0 ? (
-            <div className="glass rounded-[2rem] p-12 text-center">
-              <Package size={48} className="mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-xl font-bold mb-2">Nenhum produto encontrado</h3>
-              <p className="text-muted-foreground">Crie fichas técnicas para começar a vender.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-              {filteredRecipes.map(recipe => {
-                const price = recipe.customPrice || recipe.suggestedPrice || 0;
-                const cartItem = cart.find(item => item.recipeId === recipe.id);
-                
-                return (
-                  <button
-                    key={recipe.id}
-                    onClick={() => addToCart(recipe)}
-                    className={`group relative glass rounded-xl overflow-hidden text-left transition-all active:scale-[0.98] hover:shadow-lg ${
-                      cartItem ? 'ring-2 ring-primary shadow-md shadow-primary/10' : ''
-                    }`}
-                  >
-                    {/* Image */}
-                    <div className="aspect-square bg-secondary overflow-hidden">
-                      {recipe.imageUrl ? (
-                        <img 
-                          src={recipe.imageUrl} 
-                          alt={recipe.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                          <Package size={32} />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Info */}
-                    <div className="flex min-h-[76px] flex-col p-3">
-                      <p className="line-clamp-2 text-[14px] font-bold leading-[1.3] text-foreground">{recipe.name}</p>
-                      <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-                        <span className="text-[15px] font-extrabold tabular-nums text-primary">{symbol} {price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                        <span className="max-w-[42%] truncate rounded bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">{recipe.category}</span>
-                      </div>
-                    </div>
-
-                    {/* Cart Badge */}
-                    {cartItem && (
-                      <div className="absolute top-2 right-2 w-7 h-7 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs font-bold shadow-lg">
-                        {cartItem.quantity}
-                      </div>
-                    )}
-
-                    {/* Add overlay */}
-                    <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                      <div className="w-10 h-10 bg-primary/90 text-primary-foreground rounded-full flex items-center justify-center shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                        <Plus size={20} />
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <ProductMovementCarousel
+            recipes={filteredRecipes}
+            symbol={symbol}
+            quantities={cartQuantities}
+            onAdd={addToCart}
+          />
         </div>
 
         {/* Right: Cart Sidebar (Desktop) */}
