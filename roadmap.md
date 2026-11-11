@@ -13,6 +13,7 @@
 - [x] Registar compras no stock com custo médio ponderado e histórico por fornecedor
 - [x] Alertas no painel: aumento de custo, fichas abaixo da margem, stock mínimo
 - [x] Integrar fotografia culinária animada com o cálculo “Veja o que realmente sobra”
+- [x] Adicionar carrossel animado de produtos à Venda Rápida e ao Restaurante
 - [ ] Contagem física (stock teórico vs físico)
 - [ ] Pedidos de compra e ficha de fornecedores
 - [ ] Engenharia de menu (popularidade × margem)

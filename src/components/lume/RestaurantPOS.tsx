@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import ProductMovementCarousel from '@/components/lume/ProductMovementCarousel';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
@@ -424,6 +425,10 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
   const currentItems = activeOrder
     ? orderItems.filter(i => i.order_id === activeOrder.id && i.status !== 'cancelled')
     : [];
+  const currentQuantities = currentItems.reduce<Record<string, number>>((quantities, item) => {
+    quantities[item.recipe_id] = (quantities[item.recipe_id] || 0) + item.quantity;
+    return quantities;
+  }, {});
 
   const categories = [...new Set(recipes.map(r => r.category).filter(Boolean))];
   const filteredRecipes = recipes.filter(r => {
@@ -531,31 +536,14 @@ const RestaurantPOS: React.FC<Props> = ({ recipes, currency, config, onConfirmSa
             ))}
           </div>
 
-          {/* Menu Grid */}
-          <ScrollArea className="flex-1">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-              {filteredRecipes.map(recipe => {
-                const price = recipe.customPrice || recipe.suggestedPrice || 0;
-                return (
-                  <motion.button
-                    key={recipe.id}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => addItemToOrder(recipe)}
-                    className="bg-card border border-border rounded-lg p-3 text-left hover:border-primary/50 hover:shadow-md transition-all group"
-                  >
-                    {recipe.imageUrl && (
-                      <div className="w-full aspect-square rounded-lg mb-2 overflow-hidden bg-muted">
-                        <img src={recipe.imageUrl} alt={recipe.name} className="w-full h-full object-cover" />
-                      </div>
-                    )}
-                    <p className="line-clamp-2 min-h-9 text-sm font-bold leading-[1.3] text-foreground">{recipe.name}</p>
-                    <p className="mt-1 truncate text-[11px] font-semibold text-muted-foreground">{recipe.category}</p>
-                    <p className="mt-1 text-[15px] font-extrabold tabular-nums text-primary">{symbol} {price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </ScrollArea>
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+            <ProductMovementCarousel
+              recipes={filteredRecipes}
+              symbol={symbol}
+              quantities={currentQuantities}
+              onAdd={addItemToOrder}
+            />
+          </div>
         </div>
 
         {/* Order Panel / Comanda */}
