@@ -3,9 +3,9 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Package, Plus } from 'lucide-react';
 import { Recipe } from '@/types';
 import { Button } from '@/components/ui/button';
+import type { CarouselApi } from '@/components/ui/carousel';
 import {
   Carousel,
-  CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
@@ -26,14 +26,20 @@ const ProductMovementCarousel: React.FC<ProductMovementCarouselProps> = ({
   onAdd,
 }) => {
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const [carouselApi, setCarouselApi] = React.useState<CarouselApi>();
   const shouldReduceMotion = useReducedMotion();
 
-  const handleApi = React.useCallback((api: CarouselApi) => {
-    const updateIndex = () => setActiveIndex(api.selectedScrollSnap());
+  React.useEffect(() => {
+    if (!carouselApi) return;
+    const updateIndex = () => setActiveIndex(carouselApi.selectedScrollSnap());
     updateIndex();
-    api.on('select', updateIndex);
-    api.on('reInit', updateIndex);
-  }, []);
+    carouselApi.on('select', updateIndex);
+    carouselApi.on('reInit', updateIndex);
+    return () => {
+      carouselApi.off('select', updateIndex);
+      carouselApi.off('reInit', updateIndex);
+    };
+  }, [carouselApi]);
 
   if (recipes.length === 0) {
     return (
@@ -56,7 +62,7 @@ const ProductMovementCarousel: React.FC<ProductMovementCarouselProps> = ({
 
       <Carousel
         opts={{ align: 'start', containScroll: 'trimSnaps', loop: false }}
-        setApi={handleApi}
+        setApi={setCarouselApi}
         className="group/product-carousel"
       >
         <CarouselContent className="-ml-3 py-1">
