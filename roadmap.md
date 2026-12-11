@@ -17,3 +17,5 @@
 - [ ] Contagem física (stock teórico vs físico)
 - [ ] Pedidos de compra e ficha de fornecedores
 - [ ] Engenharia de menu (popularidade × margem)
+- [ ] API protegida para agentes: fichas técnicas, stock e lista de compras isolados por conta
+- [ ] Sistema básico de encomendas e entregas em Vendas, com faturação concluída no POS
